@@ -1,0 +1,46 @@
+{
+  "id": "logging/dashboards-and-automation/operations-dashboard-and-alerts",
+  "title": "Operations Dashboard and Alerts",
+  "difficulty": "hard",
+  "xpReward": 400,
+  "scenario": "You have logs arriving, fields extracted, and messages routed into streams. But to be useful to an operations team, this data needs to be visible without anyone having to open Graylog and run a search. Dashboards convert your log data into always-on visibility — a single screen showing infrastructure health at a glance. Alerts convert patterns in your logs into proactive notifications — instead of discovering a problem after a user reports it, you get notified the moment the pattern starts.",
+  "objective": "Build a Graylog operations dashboard with message count, top sources, and a security events feed. Configure an alert that fires when SSH brute-force activity exceeds a threshold, and test it end-to-end.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create the Operations Dashboard.** Go to **Dashboards** in the top navigation and click **Create new dashboard**. Name it [[c]]Infrastructure Operations[[/c]] and save.\n\nYou are now in the dashboard editor. Add your first widget: a **Message Count** chart that shows how many log messages per hour are arriving from all sources.\n\nClick **Add widget** and choose **Message Count**. Configure it:\n- **Title**: [[c]]Total Log Volume (24h)[[/c]]\n- **Stream**: All Messages\n- **Time range**: Last 24 hours\n- **Chart type**: Line\n- **Resolution**: Hour\n\nSave the widget. You should see a line chart showing the volume of logs over the past day. Spikes in this chart are worth investigating — they often indicate an event like a mass deployment, a crashing service generating error loops, or a security scan.\n\nResize and position the widget by dragging its corner. Aim to make it span the top of the dashboard — it is the first thing you want to see when you open the board.",
+      "hint": "If the chart shows no data, your time range may be longer than you have been collecting logs. Change to 'Last 1 Hour' for a new Graylog install. After a day or two of collecting, switch back to 24h for more useful trend visibility.",
+      "checkText": "The Infrastructure Operations dashboard exists with a Total Log Volume widget showing a line chart of message counts ..."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Add a Top Sources widget.** This widget shows which hosts are generating the most log traffic — immediately revealing if one VM is unusually chatty (often a sign of a problem).\n\nClick **Add widget** and choose **Field Value Count** or **Aggregation**. Configure:\n- **Title**: [[c]]Top Log Sources[[/c]]\n- **Field**: [[c]]source[[/c]]\n- **Aggregation**: count messages\n- **Sort**: descending\n- **Limit**: 10\n- **Time range**: Last 1 hour\n- **Visualization**: Bar chart or Data Table\n\nSave. You should see your VM hostnames/IPs ranked by message volume.\n\nAlso add a **Message Count per Stream** widget:\n- Click **Add widget** → **Message Count**\n- Group by stream (or create one widget per stream)\n- **Title**: [[c]]Security Events (1h)[[/c]]\n- **Stream**: Security Events\n- **Time range**: Last 1 hour\n- **Chart type**: Single number (for a big count display)\n\nThis gives you an at-a-glance count of security events — if you normally see 10-20 per hour and suddenly see 500, that warrants investigation immediately.",
+      "hint": "The widget options vary slightly depending on your Graylog version. If you don't see 'Field Value Count', look for 'Aggregation' or 'World Map' — the aggregation widget supports grouping by any field. In older versions, you may need to save a search with a field aggregation and pin it to the dashboard.",
+      "checkText": "The dashboard has a Top Log Sources widget showing hostnames ranked by message volume, and at least one stream-specif..."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Add a live security events feed.** A live message table widget shows the most recent matching events in real time — essential for a NOC screen where you want to see security events as they happen.\n\nFirst, save a search that you will pin to the dashboard:\n1. Go to **Search**, select Stream: **Security Events**, Time range: **Last 1 hour**\n2. Click **Search** to run it\n3. Click **Save as** in the top right and name it [[c]]Security Events Feed[[/c]]\n\nNow return to the dashboard. Click **Add widget** and choose **Messages** or **Message Table**. Configure:\n- **Title**: [[c]]Live Security Events[[/c]]\n- **Stream**: Security Events\n- **Time range**: Last 30 minutes (live, updates on page refresh)\n- **Fields to display**: [[c]]timestamp[[/c]], [[c]]source[[/c]], [[c]]ssh_username[[/c]], [[c]]ssh_source_ip[[/c]], [[c]]message[[/c]]\n- **Sort**: Newest first\n- **Limit**: 20 rows\n\nSave and arrange the widget below your charts. This is the 'live feed' section of your NOC dashboard. When an incident is occurring, the team can watch new events appear here in near real-time without running manual searches.",
+      "hint": "Graylog dashboards auto-refresh based on the widget's time range. A 'Last 30 minutes' widget refreshes every 30 seconds by default. You can see the last refresh time in the widget's footer. For a true wall-display NOC screen, open the dashboard in full-screen mode and let it auto-refresh.",
+      "checkText": "The dashboard includes a message table widget showing recent Security Events stream messages with source, username, a..."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Create an SSH Brute-Force alert.** Alerts in Graylog are called Event Definitions. They evaluate a condition against your log data on a schedule and create an Event when the condition is met.\n\nGo to **Alerts** in the top navigation, then **Event Definitions**. Click **Create Event Definition**.\n\n**Step 1 — Details:**\n- **Title**: [[c]]SSH Brute Force Detected[[/c]]\n- **Description**: [[c]]Fires when more than 5 failed SSH logins occur within 5 minutes[[/c]]\n- **Priority**: High\n\n**Step 2 — Condition:**\n- **Type**: Filter & Aggregation\n- **Stream**: Security Events\n- **Filter query**: [[c]]message:\"Failed password\"[[/c]]\n- **Group by field**: [[c]]ssh_source_ip[[/c]] (group by attacker's IP)\n- **Aggregation**: count() > 5\n- **Time range**: 5 minutes\n- **Execute every**: 1 minute\n\n**Step 3 — Fields:**\n- Add a field [[c]]Summary[[/c]] with value [[c]]SSH brute force from ${ssh_source_ip}[[/c]]\n\n**Step 4 — Notifications:**\n- Add notification: **Log to Graylog Events** (built-in, no external setup required)\n- Optionally add email notification if your Graylog server has SMTP configured\n\nSave and enable the definition.",
+      "hint": "The 'Group by ssh_source_ip' is critical — without it, the alert fires if ANY 5 failures occur in 5 minutes from any source combined. With grouping, it fires separately for each attacker's IP, giving you precision: 'IP 192.168.1.50 made 8 attempts in 5 minutes' rather than 'there were 8 failures total'.",
+      "checkText": "The SSH Brute Force Detected event definition is active. It uses Filter & Aggregation with count > 5 in 5 minutes, gr..."
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Test the alert end-to-end.** Generate enough SSH failures to trigger the alert and verify it fires.\n\nFrom your local machine, generate 10+ rapid SSH failures:\n```bash\nfor i in {1..12}; do\n  ssh -o ConnectTimeout=3 -o PasswordAuthentication=no \\\n    bruteforcetest@your-vm-ip 2>/dev/null || true\n  sleep 1\ndone\n```\n\nWait up to 2 minutes for Graylog to evaluate the condition (it runs every 1 minute). Then go to **Alerts → Events** (or **Alerts → Alert Overview** depending on your version).\n\nYou should see an event with:\n- Title: **SSH Brute Force Detected**\n- Summary showing the source IP that triggered it\n- A list of the matching log messages\n\nClick the event to expand it. You can see the full context: when it fired, which messages matched, and the field values that triggered the condition.\n\nReturn to your dashboard. The **Security Events (1h)** count widget should show elevated numbers. The **Live Security Events** feed should show all the failure messages. This is what your dashboard looks like during an active incident — all the pieces tie together: raw events in the feed, volume spike in the chart, and an alert record in the Events view.\n\nOnce confirmed, stop generating failures. The alert will stop firing once the 5-minute window passes with fewer than 5 events.",
+      "hint": "If the alert does not fire after 3 minutes, check: (1) the SSH failure messages are appearing in the Security Events stream, (2) the ssh_source_ip field is being extracted on those messages, (3) the event definition status shows 'Active' not 'Disabled'. You can manually test the condition by clicking 'Test' on the event definition.",
+      "checkText": "Alerts → Events shows an SSH Brute Force Detected event. The event summary includes the source IP that triggered it. ..."
+    }
+  ],
+  "achievementTriggers": []
+}

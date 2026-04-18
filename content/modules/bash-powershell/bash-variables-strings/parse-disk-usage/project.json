@@ -1,0 +1,32 @@
+{
+  "id": "bash-powershell/bash-variables-strings/parse-disk-usage",
+  "title": "Parse Disk Usage and Top Offenders",
+  "difficulty": "medium",
+  "xpReward": 150,
+  "scenario": "Before escalating a \"disk full\" or \"server slow\" ticket, you need a quick view of what's using space. OpsBuddy should show how much disk space is used and which directories are using the most space. You will use **df** for overall disk usage and **du** with **sort** and **head** to list the 'top offenders' — the largest subdirectories. Proper **quoting** matters: mount points and paths can contain spaces, so variables and command arguments must be quoted. You will also use basic text handling (pipes, sort) to shape the output.",
+  "objective": "Display disk usage (df) and a 'top offenders' list of directories by size. Use quoting correctly and basic text tools (du, sort, head). Handle errors (e.g. permission denied) so the script does not break.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Show overall disk usage.** Add a section in opsbuddy.sh that prints a header (e.g. '=== Disk usage ===') and then runs [[c]]df -h[[/c]]. You can run it inline: [[c]]df -h[[/c]] or capture in a variable if you need to process it. Use double quotes around any variable that might contain a path (e.g. [[c]]\"$SCRIPT_DIR\"[[/c]]). The output of df shows each filesystem, size, used, available, and mount point — useful for a quick health check.",
+      "hint": "echo '=== Disk usage ===' ; df -h. Quote variables that hold paths.",
+      "checkText": "Script shows df -h output with a header."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**List top directories by size.** For a given directory (start with current directory [[c]].[[/c]] or [[c]]$SCRIPT_DIR[[/c]]), list subdirectories by total size. Use:\n\n- [[c]]du[[/c]] — e.g. [[c]]du -h --max-depth=1 .[[/c]] (Linux) or [[c]]du -h -d 1 .[[/c]] (macOS) to get one level of subdirectories with human-readable sizes\n- Pipe to [[c]]sort -hr[[/c]] to sort by size (largest first); if your sort doesn't support -h, use [[c]]sort -k1 -hr[[/c]] or numeric sort on the first column\n- Pipe to [[c]]head -10[[/c]] to show the top 10\n\nRedirect stderr: [[c]]2>/dev/null[[/c]] so 'Permission denied' for some dirs does not clutter output. Use a safe default path so the script works when run from different places.",
+      "hint": "du -h --max-depth=1 . 2>/dev/null | sort -hr | head -10. macOS: du -h -d 1 .",
+      "checkText": "Script shows top disk-consuming directories."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Make the target path configurable.** Allow the user to pass a path (e.g. as an argument or a variable at the top of the script). If the path is given, use it for the du command; otherwise use [[c]].[[/c]] or [[c]]$SCRIPT_DIR[[/c]]. Use double quotes around the path: [[c]]du -h --max-depth=1 \"$TARGET\" 2>/dev/null[[/c]]. This prevents word-splitting on spaces. Test with a path that has spaces (e.g. a dir named 'My Data') to confirm quoting is correct.",
+      "hint": "TARGET=\"${1:-.}\" then du ... \"$TARGET\". Always quote \"$TARGET\".",
+      "checkText": "Path is configurable and quoted; script works with paths containing spaces."
+    }
+  ],
+  "achievementTriggers": []
+}

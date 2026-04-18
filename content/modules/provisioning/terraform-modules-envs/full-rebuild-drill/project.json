@@ -1,0 +1,25 @@
+{
+  "id": "provisioning/terraform-modules-envs/full-rebuild-drill",
+  "title": "Full Rebuild Drill",
+  "difficulty": "medium",
+  "xpReward": 300,
+  "scenario": "You sometimes need to tear down a lab (decommission, cost) or recreate it after a failure. The only way to be sure your code reproduces the infrastructure is to run terraform destroy, then terraform apply again. This drill: destroy everything, confirm the provider has no leftover resources, then apply and confirm the same resources come back—proving your code is the single source of truth.",
+  "objective": "Run terraform destroy and confirm all resources are removed in the provider. Then run terraform apply again (same -var-file or tfvars) and confirm the infrastructure is recreated; state should match reality.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "Run terraform destroy and type yes. Wait for all resources to be removed, then check your provider (VirtualBox, Proxmox, or cloud console) and confirm no Foundry VMs remain. This proves Terraform can cleanly tear down what it created.",
+      "hint": "terraform destroy",
+      "checkText": "Destroy succeeded"
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "Run terraform apply again with the same -var-file or tfvars. Type yes. Confirm the same number and type of resources are created. Run terraform state list and terraform output—state should match what exists in the provider. You have proven your code fully reproduces the lab.",
+      "hint": "terraform apply",
+      "checkText": "Apply recreated infrastructure"
+    }
+  ],
+  "achievementTriggers": []
+}

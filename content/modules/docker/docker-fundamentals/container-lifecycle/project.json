@@ -1,0 +1,66 @@
+{
+  "id": "docker/docker-fundamentals/container-lifecycle",
+  "title": "Container Lifecycle and Logs",
+  "difficulty": "easy",
+  "xpReward": 200,
+  "scenario": "You ran your first container but containers in production run in the background, restart on failure, and generate logs you need to read. Before adding Shipyard to your devops-lab, you need to understand how to manage containers that are already running.",
+  "objective": "Run containers in detached mode, read logs, inspect container state, and add the shipyard/ directory to devops-lab.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Run nginx detached.** Start [[c]]nginx:alpine[[/c]] in background mode with a container name and port mapping, then confirm it appears in [[c]]docker ps[[/c]].",
+      "hint": "Use [[c]]-d[[/c]] for detached mode and [[c]]--name[[/c]] so later commands are easier to read.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Detached Container Running",
+        "description": "docker ps shows a named nginx container in Up state."
+      }
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Read live logs.** Use [[c]]docker logs <name>[[/c]] and [[c]]docker logs -f <name>[[/c]] to inspect startup/access logs. Generate one browser request so you can see a new line appear.",
+      "hint": "Use Ctrl+C to stop [[c]]-f[[/c]] follow mode; this does not stop the container.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Logs Observed",
+        "description": "You captured startup logs and saw at least one request log line."
+      }
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Inspect runtime details.** Run [[c]]docker inspect <name>[[/c]] and locate the container IP and port bindings in JSON output.",
+      "hint": "Look under [[c]]NetworkSettings[[/c]] for IP and under [[c]]HostConfig/PortBindings[[/c]] for mapped ports.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Inspect Output Reviewed",
+        "description": "You identified the container IP and 8080:80 mapping from inspect output."
+      }
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Stop and restart lifecycle.** Stop the container, start it again with [[c]]docker start[[/c]], and confirm logs persist across stop/start.",
+      "hint": "Stopped containers keep filesystem state and logs unless removed with [[c]]docker rm[[/c]].",
+      "validation": {
+        "type": "manual_check",
+        "value": "Lifecycle Restart Verified",
+        "description": "Container restarted successfully and prior logs remain available."
+      }
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Initialize Shipyard in devops-lab.** Create [[c]]devops-lab/shipyard/README.md[[/c]] describing what Shipyard will contain, then commit it to your repo.",
+      "hint": "Reference that Shipyard will hold Dockerfile, Compose files, and registry image references used later in Fleet (Module 10).",
+      "validation": {
+        "type": "manual_check",
+        "value": "Shipyard Directory Committed",
+        "description": "shipyard/README.md exists in devops-lab and is committed."
+      }
+    }
+  ],
+  "achievementTriggers": []
+}

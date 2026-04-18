@@ -1,0 +1,15 @@
+node_modules/
+dist/
+out/
+release/
+*.db
+*.sqlite
+.env
+.DS_Store
+Thumbs.db
+docs/
+DevOps_Odyssey_DEVLOG.md
+Phase 2 plan.md
+Phase 3 plan.md
+prompt.txt
+README.md

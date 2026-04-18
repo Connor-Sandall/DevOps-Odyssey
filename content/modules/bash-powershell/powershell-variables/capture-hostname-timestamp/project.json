@@ -1,0 +1,25 @@
+{
+  "id": "bash-powershell/powershell-variables/capture-hostname-timestamp",
+  "title": "Capture Hostname, User, Timestamp, Script Path",
+  "difficulty": "easy",
+  "xpReward": 150,
+  "scenario": "Same idea as the Bash version: stamp reports with machine and time. Store hostname, current user, timestamp, and the script's directory in variables. Use PowerShell's $var syntax, [datetime]::Now, and $PSScriptRoot.",
+  "objective": "Assign hostname, user, timestamp, and script path to variables; use casting [string], [datetime] if needed; display them.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "Set $Hostname = $env:COMPUTERNAME, $User = $env:USERNAME, $Timestamp = Get-Date (or [datetime]::Now), $ScriptPath = $PSScriptRoot. If not in a script, use (Get-Location).Path.",
+      "hint": "$ScriptPath = $PSScriptRoot",
+      "checkText": "Hostname, user, timestamp, script path in variables"
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "Print a 'System identity' block using these variables. Use string interpolation: \"Host: $Hostname\".",
+      "hint": "Write-Host \"Host: $Hostname[[c]]nUser: $User[[/c]]nTime: $Timestamp\"",
+      "checkText": "Script prints captured values"
+    }
+  ],
+  "achievementTriggers": []
+}

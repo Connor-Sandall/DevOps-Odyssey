@@ -1,0 +1,39 @@
+{
+  "id": "continuing-scripting/golang/ops-hello-go",
+  "title": "Go Basics: Your First Ops CLI",
+  "difficulty": "easy",
+  "xpReward": 200,
+  "scenario": "Go is the language behind Docker, Kubernetes, Terraform, Prometheus, and most of the cloud-native toolchain. When you read Go source code from an open-source project or need to write a small utility that ships as a single binary with zero dependencies, you need to know the basics. Unlike Python, a Go binary runs on any machine without installing a runtime - copy the file and it works.",
+  "objective": "Learn Go's core syntax by building a CLI tool that prints system facts: hostname, current time, OS, and architecture. You will understand package structure, variables, types, conditionals, loops, and basic error handling.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "Install Go and verify your environment. Download Go from https://go.dev/dl/ for your OS. After installation, open a terminal and check the version.\n\n```\ngo version\n```\n\nYou should see something like [[c]]go version go1.22.0 linux/amd64[[/c]]. Then set up your project directory and initialize a module.\n\n```\nmkdir ops-hello && cd ops-hello\ngo mod init ops-hello\n```\n\nThe [[c]]go mod init[[/c]] command creates a [[c]]go.mod[[/c]] file that records your module name and Go version. This is the Go equivalent of [[c]]package.json[[/c]] or [[c]]requirements.txt[[/c]].",
+      "hint": "On Linux you can install Go via your package manager: sudo apt install golang or sudo dnf install golang. The version may be older but is fine for this project.",
+      "checkText": "Run 'go version' and confirm it prints a version number. Run 'ls' in your project directory and confirm go.mod exists."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "Create your main Go file. Every Go program starts in a file with [[c]]package main[[/c]] and a [[c]]main()[[/c]] function. Create a file named [[c]]main.go[[/c]] with this content:\n\n```go\npackage main\n\nimport (\n\t\"fmt\"\n\t\"os\"\n\t\"runtime\"\n\t\"time\"\n)\n\nfunc main() {\n\t// Get hostname - os.Hostname returns (string, error)\n\thostname, err := os.Hostname()\n\tif err != nil {\n\t\t// In Go, you handle errors explicitly. Never ignore them.\n\t\tfmt.Fprintf(os.Stderr, \"ERROR: could not get hostname: %v\\n\", err)\n\t\tos.Exit(1)\n\t}\n\n\t// Variables with explicit types\n\tvar osName string = runtime.GOOS\n\tvar arch string = runtime.GOARCH\n\n\t// Short variable declaration (most common style)\n\tnow := time.Now()\n\ttimestamp := now.Format(\"2006-01-02 15:04:05\")\n\n\t// Print facts\n\tfmt.Println(\"=== System Facts ===\")\n\tfmt.Printf(\"Hostname:  %s\\n\", hostname)\n\tfmt.Printf(\"OS:        %s\\n\", osName)\n\tfmt.Printf(\"Arch:      %s\\n\", arch)\n\tfmt.Printf(\"Time:      %s\\n\", timestamp)\n}\n```\n\nKey concepts in this file:\n- [[c]]import[[/c]] groups all your imports in one block\n- [[c]]os.Hostname()[[/c]] returns two values: the result and an error. This is Go's error handling pattern.\n- [[c]]:=[[/c]] is short variable declaration - Go infers the type\n- [[c]]runtime.GOOS[[/c]] and [[c]]runtime.GOARCH[[/c]] are built-in constants for OS and CPU architecture\n- Go's time format uses the reference time [[c]]2006-01-02 15:04:05[[/c]] (not strftime codes)",
+      "hint": "The Go time format is unusual. The reference time is Mon Jan 2 15:04:05 MST 2006, and you format by replacing those specific values. '2006' means 4-digit year, '01' means 2-digit month, etc.",
+      "checkText": "Confirm main.go exists in your ops-hello directory and contains the package main declaration and main() function."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "Run and build your program. To run without compiling permanently:\n\n```\ngo run main.go\n```\n\nYou should see output like:\n```\n=== System Facts ===\nHostname:  my-server\nOS:        linux\nArch:      amd64\nTime:      2026-02-17 09:30:00\n```\n\nTo compile into a real binary:\n\n```\ngo build -o ops-hello main.go\n./ops-hello\n```\n\nNotice the binary has no extension and runs immediately. Check its size:\n\n```\nls -lh ops-hello\n```\n\nA typical Go binary is 2-6 MB and contains everything it needs - no Python interpreter, no node_modules, nothing. You can copy this binary to any Linux machine with the same architecture and it will run.",
+      "hint": "If you see 'command not found' after running ./ops-hello, make sure you are in the ops-hello directory and used the -o flag to name the output binary.",
+      "checkText": "Run './ops-hello' and confirm it prints hostname, OS, arch, and time without errors."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "Add a loop and a conditional to enrich the output. Update [[c]]main.go[[/c]] to also check a list of required environment variables and report whether each is set. Replace the main() body with this expanded version:\n\n```go\nfunc main() {\n\thostname, err := os.Hostname()\n\tif err != nil {\n\t\tfmt.Fprintf(os.Stderr, \"ERROR: could not get hostname: %v\\n\", err)\n\t\tos.Exit(1)\n\t}\n\n\tnow := time.Now()\n\n\tfmt.Println(\"=== System Facts ===\")\n\tfmt.Printf(\"Hostname:  %s\\n\", hostname)\n\tfmt.Printf(\"OS:        %s\\n\", runtime.GOOS)\n\tfmt.Printf(\"Arch:      %s\\n\", runtime.GOARCH)\n\tfmt.Printf(\"Time:      %s\\n\", now.Format(\"2006-01-02 15:04:05\"))\n\n\t// A slice (dynamic array) of strings\n\trequiredEnvVars := []string{\"HOME\", \"PATH\", \"USER\", \"SHELL\"}\n\n\tfmt.Println(\"\\n=== Environment Check ===\")\n\n\t// range iterates over slices, returning index and value\n\tfor _, envVar := range requiredEnvVars {\n\t\tvalue, isSet := os.LookupEnv(envVar)\n\t\tif isSet {\n\t\t\t// Truncate long values for readability\n\t\t\tif len(value) > 40 {\n\t\t\t\tvalue = value[:40] + \"...\"\n\t\t\t}\n\t\t\tfmt.Printf(\"  [OK]  %s = %s\\n\", envVar, value)\n\t\t} else {\n\t\t\tfmt.Printf(\"  [--]  %s is not set\\n\", envVar)\n\t\t}\n\t}\n}\n```\n\nKey new concepts:\n- [[c]][]string{...}[[/c]] creates a slice (Go's dynamic array)\n- [[c]]for _, value := range slice[[/c]] iterates over elements; [[c]]_[[/c]] discards the index\n- [[c]]os.LookupEnv[[/c]] returns (value, bool) - the bool tells you if the variable exists at all\n\nRebuild and run:\n\n```\ngo build -o ops-hello main.go && ./ops-hello\n```",
+      "hint": "The underscore _ in 'for _, envVar := range ...' is Go's way of discarding a value you don't need. If you wanted the index, you'd write 'for i, envVar := range ...'.",
+      "checkText": "Run ./ops-hello and confirm you see the Environment Check section with [OK] status for PATH and HOME."
+    }
+  ],
+  "achievementTriggers": []
+}

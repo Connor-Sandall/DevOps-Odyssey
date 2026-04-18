@@ -1,0 +1,39 @@
+{
+  "id": "provisioning/terraform-resources/networking-and-bootstrapping",
+  "title": "Networking and Bootstrapping",
+  "difficulty": "hard",
+  "xpReward": 350,
+  "scenario": "Your VMs exist but they are isolated—you cannot SSH into them and they have no initial configuration. As a network engineer you know a device is useless without **connectivity** and a **baseline config**. VMs are the same: they need a network bridge so they get an IP on your lab LAN, and they need a first-boot setup (user, SSH keys, base packages like Python) so Ansible can log in. This project wires **networking** and **cloud-init bootstrapping** into the same Terraform code that creates the VM, using **Proxmox** as the primary example (with **vSphere** as the enterprise alternative).",
+  "objective": "Attach your VM to the correct Proxmox bridge (or vSphere port group), inject cloud-init user-data to create a user and SSH key and install base packages using the provider's **initialization** / cloud-init mechanism, then confirm SSH works and outputs still expose the IP for Ansible.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Configure networking on the VM resource.** In your [[c]]proxmox_virtual_environment_vm[[/c]] (bpg provider) or [[c]]vsphere_virtual_machine[[/c]] resource, attach a network interface to the segment that reaches your workstation and future Ansible control host:\n\n- **Proxmox**: set the bridge (commonly [[c]]vmbr0[[/c]] or a VLAN-aware bridge your admin created). Ensure the VM gets DHCP or a static IP from your design; note the attribute you will use later for [[c]]terraform output[[/c]].\n- **vSphere**: select the correct distributed port group or standard port group; align MTU/VLAN with your network team if applicable.\n\nAdd a variable such as [[c]]vm_bridge[[/c]] or [[c]]network_interface[[/c]] so you are not hard-coding lab-specific names in [[c]]main.tf[[/c]].",
+      "hint": "If the VM cannot obtain an IP, check bridge membership on the hypervisor, VLAN tags, and whether DHCP exists on that segment.",
+      "checkText": "VM resource includes a network interface on the correct bridge or port group; plan shows no unintended network changes."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Add cloud-init via Proxmox initialization.** Prepare a small cloud-config snippet (user, SSH public key, packages, optional write_files) as a **heredoc** or [[c]]templatefile[[/c]] in Terraform. With the **bpg** provider, pass it through the VM resource's **initialization** block (or the equivalent **user_data** / **cloud_init** field documented for your provider version) so first boot:\n\n- Creates a login user (e.g. [[c]]deploy[[/c]]) with [[c]]sudo[[/c]]\n- Injects your **public** SSH key from a variable (never commit private keys)\n- Runs [[c]]package_update[[/c]] / installs [[c]]python3[[/c]], [[c]]curl[[/c]], and [[c]]vim[[/c]]\n\nExample cloud-config shape:\n\n```yaml\n#cloud-config\nusers:\n  - name: deploy\n    sudo: ALL=(ALL) NOPASSWD:ALL\n    shell: /bin/bash\n    ssh_authorized_keys:\n      - ssh-ed25519 AAAA...your-public-key...\npackage_update: true\npackages:\n  - python3\n  - curl\n  - vim\n```\n\n**vSphere alternative:** use **clone customization** or **extra_config** with guest customization as documented for the vSphere provider, or attach user-data supported by your template — same ideas: user, key, packages.",
+      "hint": "Match the cloud-init field name to the bpg provider schema (search for initialization / cloud_init in the registry docs). If something fails, read [[c]]/var/log/cloud-init-output.log[[/c]] on the guest.",
+      "checkText": "Terraform passes cloud-init / user-data; first boot creates the user and installs packages."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Keep outputs Ansible-ready.** Ensure [[c]]outputs.tf[[/c]] still publishes the VM IP (or hostname) your inventory will use. If you assign a **static IP** in cloud-init, align that IP with the [[c]]output[[/c]] value Ansible should paste into [[c]]steward/inventory/hosts.yml[[/c]]. If you rely on DHCP, use the attribute the provider exposes after the guest receives an address (some labs use a known DNS name instead of a changing IP).",
+      "hint": "Static reservations in DHCP or static IPs in cloud-init reduce inventory churn across Terraform reapplies.",
+      "checkText": "terraform output exposes an IP or DNS name suitable for ansible_host."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Verify SSH and hand off to Ansible.** After [[c]]terraform apply[[/c]], wait for cloud-init to finish (often 1–2 minutes). Then:\n\n```bash\nssh -i ~/.ssh/your_key deploy@<vm-ip>\n```\n\nConfirm [[c]]python3 --version[[/c]], passwordless [[c]]sudo[[/c]], and that your key was installed. If SSH fails, verify firewall rules on the guest, the correct bridge, and cloud-init logs. When this works, your [[c]]foundry/[[/c]] code in [[c]]devops-lab[[/c]] has both **network** and **bootstrap** covered — the Configuration Management module can take over without manual per-VM setup.",
+      "hint": "If you use a Windows host to SSH, use the same key path consistently in Ansible inventory later.",
+      "checkText": "SSH works as the cloud-init user; Python 3 is present; ready for Ansible ping."
+    }
+  ],
+  "achievementTriggers": []
+}

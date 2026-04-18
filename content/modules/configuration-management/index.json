@@ -1,0 +1,96 @@
+{
+  "id": "configuration-management",
+  "orderIndex": 6,
+  "requiredLevel": 5,
+  "title": "Configuration Management",
+  "description": "Project Steward: use Ansible to configure Terraform VMs. Installs Docker, enforces packages and services, manages roles, templates, and handlers. Full pipeline: terraform apply then ansible-playbook site.yml produces Docker-ready VMs.",
+  "subtopics": [
+    {
+      "id": "ansible-architecture",
+      "orderIndex": 1,
+      "title": "Ansible Architecture and First Connection",
+      "description": "Start with a YAML crash course so formatting is never the reason a playbook fails. Then: what Ansible is (agentless, SSH, desired-state, idempotency). First project uses localhost; second connects to a Terraform VM.",
+      "projects": [
+        {
+          "id": "yaml-for-ansible",
+          "title": "YAML for Ansible Practitioners",
+          "difficulty": "easy",
+          "xpReward": 150,
+          "description": "Learn the YAML syntax Ansible uses: scalars, lists, dicts, playbook structure, and how to read parse errors before they waste debugging time."
+        },
+        {
+          "id": "first-ansible-playbook",
+          "title": "First Ansible Playbook",
+          "difficulty": "easy",
+          "xpReward": 200,
+          "description": "Practice Ansible using localhost before connecting to real VMs. Learn inventory, playbook YAML syntax, modules, variables, and idempotency using only your local machine."
+        },
+        {
+          "id": "first-connection",
+          "title": "First Connection to Terraform VM",
+          "difficulty": "easy",
+          "xpReward": 200,
+          "description": "Create the Ansible project layout and inventory; add your Terraform VM. Run the ping module to confirm Ansible can reach and control the host."
+        },
+        {
+          "id": "bootstrap-servers",
+          "title": "Bootstrap Servers Playbook",
+          "difficulty": "medium",
+          "xpReward": 250,
+          "description": "Write a playbook that updates packages, installs common utilities, and sets timezone on all VMs. Run it twice to see idempotency."
+        }
+      ]
+    },
+    {
+      "id": "idempotency-and-targeting",
+      "orderIndex": 2,
+      "title": "Idempotency and Variables",
+      "description": "Enforce desired state (users, services) so repeated runs do nothing unless something drifted. Use group_vars so the same playbook behaves differently for dev vs test.",
+      "projects": [
+        {
+          "id": "configuration-enforcement",
+          "title": "Configuration Enforcement",
+          "difficulty": "medium",
+          "xpReward": 300,
+          "description": "Add tasks to ensure a user exists and a service is running. Run twice to prove idempotency; then manually break config and run again to see Ansible correct drift."
+        },
+        {
+          "id": "environment-config",
+          "title": "Environment Config (group_vars)",
+          "difficulty": "medium",
+          "xpReward": 300,
+          "description": "Use group_vars for dev and test groups so the same playbook installs different packages or config per environment."
+        }
+      ]
+    },
+    {
+      "id": "roles-templates-handlers",
+      "orderIndex": 3,
+      "title": "Roles, Templates, and Handlers",
+      "description": "Organize tasks into roles (e.g. common for all, web for web servers). Jinja2 templates for configs that differ per host. Handlers so services restart only when config changes.",
+      "projects": [
+        {
+          "id": "modular-automation-roles",
+          "title": "Modular Automation (Roles)",
+          "difficulty": "hard",
+          "xpReward": 400,
+          "description": "Create roles (e.g. common, web); apply common to all hosts and web only to the web group. Site.yml runs the right roles on the right hosts."
+        },
+        {
+          "id": "templated-configs-and-handlers",
+          "title": "Templated Configs and Smart Restarts",
+          "difficulty": "hard",
+          "xpReward": 400,
+          "description": "Deploy a config file from a Jinja2 template (e.g. server_name per host). Use a handler to restart the service only when the config file changes."
+        },
+        {
+          "id": "one-command-infrastructure",
+          "title": "One Command Infrastructure (Final)",
+          "difficulty": "hard",
+          "xpReward": 450,
+          "description": "Run the full pipeline: after terraform apply, get VM IPs into inventory and run ansible-playbook site.yml. Document or script it so the entire lab can be rebuilt from the repo."
+        }
+      ]
+    }
+  ]
+}

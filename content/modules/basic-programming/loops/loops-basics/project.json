@@ -1,0 +1,39 @@
+{
+  "id": "basic-programming/loops/loops-basics",
+  "title": "Loops Basics",
+  "difficulty": "easy",
+  "xpReward": 100,
+  "scenario": "In ops scripts you often need to **repeat** an action: run a check across multiple devices, retry until the user quits, or skip invalid input and keep going.\n\n**Loops** do that. A **for** loop runs over a sequence (e.g. [[c]]range(1, N+1)[[/c]] for \"devices 1 to N\"). A **while** loop runs until a condition is false—perfect for a **command loop** that keeps asking for input until the user types quit. Use **break** to exit the loop and **continue** to skip to the next iteration.\n\nIn this project you'll build a small **ops command loop**: it repeatedly accepts commands, supports a \"check N\" style command that simulates running a check across N steps (devices/ports), and uses break/continue so the loop behaves cleanly.",
+  "objective": "Build a small interactive **ops command loop** that uses a while loop to accept commands until the user exits, a for loop to repeat an action (e.g. \"check\" steps 1..N), and break or continue to control flow.\n\n**Definition of done:**\n- [[c]]loops.py[[/c]] runs a **while** loop that repeatedly asks for a command and exits when the user types [[c]]quit[[/c]].\n- One command (e.g. [[c]]check N[[/c]]) uses a **for** loop and [[c]]range()[[/c]] to print one line per step (1..N).\n- The script uses [[c]]break[[/c]] or [[c]]continue[[/c]] (e.g. skip empty input).",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create** [[c]]loops.py[[/c]]. Make an interactive **command loop** using a **while** loop.\n\nRequirements:\n- Repeatedly ask the user to type a command (use [[c]]input()[[/c]]).\n- If the user types [[c]]quit[[/c]], exit the loop and print a goodbye message.\n\nExample pattern (not a full solution):\n\n```python\nwhile True:\n    cmd = input(\"> \")\n    if cmd == \"quit\":\n        break\n```",
+      "hint": "Use [[c]]break[[/c]] to exit the loop immediately when the user enters the exit word.",
+      "checkText": "loops.py uses a while loop with input() and exits using break."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Add a command that uses a for-loop.**\n\nExtend your script so it supports a command like:\n- [[c]]check 5[[/c]] (where 5 is a number)\n\nWhen the user types [[c]]check N[[/c]]:\n- Convert [[c]]N[[/c]] to an int (use [[c]]cmd.split()[[/c]] to get the number).\n- Use a **for** loop and [[c]]range()[[/c]] to print one line per step from 1 to N (e.g. \"Checking device 1\", \"Checking device 2\", ...).\n\nThis simulates running the same check across N devices or ports—a pattern you'll use often in automation.\n\nExample idea for the loop:\n\n```python\nfor i in range(1, n + 1):\n    print(\"Checking device\", i)\n```",
+      "hint": "You can split user input into parts: [[c]]cmd.split()[[/c]]. The number will be the second part for [[c]]check 5[[/c]].",
+      "checkText": "loops.py uses a for-loop with range() and converts a value with int()."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Use continue (or break) for control flow.**\n\nAdd one of these behaviors:\n\nOption A (recommended):\n- If the user just presses Enter (empty command), **continue** to prompt again without printing errors.\n\nOption B:\n- If the user types [[c]]check 0[[/c]] or a negative number, print a message and skip the check using **continue**.\n\nRun the script and verify the command loop keeps working correctly across multiple commands.",
+      "hint": "Empty string check: [[c]]if cmd == \"\": continue[[/c]].",
+      "checkText": "loops.py uses break or continue inside a loop."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Optional stretch (research):** Handle bad input.\n\nIf the user types [[c]]check five[[/c]], your conversion will fail. Research [[c]]try/except[[/c]] and catch [[c]]ValueError[[/c]] so your script prints a friendly message and keeps running.",
+      "hint": "Look up: [[c]]try: ... except ValueError: ...[[/c]].",
+      "checkText": "Use try/except to handle non-numeric check inputs."
+    }
+  ],
+  "achievementTriggers": []
+}

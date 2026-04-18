@@ -1,0 +1,66 @@
+{
+  "id": "docker/docker-compose/multi-service-app",
+  "title": "Multi-Service App with Compose",
+  "difficulty": "medium",
+  "xpReward": 300,
+  "scenario": "Your team is building a web app that needs a database and a cache. Starting three containers by hand every time is error-prone and hard to share. Docker Compose lets you define the entire stack in one file so anyone on the team can run [[c]]docker compose up[[/c]] to get a working environment.",
+  "objective": "Write a docker-compose.yml with a web app, PostgreSQL database, and Redis cache using named networks and volumes.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Define the multi-service stack.** Create [[c]]shipyard/compose-app/docker-compose.yml[[/c]] with [[c]]web[[/c]], [[c]]db[[/c]], and [[c]]cache[[/c]] services on a named network [[c]]app-net[[/c]].",
+      "hint": "Use your Shipyard image for web so this project builds on Module 4 artifacts, not placeholder images.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Compose Services Defined",
+        "description": "Compose file contains web, db, cache services and a named app-net network."
+      }
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Add persistence and startup dependencies.** Configure named volume [[c]]db-data[[/c]] for PostgreSQL and add [[c]]depends_on[[/c]] so web starts after db and cache.",
+      "hint": "[[c]]depends_on[[/c]] controls startup order, not readiness; health checks are added in the next project.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Volume And Dependencies Added",
+        "description": "db service uses db-data volume and web declares dependencies."
+      }
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Externalize runtime variables.** Add [[c]].env[[/c]] with [[c]]POSTGRES_PASSWORD[[/c]] and [[c]]REDIS_HOST[[/c]], reference values using [[c]]${VARIABLE}[[/c]], and ensure [[c]].env[[/c]] is ignored by Git.",
+      "hint": "Secrets in repo history are difficult to fully remove; treat [[c]].env[[/c]] as local-only.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Env File Wiring",
+        "description": ".env variables are consumed by compose and .env is excluded from version control."
+      }
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Run and inspect the stack.** Start with [[c]]docker compose up -d[[/c]], verify status with [[c]]docker compose ps[[/c]], and inspect web logs with [[c]]docker compose logs web[[/c]].",
+      "hint": "If web exits early, inspect db logs first; service startup failures often cascade.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Compose Stack Running",
+        "description": "All services are up and logs show expected startup behavior."
+      }
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Compare teardown modes.** Run [[c]]docker compose down[[/c]] and [[c]]docker compose down -v[[/c]], then explain when you should preserve versus remove volumes.",
+      "hint": "Use [[c]]-v[[/c]] only when you intentionally want a fresh database/data reset.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Down vs Down-v Understood",
+        "description": "You can explain the data impact difference between down and down -v."
+      }
+    }
+  ],
+  "achievementTriggers": []
+}

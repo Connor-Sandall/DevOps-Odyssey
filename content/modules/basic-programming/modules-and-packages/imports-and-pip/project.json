@@ -1,0 +1,39 @@
+{
+  "id": "basic-programming/modules-and-packages/imports-and-pip",
+  "title": "Imports and pip",
+  "difficulty": "medium",
+  "xpReward": 125,
+  "scenario": "You’re writing a small ops helper script that generates a **ticket-ready diagnostic summary**. When you escalate an issue, you often need a unique “bundle name” (timestamped) and a quick snapshot of the machine context (where the script ran, what time, etc.).\n\nIn this module, you’ll build a tiny script that prints:\n- a unique bundle name (timestamp + short random/unique suffix)\n- a few environment details\n\nYou’ll use **imports** from built-in modules to avoid reinventing common utilities.",
+  "objective": "Create a script that imports and uses at least two built-in modules to generate a unique diagnostic bundle name and print a short environment summary. Use at least one alternative import style (from...import or alias). Optionally install and use one external pip package.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create** [[c]]diag_bundle.py[[/c]]. Generate a unique bundle name.\n\nRequirements:\n- Import [[c]]datetime[[/c]] and [[c]]os[[/c]].\n- Build a bundle name like: [[c]]diag_YYYYMMDD_HHMMSS_<suffix>[[/c]]\n  - timestamp comes from datetime\n  - suffix can be a short random number, UUID fragment, or anything that makes it unlikely to collide\n- Print the bundle name.\n\nExample idea for a timestamp (not a full solution):\n\n```python\nfrom datetime import datetime\nstamp = datetime.now().strftime(\"%Y%m%d_%H%M%S\")\n```",
+      "hint": "Use [[c]]os.getcwd()[[/c]] later for context. For a suffix you can use [[c]]random.randint()[[/c]] or [[c]]uuid.uuid4()[[/c]].",
+      "checkText": "diag_bundle.py imports datetime and os and prints a timestamped bundle name."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Add an environment summary and a second built-in module.**\n\nRequirements:\n- Import one more built-in module: [[c]]random[[/c]] (or [[c]]uuid[[/c]]).\n- Print at least two of these context lines:\n  - current working directory (cwd)\n  - the timestamp you generated\n  - the generated bundle name\n  - a random/unique suffix value\n\nKeep the output readable (one detail per line).",
+      "hint": "Use [[c]]os.getcwd()[[/c]] for cwd. [[c]]random.randint(1000, 9999)[[/c]] is a simple suffix.",
+      "checkText": "diag_bundle.py imports and uses an additional built-in module (random or uuid)."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Use a different import style (from...import or alias).**\n\nRequirements (pick one):\n- Use [[c]]from module import name[[/c]] for at least one import (example: [[c]]from datetime import datetime[[/c]])\nOR\n- Use an alias (example: [[c]]import random as r[[/c]])\n\nRun the script and confirm it still prints the bundle name and context lines.",
+      "hint": "If you alias a module, you must use the alias name everywhere you refer to it.",
+      "checkText": "diag_bundle.py uses either from...import or an alias import style."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**(Optional, if your environment allows installs)** Install one external package with pip to improve output formatting.\n\nOption A (recommended):\n- Install [[c]]rich[[/c]]: [[c]]pip install rich[[/c]]\n- Use it to print the summary in a nicer format.\n\nOption B:\n- Install [[c]]requests[[/c]]: [[c]]pip install requests[[/c]]\n- Make a simple GET request and print the status code.\n\nIf you can’t install packages (offline / restricted environment), skip this task.",
+      "hint": "Some environments block pip installs. That’s OK—this task is optional.",
+      "checkText": "Optional: successfully install and import a package with pip and use it."
+    }
+  ],
+  "achievementTriggers": []
+}

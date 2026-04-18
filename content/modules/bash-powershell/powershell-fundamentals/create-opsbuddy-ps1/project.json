@@ -1,0 +1,25 @@
+{
+  "id": "bash-powershell/powershell-fundamentals/create-opsbuddy-ps1",
+  "title": "Create OpsBuddy.ps1 and Print Banner",
+  "difficulty": "easy",
+  "xpReward": 100,
+  "scenario": "You're building OpsBuddy (PowerShell Edition)—the same idea as the Bash version but for Windows: a script you can run to gather system health and maintenance info. Start by creating the script file and a banner so you understand the PowerShell mindset: cmdlets, objects, and the pipeline.",
+  "objective": "Create OpsBuddy.ps1, run it, and print a banner. Use Get-Help and Get-Command to explore the help system.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "Create OpsBuddy.ps1. Add a banner using Write-Host: title '=== OpsBuddy (PowerShell) ===' and a one-line description. Run the script: .\\OpsBuddy.ps1",
+      "hint": "Write-Host '=== OpsBuddy (PowerShell) ===' -ForegroundColor Cyan; Write-Host 'System health and maintenance'",
+      "checkText": "OpsBuddy.ps1 exists and prints banner"
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "Run Get-Help Write-Host and Get-Command Write-* to see how PowerShell's help and discovery work. Add a comment in the script noting the difference between Write-Host (display only) and Write-Output (pipeline).",
+      "hint": "Get-Help Write-Host; Get-Command Write-*",
+      "checkText": "Student used Get-Help and Get-Command"
+    }
+  ],
+  "achievementTriggers": []
+}

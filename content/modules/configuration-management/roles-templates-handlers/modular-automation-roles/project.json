@@ -1,0 +1,25 @@
+{
+  "id": "configuration-management/roles-templates-handlers/modular-automation-roles",
+  "title": "Modular Automation (Roles)",
+  "difficulty": "hard",
+  "xpReward": 400,
+  "scenario": "As your playbook grows, one long file is hard to maintain. Teams organize tasks into **roles**—reusable chunks (e.g. common for every server, web for web servers only). You will create roles/common and roles/web, then site.yml that applies common to all and web only to group web.",
+  "objective": "Create roles/common/tasks/main.yml and roles/web/tasks/main.yml (e.g. base packages and nginx). Site.yml: one play applies common to all hosts, another applies web to hosts in group web. Run and confirm the right roles run on the right hosts.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "Create roles/common/tasks/main.yml with tasks (e.g. install vim, htop, curl). Create roles/web/tasks/main.yml with tasks (e.g. install nginx, ensure it is started). Optionally add roles/common/defaults/main.yml with a variable like app_port: 80. Each role's tasks/main.yml is the entry point Ansible runs.",
+      "hint": "roles/common/tasks/main.yml with include or tasks",
+      "checkText": "At least two roles with tasks"
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "In site.yml use two plays: hosts: all, roles: [common]; then hosts: web, roles: [web]. Ensure inventory has a group named web. Run ansible-playbook site.yml; common should run on all hosts, web only on group web. Verify (e.g. nginx installed only on web hosts if you have separate hosts).",
+      "hint": "- hosts: all\n  roles: [common]\n- hosts: web\n  roles: [web]",
+      "checkText": "Site playbook applies roles by group"
+    }
+  ],
+  "achievementTriggers": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "version-control/real-world-workflows/repo-rescue-mission",
+  "title": "DevOps Lab: Recovery Mission",
+  "difficulty": "medium",
+  "xpReward": 250,
+  "scenario": "You are working in your [[c]]devops-lab[[/c]] repository and accidentally run [[c]]git reset --hard HEAD~3[[/c]] — meaning to undo just the last commit — and wipe three commits of setup work that were not yet pushed. Git log shows none of them. Before you panic: Git keeps a private log of every position HEAD has ever been at, including moves that are not part of any branch. This log is the **reflog**, and it is your recovery tool. This project teaches you how to use it so you are never afraid of destructive operations again.",
+  "objective": "Simulate losing commits in [[c]]devops-lab[[/c]] using reset, recover the lost commits using [[c]]git reflog[[/c]], verify recovery on a branch, and merge back to main. Understand what reflog can and cannot recover.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Set up the simulated accident.** In your [[c]]devops-lab[[/c]] repository, add three commits that are not pushed:\n\n```bash\necho 'placeholder: will hold Terraform provider config' > foundry/providers.tf\ngit add foundry/providers.tf\ngit commit -m \"foundry: add providers.tf placeholder\"\n\necho 'placeholder: will hold main VM resources' > foundry/main.tf\ngit add foundry/main.tf\ngit commit -m \"foundry: add main.tf placeholder\"\n\necho 'placeholder: will hold input variables' > foundry/variables.tf\ngit add foundry/variables.tf\ngit commit -m \"foundry: add variables.tf placeholder\"\n```\n\nRun [[c]]git log --oneline[[/c]] — you should see all three commits on top. Do NOT push them. Now run the accidental reset:\n\n```bash\ngit reset --hard HEAD~3\n```\n\nRun [[c]]git log --oneline[[/c]] again. All three commits are gone from the visible history. Run [[c]]ls foundry/[[/c]] — the placeholder files are gone too. This is the accident.",
+      "hint": "git reset --hard moves the branch pointer AND discards all working directory changes. It is the most destructive form of reset — which is exactly why it is dangerous on commits that have not been pushed.",
+      "checkText": "git log --oneline no longer shows the three foundry commits. foundry/ contains only README.md."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Use reflog to find what was lost.** Run:\n\n```bash\ngit reflog\n```\n\nYou will see every position HEAD has been at, newest first. Each entry shows: the short hash, the reflog index (HEAD@{0}, HEAD@{1}, ...), the operation, and a description. Look for the three commits you made — they appear with their original messages. Also notice [[c]]HEAD@{0}[[/c]] is the reset itself.\n\nIdentify the commit hash of the state *before* the reset — that is the commit that was at HEAD before you ran reset. It will appear as:\n\n```\nabc1234 HEAD@{3}  commit: foundry: add variables.tf placeholder\n```\n\nCopy that hash (the 7-character code). This commit still exists in Git's object database — it is just not reachable from any branch pointer. Reflog gives you the address.",
+      "hint": "The reflog entry you want is the most recent 'commit' entry before the 'reset: moving to HEAD~3' line. That is the tip of the three commits you made.",
+      "checkText": "git reflog shows the three lost commits and the reset. You have the hash of the commit before the reset."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Recover the lost commits.** Create a branch at the recovered hash:\n\n```bash\ngit checkout -b recovered <paste-your-hash>\n```\n\nExample: [[c]]git checkout -b recovered abc1234[[/c]]\n\nRun [[c]]git log --oneline[[/c]] — all three foundry commits should be there. Run [[c]]ls foundry/[[/c]] — the placeholder files are back. Merge the recovery to main:\n\n```bash\ngit checkout main\ngit merge recovered\n```\n\nThis is a fast-forward merge (main was behind recovered). Run [[c]]git log --oneline[[/c]] on main — all three commits are restored. Delete the temporary branch:\n\n```bash\ngit branch -d recovered\n```\n\nPush so the recovered commits are safe on GitHub:\n\n```bash\ngit push origin main\n```",
+      "hint": "git checkout -b <branch> <hash> creates a new branch pointing to that specific commit. Unreachable commits stay in the object database for approximately 30 days by default before Git garbage-collects them.",
+      "checkText": "main has all three foundry placeholder files restored. git push succeeds."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Understand reflog's limits and build safe habits.** Reflog is powerful but has hard limits:\n\n1. **Reflog is local only.** Cloning a repo does not copy the reflog. If your machine is lost, the reflog is lost with it. Push frequently — GitHub is your real backup.\n\n2. **Reflog expires.** Unreachable commits are garbage-collected after ~30 days. You cannot recover a 60-day-old reset.\n\n3. **Reflog cannot recover untracked files.** Files that were never staged and committed cannot be recovered by any Git tool. Commit early and often.\n\n4. **ORIG_HEAD is your first safety net.** After [[c]]git reset[[/c]], [[c]]git merge[[/c]], and [[c]]git rebase[[/c]], Git saves the previous HEAD to [[c]]ORIG_HEAD[[/c]]. Before touching reflog, try [[c]]git reset --hard ORIG_HEAD[[/c]] — this undoes the most recent dangerous operation instantly.\n\nAdd a Git Safety Notes section to [[c]]devops-lab/README.md[[/c]]:\n\n```markdown\n## Git Safety Notes\n- Push to GitHub after every session — GitHub is the real backup\n- Use `git reset --hard ORIG_HEAD` immediately after an accidental reset\n- `git reflog` shows HEAD history for ~30 days\n- Never `git push --force` on main (branch protection blocks this)\n```\n\nCommit and push the README update.",
+      "hint": "ORIG_HEAD is a single value — it only stores the previous position from the most recent dangerous operation. Reflog has a deeper history with timestamps. If ORIG_HEAD is already stale (you ran other commands after the accident), use reflog.",
+      "checkText": "README.md has a Git Safety Notes section committed and pushed."
+    }
+  ],
+  "achievementTriggers": []
+}

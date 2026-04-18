@@ -1,0 +1,25 @@
+{
+  "id": "bash-powershell/powershell-variables/report-body-structured",
+  "title": "Build Report Body and Structured Output",
+  "difficulty": "medium",
+  "xpReward": 200,
+  "scenario": "A report that's both human-readable (for the ticket) and machine-readable (e.g. JSON for tools) is useful for automation. Build a report body as a string (e.g. here-string) and also as a structured object so OpsBuddy can output both.",
+  "objective": "Create a report body string with interpolation and/or here-strings; create a PSCustomObject or hashtable for structured output; display both.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "Build a string $reportBody that includes hostname, user, date, and a placeholder for disk/memory summary. Use a here-string @\" ... \"@ for multi-line content with $variable expansion.",
+      "hint": "$reportBody = @\"[[c]]nReport for $Hostname[[/c]]nUser: $User`n\"@",
+      "checkText": "Report body built with here-string"
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "Build a structured object $reportObj with properties Hostname, User, Timestamp, and optionally DiskFree. Output $reportObj | Format-Table and $reportObj | ConvertTo-Json.",
+      "hint": "$reportObj = [PSCustomObject]@{ Hostname=$env:COMPUTERNAME; User=$env:USERNAME }; $reportObj | ConvertTo-Json",
+      "checkText": "Object output and ConvertTo-Json used"
+    }
+  ],
+  "achievementTriggers": []
+}

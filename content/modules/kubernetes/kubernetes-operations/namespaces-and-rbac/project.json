@@ -1,0 +1,66 @@
+{
+  "id": "kubernetes/kubernetes-operations/namespaces-and-rbac",
+  "title": "Namespaces and RBAC",
+  "difficulty": "hard",
+  "xpReward": 400,
+  "scenario": "Your entire Fleet cluster runs in the default namespace. When you add a staging environment or a second team, they will step on each other's resources — same names, same limits, same permissions. Namespaces provide isolation. RBAC (Role-Based Access Control) ensures people and systems only have the permissions they need — the same least-privilege principle Vault (Sentinel) applied to secrets.",
+  "objective": "Create isolated namespaces for dev and prod, define RBAC roles, bind them to ServiceAccounts, and set resource quotas.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create environment namespaces.** Create [[c]]dev[[/c]] and [[c]]prod[[/c]] namespaces, then move Shipyard deployment manifests to [[c]]prod[[/c]] namespace.",
+      "hint": "Keeping everything in [[c]]default[[/c]] scales poorly and makes RBAC/resource controls harder to reason about.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Namespaces Created",
+        "description": "dev and prod namespaces exist and Shipyard is deployed in prod."
+      }
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Implement least-privilege RBAC.** Create [[c]]deployer[[/c]] ServiceAccount, Role (get/list/update Deployments), and RoleBinding in [[c]]fleet/rbac/[[/c]] for [[c]]prod[[/c]].",
+      "hint": "Grant only the verbs/resources needed; avoid broad wildcard permissions.",
+      "validation": {
+        "type": "manual_check",
+        "value": "RBAC Applied",
+        "description": "Role and RoleBinding correctly bind deployer SA to limited deployment permissions."
+      }
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Set namespace resource quota.** Add quota for [[c]]dev[[/c]] (4 CPU, 4Gi memory, 5 pods), apply it, and test quota enforcement by attempting to exceed pod count.",
+      "hint": "Quotas prevent one environment/team from exhausting cluster resources.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Quota Enforced",
+        "description": "Cluster denies workload creation when dev quota limits are exceeded."
+      }
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Add workload resource requests/limits.** Update Shipyard deployment with CPU/memory requests and limits, apply, and verify in pod description.",
+      "hint": "Requests drive scheduling guarantees; limits cap runaway usage and protect node stability.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Requests Limits Set",
+        "description": "Pod spec shows expected CPU/memory requests and limits."
+      }
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Commit operations manifests and docs.** Commit files under [[c]]fleet/rbac/[[/c]] and [[c]]fleet/namespaces/[[/c]], then add namespace map documentation to [[c]]fleet/README.md[[/c]].",
+      "hint": "Clear namespace mapping prevents accidental prod changes during incident response.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Ops Governance Committed",
+        "description": "RBAC/quota manifests and namespace documentation are committed in fleet."
+      }
+    }
+  ],
+  "achievementTriggers": []
+}

@@ -1,0 +1,46 @@
+{
+  "id": "bash-powershell/bash-reliability/opsbuddy-complete",
+  "title": "OpsBuddy: Full Mission Launch",
+  "difficulty": "medium",
+  "xpReward": 300,
+  "scenario": "You have built OpsBuddy piece by piece across eleven projects: a banner, system info capture, disk checks, log scanning, process management, backup, argument parsing, error handling, and report writing. Each capability lives in its own function and the script handles failures gracefully. Now it is time to wire everything together, run the complete tool end-to-end, and commit it to your [[c]]devops-lab[[/c]] repository as the first real tool in your personal DevOps stack. Every subsequent module — Terraform, Ansible, monitoring, logging — adds to this same repository. OpsBuddy is project one.",
+  "objective": "Verify that the complete OpsBuddy script works end-to-end with real arguments and real output. Handle a deliberate failure gracefully. Commit the finished tool to the devops-lab repository on GitHub.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Verify the complete script.** Your [[c]]opsbuddy.sh[[/c]] should include all of the following. Check each one:\n\n- Shebang: [[c]]#!/usr/bin/env bash[[/c]]\n- Welcome banner (echo or printf block)\n- Variables: HOST, USER, NOW, SCRIPT_DIR\n- Functions: [[c]]sys_info[[/c]], [[c]]disk_check[[/c]], [[c]]log_scan[[/c]] (with argument), and optionally [[c]]backup_dir[[/c]]\n- Argument parsing: [[c]]--report[[/c]] and [[c]]--logs <path>[[/c]]\n- Error handling: critical commands check for failure with [[c]]||[[/c]] or [[c]]$?[[/c]] and exit with a message\n- Report output: writes to [[c]]reports/health_YYYYMMDD.txt[[/c]]\n\nRun the Bash syntax checker:\n\n```bash\nbash -n opsbuddy.sh\n```\n\nThis checks syntax without executing the script. Zero output means zero errors. Fix any syntax errors before moving on.",
+      "hint": "Common syntax errors: unclosed quotes, missing fi/done/esac, functions with typos in names. bash -n catches these without running anything.",
+      "checkText": "bash -n opsbuddy.sh exits with no output and exit code 0."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Run a full end-to-end report.** Make sure you are in the directory that contains [[c]]opsbuddy.sh[[/c]] (or its parent, using the full path). Run:\n\n```bash\n./opsbuddy.sh --report --logs /var/log/syslog\n```\n\nIf [[c]]/var/log/syslog[[/c]] does not exist on your system, use [[c]]/var/log/messages[[/c]] or create a test log: [[c]]echo 'test error line' > /tmp/test.log[[/c]] and use [[c]]--logs /tmp/test.log[[/c]].\n\nConfirm:\n- The script runs without crashing\n- A file appears at [[c]]reports/health_YYYYMMDD.txt[[/c]]\n- The report contains hostname, disk summary, and an error count\n- The script prints [[c]]Report written to reports/health_YYYYMMDD.txt[[/c]] at the end\n- Exit code is 0: run [[c]]echo $?[[/c]] immediately after",
+      "hint": "If the reports/ directory does not exist, the script should create it with mkdir -p. If it does not, add that to your report-writing code.",
+      "checkText": "Running --report --logs produces a dated report file and exits 0."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Test failure handling.** Run the script with a log path that does not exist:\n\n```bash\n./opsbuddy.sh --logs /this/does/not/exist\n```\n\nThe script should:\n1. Print a clear error message (e.g. 'Log path does not exist: /this/does/not/exist')\n2. Exit with a non-zero exit code\n\nVerify the exit code:\n\n```bash\necho $?\n```\n\nYou should see `1` (or another non-zero value), NOT `0`. If the script silently ignores the missing path or crashes with an unhandled bash error, update your [[c]]log_scan[[/c]] function to validate the path before reading it.",
+      "hint": "Add: if [[ ! -f \"$LOG_PATH\" ]]; then echo \"Log path does not exist: $LOG_PATH\"; exit 1; fi — at the start of log_scan or before calling it.",
+      "checkText": "Script prints actionable error and exits non-zero when given a nonexistent log path."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Set up your devops-lab repository.** This is the repository you will use for every module in this course. If you have not already created it from the Version Control module:\n\n```bash\nmkdir devops-lab && cd devops-lab\ngit init\ngit branch -M main\n```\n\nCreate a GitHub repository called [[c]]devops-lab[[/c]] (public or private, your choice) and connect it:\n\n```bash\ngit remote add origin https://github.com/<your-username>/devops-lab.git\n```\n\nCreate the directory structure for the full course:\n\n```bash\nmkdir -p opsbuddy/reports foundry steward sentinel watchtower archivist scripts\ntouch opsbuddy/.gitkeep foundry/.gitkeep steward/.gitkeep sentinel/.gitkeep watchtower/.gitkeep archivist/.gitkeep scripts/.gitkeep\n```\n\nCreate a [[c]]README.md[[/c]] with a one-line description: 'Personal DevOps lab — infrastructure as code, configuration management, monitoring, and logging.' Commit:\n\n```bash\ngit add .\ngit commit -m \"feat: initialize devops-lab repository structure\"\ngit push -u origin main\n```",
+      "hint": ".gitkeep is an empty file used to commit empty directories (Git does not track empty directories). You will replace these placeholder files with real content in later modules.",
+      "checkText": "devops-lab repo exists on GitHub with the directory scaffold committed."
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Commit OpsBuddy to devops-lab.** Copy your finished script into the opsbuddy/ directory:\n\n```bash\ncp /path/to/opsbuddy.sh devops-lab/opsbuddy/opsbuddy.sh\n```\n\nRemove the empty placeholder:\n\n```bash\nrm devops-lab/opsbuddy/.gitkeep\n```\n\nNavigate to the repo, stage and commit:\n\n```bash\ncd devops-lab\ngit add opsbuddy/\ngit commit -m \"feat(opsbuddy): add complete health reporting tool\"\ngit push\n```\n\nOpen your GitHub repository in a browser and confirm [[c]]opsbuddy/opsbuddy.sh[[/c]] is visible. From this point on, every module adds its work to this repository. When you finish this course, [[c]]devops-lab[[/c]] will be a fully operational infrastructure stack that you built entirely from scratch.",
+      "hint": "Use a meaningful commit message. The format feat(scope): description is conventional commits style — you will see this again in the CI/CD module.",
+      "checkText": "opsbuddy/opsbuddy.sh is visible in your GitHub devops-lab repository."
+    }
+  ],
+  "achievementTriggers": []
+}

@@ -1,0 +1,32 @@
+{
+  "id": "basic-programming/variables/variables-basics",
+  "title": "Variables Basics",
+  "difficulty": "easy",
+  "xpReward": 50,
+  "scenario": "Variables hold values so you can reuse them—e.g. a device count, a hostname, or a \"is reachable\" flag. In Python you **assign** a value to a name. Names have rules (letters, numbers, underscores; no spaces) and conventions (e.g. [[c]]user_name[[/c]] or [[c]]device_count[[/c]] for multi-word names).\n\nNote: Python booleans are capitalized: [[c]]True[[/c]] and [[c]]False[[/c]].",
+  "objective": "Create variables, follow naming rules, and **reassign** a variable to a new value. Understand that the variable name refers to whatever value you last assigned.\n\n**Definition of done:**\n- [[c]]variables.py[[/c]] defines [[c]]count[[/c]], [[c]]greeting[[/c]], and [[c]]is_active[[/c]] and prints each.\n- [[c]]variables.py[[/c]] demonstrates reassignment by printing a variable before and after changing its value.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create a file** [[c]]variables.py[[/c]]. Define three variables with valid names:\n\n- A number: [[c]]count = 0[[/c]]\n- A string: [[c]]greeting = \"Hi\"[[/c]]\n- A boolean: [[c]]is_active = True[[/c]]\n\nThen print each variable on its own line.\n\nExample of one print:\n\n```python\nprint(count)\n```\n\nRun the script. You should see three lines in the output: [[c]]0[[/c]], [[c]]Hi[[/c]], [[c]]True[[/c]].",
+      "hint": "Variable names can use letters, numbers, and underscores. They cannot start with a number.",
+      "checkText": "variables.py defines three variables and prints each one."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Reassign** one of the variables. For example:\n\n- Print [[c]]count[[/c]]\n- Change it to a new number (e.g. [[c]]10[[/c]])\n- Print it again\n\nRun the script. You should see the original value first, then the new value. This shows that a variable name refers to whatever value you last assigned.",
+      "hint": "Reassignment is just another assignment: [[c]]count = 10[[/c]] overwrites the previous value.",
+      "checkText": "variables.py includes a reassignment and prints the variable before/after."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Optional stretch (research):** Add a new variable with a multi-word name using underscores (e.g. [[c]]user_name[[/c]]). Print it.\n\nThis reinforces naming conventions you’ll see in real codebases.",
+      "hint": "Use underscores for readability: [[c]]user_name = \"Connor\"[[/c]].",
+      "checkText": "Create and print a multi-word variable name using underscores."
+    }
+  ],
+  "achievementTriggers": []
+}

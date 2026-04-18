@@ -1,0 +1,46 @@
+{
+  "id": "secrets-management/vault-fundamentals/vault-server-online",
+  "title": "Vault Server Online",
+  "difficulty": "medium",
+  "xpReward": 250,
+  "scenario": "Passwords and API keys in config files or spreadsheets are a common source of leaks. HashiCorp Vault stores secrets and controls who can read or write them. Before you store anything, you need Vault running persistently — not in dev mode, which loses all data when the process stops. You will configure Vault with a file storage backend so secrets survive restarts. This is required for the Terraform and Ansible integration projects in this module. Your Vault configuration lives in your [[c]]devops-lab[[/c]] repository under [[c]]sentinel/config/[[/c]].",
+  "objective": "Configure and run a Vault server with a file storage backend. Initialize and unseal Vault. Set VAULT_ADDR and VAULT_TOKEN environment variables. Verify authentication with vault status and vault login. Commit the config file (not the unseal keys) to devops-lab.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Install Vault.** Download Vault from HashiCorp's official site or use your OS package manager. On Ubuntu/Debian:\n\n```bash\nwget -O- https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg\necho \"deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main\" | sudo tee /etc/apt/sources.list.d/hashicorp.list\nsudo apt update && sudo apt install vault\n```\n\nVerify:\n\n```bash\nvault version\n```\n\nYou should see a version number. Do NOT run [[c]]vault server -dev[[/c]] — dev mode loses all secrets when the process stops, which will break the integration projects later in this module.",
+      "hint": "If apt is not available, download the binary from https://developer.hashicorp.com/vault/install and place it in /usr/local/bin/.",
+      "checkText": "vault version prints a version number."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Create the Vault configuration file.** Vault needs a config file that tells it where to store data and where to listen. Create the directory for Vault's data and your sentinel config:\n\n```bash\nsudo mkdir -p /opt/vault/data\nsudo chown -R vault:vault /opt/vault/data  # if vault user exists from package install\nmkdir -p ~/devops-lab/sentinel/config\n```\n\nCreate [[c]]~/devops-lab/sentinel/config/vault.hcl[[/c]]:\n\n```hcl\nstorage \"file\" {\n  path = \"/opt/vault/data\"\n}\n\nlistener \"tcp\" {\n  address     = \"0.0.0.0:8200\"\n  tls_disable = true\n  # NOTE: tls_disable = true is acceptable for a local lab.\n  # In production, configure a TLS certificate instead.\n}\n\nui = true\n```\n\nThe [[c]]file[[/c]] storage backend persists data to disk. Unlike dev mode, Vault retains all secrets across restarts. The listener block opens port 8200. [[c]]ui = true[[/c]] enables the web interface at http://127.0.0.1:8200.",
+      "hint": "If /opt/vault/data permissions cause issues, you can use a path in your home directory for the lab: path = \"/home/youruser/vault-data\".",
+      "checkText": "~/devops-lab/sentinel/config/vault.hcl exists and /opt/vault/data directory is created."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Start Vault and initialize it.** Open a terminal and run Vault in the foreground (or as a service):\n\n```bash\nvault server -config=/home/$USER/devops-lab/sentinel/config/vault.hcl\n```\n\nLeave this terminal open. In a second terminal, set the address:\n\n```bash\nexport VAULT_ADDR='http://127.0.0.1:8200'\n```\n\nInitialize Vault (this is a one-time step that creates the encryption keys):\n\n```bash\nvault operator init\n```\n\nVault prints 5 unseal keys and 1 initial root token. **Save these somewhere safe outside your devops-lab repo** — a local text file, a password manager, or printed paper. These are the only way to unseal Vault. If you lose them, all stored secrets are unrecoverable. Do not commit them to Git.",
+      "hint": "Copy-paste the output of vault operator init into a file like ~/vault-init.txt immediately. You need 3 of the 5 keys to unseal.",
+      "checkText": "vault operator init succeeded and you saved the 5 unseal keys and root token."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Unseal Vault and log in.** A freshly started Vault is sealed — it cannot serve secrets until unsealed. Run unseal three times, each time using a different key from your init output:\n\n```bash\nvault operator unseal   # paste unseal key 1 when prompted\nvault operator unseal   # paste unseal key 2\nvault operator unseal   # paste unseal key 3\n```\n\nAfter the third key, Vault prints [[c]]Sealed: false[[/c]]. Now log in with the root token:\n\n```bash\nvault login\n# paste your root token when prompted\n```\n\nVerify status:\n\n```bash\nvault status\n```\n\nYou should see [[c]]Initialized: true[[/c]] and [[c]]Sealed: false[[/c]]. The UI is available at http://127.0.0.1:8200 — log in with the root token. **Important**: every time Vault restarts you must unseal it with 3 keys. This is by design — it means an attacker who gains access to the storage files still cannot read secrets without the keys.",
+      "hint": "vault operator unseal is interactive — paste only the key value, not any label. If you see 'Key 1 of 3' and similar, that means it is working.",
+      "checkText": "vault status shows Initialized: true and Sealed: false. vault login succeeds."
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Commit the Vault config (not the keys) to devops-lab.** The config file [[c]]vault.hcl[[/c]] is safe to commit — it contains no secrets, only connection and storage settings. The unseal keys and root token must NEVER go into Git.\n\nCreate a [[c]].gitignore[[/c]] in [[c]]sentinel/[[/c]] to prevent accidental commits:\n\n```\n# sentinel/.gitignore\n*.txt\n*.json\nunseal-keys*\nroot-token*\n```\n\nCommit the config:\n\n```bash\ncd ~/devops-lab\ngit add sentinel/config/vault.hcl sentinel/.gitignore\ngit commit -m \"feat(sentinel): add Vault file backend configuration\"\ngit push\n```\n\nFrom now on, anyone who clones [[c]]devops-lab[[/c]] has the Vault config ready — they just need to run Vault and unseal with their own keys.",
+      "hint": "Run git status before committing to confirm you are not accidentally staging unseal keys or token files.",
+      "checkText": "sentinel/config/vault.hcl is visible in GitHub. Unseal keys are NOT committed."
+    }
+  ],
+  "achievementTriggers": []
+}

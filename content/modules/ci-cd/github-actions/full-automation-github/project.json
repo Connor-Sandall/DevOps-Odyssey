@@ -1,0 +1,66 @@
+{
+  "id": "ci-cd/github-actions/full-automation-github",
+  "title": "Full Automation (GitHub)",
+  "difficulty": "hard",
+  "xpReward": 450,
+  "scenario": "Every prior module — containers, infrastructure, configuration, secrets, monitoring, logging, Kubernetes — now has an automated pipeline. Your devops-lab capstone: one GitHub Actions workflow that validates, builds, provisions, configures, and deploys the full stack on every merge to main.",
+  "objective": "Build a single end-to-end GitHub Actions pipeline with validate, build, provision, configure, and deploy stages that publishes a Docker image and deploys it to Fleet with smoke-test verification.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Build validate stage.** Create [[c]].github/workflows/deploy.yml[[/c]] validate job that runs [[c]]terraform fmt/validate[[/c]], YAML lint, [[c]]docker build -t test-build ./shipyard[[/c]] (no push), and [[c]]helm lint[[/c]].",
+      "hint": "Failing fast in validate stage saves cloud minutes and prevents broken artifacts from moving downstream.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Validate Stage Implemented",
+        "description": "Workflow validate job blocks pipeline when Terraform/YAML/Docker/Helm checks fail."
+      }
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Add build-and-push stage.** Create build job depending on validate that builds Shipyard image and pushes to Docker Hub tagged with [[c]]${{ github.sha }}[[/c]].",
+      "hint": "Use immutable SHA tags for traceability from commit to running container.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Build Stage Pushes Image",
+        "description": "Pipeline publishes SHA-tagged Docker image only after validate succeeds."
+      }
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Add provision stage.** Create provision job depending on validate that runs Terraform plan on PR, applies on merge to [[c]]main[[/c]], and uploads plan artifacts for audit trail.",
+      "hint": "Use environment approvals for apply so production changes always require explicit reviewer confirmation.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Provision Stage Controlled",
+        "description": "Terraform plan/apply behavior is branch/event aware and artifacts are retained."
+      }
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Add configure stage.** Create configure job depending on provision that runs [[c]]ansible-playbook site.yml[[/c]] from [[c]]steward/[[/c]] using [[c]]SSH_KEY[[/c]] secret.",
+      "hint": "Clean up temporary SSH key files with a final [[c]]if: always()[[/c]] step.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Configure Stage Added",
+        "description": "Ansible configuration runs only after successful provisioning and uses injected SSH credentials."
+      }
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Add deploy + smoke test stage.** Create deploy job depending on build and configure that runs [[c]]helm upgrade --install[[/c]] with SHA image tag, then smoke-tests app URL and expects HTTP 200.",
+      "hint": "Make smoke test mandatory so deployment success means service reachability, not only command completion.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Deploy Stage Verified",
+        "description": "Fleet deployment completes and smoke test confirms HTTP 200 response."
+      }
+    }
+  ],
+  "achievementTriggers": []
+}

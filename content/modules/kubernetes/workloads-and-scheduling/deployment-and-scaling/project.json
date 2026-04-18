@@ -1,0 +1,66 @@
+{
+  "id": "kubernetes/workloads-and-scheduling/deployment-and-scaling",
+  "title": "Deployment Scaling and Rolling Updates",
+  "difficulty": "medium",
+  "xpReward": 300,
+  "scenario": "Your single-replica app has no redundancy — if the node reboots, your app is down until Kubernetes reschedules the pod. You need multiple replicas. When you push a new image version, Kubernetes can update pods one at a time (rolling update) so users never see downtime. You also need to know how to rollback if a bad image ships.",
+  "objective": "Scale a Deployment, perform a rolling update, and rollback to a previous version.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Scale to three replicas.** Run [[c]]kubectl scale deployment shipyard --replicas=3[[/c]] and verify all three pods are running with [[c]]kubectl get pods -o wide[[/c]].",
+      "hint": "Replica scaling is the quickest availability upgrade from single-pod risk to basic resilience.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Scaled Replica Set",
+        "description": "Deployment reports 3/3 ready pods."
+      }
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Perform a rolling update.** Change image to [[c]]:v1.1[[/c]] via [[c]]kubectl set image[[/c]] or YAML apply, then monitor with [[c]]kubectl rollout status deployment/shipyard[[/c]].",
+      "hint": "Watch old/new pod turnover to understand zero-downtime behavior under rolling strategy.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Rolling Update Completed",
+        "description": "Deployment updates all pods to v1.1 successfully."
+      }
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Inspect history and rollback.** Use [[c]]kubectl rollout history deployment/shipyard[[/c]] then [[c]]kubectl rollout undo deployment/shipyard[[/c]] to return to [[c]]:v2.0[[/c]].",
+      "hint": "Rollback speed is why immutable image tags matter in Shipyard and CI/CD pipelines.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Rollback Verified",
+        "description": "Deployment returns to prior image revision after rollback."
+      }
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Set explicit rolling strategy.** Update deployment strategy to [[c]]maxUnavailable: 1[[/c]] and [[c]]maxSurge: 1[[/c]] and include comments describing each value.",
+      "hint": "These values control rollout safety/performance tradeoff and should be intentional, not defaults by accident.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Strategy Tuned",
+        "description": "Deployment YAML includes maxUnavailable/maxSurge and explanatory comments."
+      }
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Commit final deployment state.** Ensure YAML reflects 3 replicas, v2.0 final image, and rolling strategy, then commit to [[c]]fleet/[[/c]].",
+      "hint": "Manifest truth should match live cluster truth; drift creates confusion during incident response.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Deployment Manifest Synced",
+        "description": "Committed manifest matches the final running deployment configuration."
+      }
+    }
+  ],
+  "achievementTriggers": []
+}

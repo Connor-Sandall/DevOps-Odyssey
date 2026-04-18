@@ -1,0 +1,55 @@
+{
+  "id": "docker/docker-registry/publish-your-image",
+  "title": "Publish Your Image to Docker Hub",
+  "difficulty": "medium",
+  "xpReward": 300,
+  "scenario": "Your team can't [[c]]docker build[[/c]] on every machine — they need to pull a ready-made image. Docker Hub is the public registry where official images live. Pushing your own image makes it available everywhere: your teammate's laptop, a Terraform VM, and eventually your Kubernetes cluster (Module 10).",
+  "objective": "Tag and push the Shipyard image to Docker Hub, pull it on a separate environment, and understand image naming conventions.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Authenticate to Docker Hub.** Create a Docker Hub account and log in using [[c]]docker login[[/c]] from your terminal.",
+      "hint": "Use credential helpers or interactive login; do not hardcode Docker credentials in scripts or tracked files.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Docker Hub Login",
+        "description": "docker login succeeds and you can run authenticated push commands."
+      }
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Tag the local image for registry naming.** Tag [[c]]shipyard-hello:v1.1[[/c]] as [[c]]yourusername/shipyard-hello:v1.1[[/c]] and [[c]]yourusername/shipyard-hello:latest[[/c]].",
+      "hint": "Registry tags follow [[c]]namespace/repository:tag[[/c]] format; missing namespace usually means Docker Hub library scope.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Registry Tags Created",
+        "description": "Both v1.1 and latest tags exist locally under your Docker Hub namespace."
+      }
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Push both tags to Docker Hub.** Push versioned and latest tags, then verify repository pages on hub.docker.com.",
+      "hint": "Push immutable version tags first; keep [[c]]latest[[/c]] as convenience, not as your rollback source of truth.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Image Pushed To Hub",
+        "description": "Docker Hub shows your pushed image tags and metadata."
+      }
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Test pull-from-registry flow.** Remove the local namespaced image, pull it back, run it, and record full image reference in [[c]]shipyard/README.md[[/c]] for Fleet manifests.",
+      "hint": "This mimics what Kubernetes nodes do: they pull from registry, they do not build from your source tree.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Pull Verification Complete",
+        "description": "Image was pulled from Docker Hub and runs successfully after local deletion."
+      }
+    }
+  ],
+  "achievementTriggers": []
+}

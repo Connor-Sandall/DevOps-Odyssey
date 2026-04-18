@@ -1,0 +1,25 @@
+{
+  "id": "bash-powershell/bash-reliability/write-health-report",
+  "title": "Write Report to reports/health_YYYYMMDD.txt",
+  "difficulty": "medium",
+  "xpReward": 250,
+  "scenario": "A dated report file (e.g. health_20250215.txt) is easy to archive and attach to tickets. OpsBuddy should write a clean, readable report to reports/health_YYYYMMDD.txt so operators can archive or share it. Use redirection (>, >>) and optionally 2> for stderr; use pipes to gather output.",
+  "objective": "Create reports/ directory, build filename health_YYYYMMDD.txt, redirect all report output to that file, and confirm it was written.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "Create reports directory: mkdir -p reports. Build REPORT_FILE=reports/health_$(date +%Y%m%d).txt. Use > \"$REPORT_FILE\" to overwrite or >> to append. Redirect stdout of your report block to the file.",
+      "hint": "mkdir -p reports; REPORT_FILE=\"reports/health_$(date +%Y%m%d).txt\"; { sys_info; disk_check; log_scan \"$LOG_PATH\"; } > \"$REPORT_FILE\"",
+      "checkText": "Report written under reports/ with date in name"
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "Echo to the user: 'Report written to <path>'. Optionally capture stderr (2>&1) so errors are also in the file or shown on screen.",
+      "hint": "echo \"Report written to $REPORT_FILE\". For stderr in file: ... 2>&1 | tee \"$REPORT_FILE\"",
+      "checkText": "Script prints report path after writing"
+    }
+  ],
+  "achievementTriggers": []
+}

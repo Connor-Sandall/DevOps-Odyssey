@@ -1,0 +1,67 @@
+{
+  "id": "ci-cd",
+  "orderIndex": 11,
+  "requiredLevel": 10,
+  "title": "CI/CD",
+  "description": "Project Assembly (GitHub Actions) and Project Forge (Jenkins). Build Docker images, push to registry, deploy Terraform and Ansible, deploy Helm charts to Kubernetes. Event-driven automation with approval gates.",
+  "subtopics": [
+    {
+      "id": "github-actions",
+      "orderIndex": 1,
+      "title": "Project Assembly: GitHub Actions",
+      "description": "GitHub Actions: workflow files in .github/workflows, triggers (push, pull_request, manual), jobs and steps. Build a first pipeline, add validation (Terraform fmt/validate, YAML lint), use secrets safely, then Terraform plan/apply and Ansible with approval gates and environments.",
+      "projects": [
+        {
+          "id": "first-automated-pipeline",
+          "title": "First Automated Pipeline",
+          "difficulty": "easy",
+          "xpReward": 200,
+          "description": "Create a workflow that runs on push to main: checkout repo, run a few steps, and confirm it runs in the Actions tab. Learn triggers, runners, jobs, and steps."
+        },
+        {
+          "id": "ci-validation-and-secrets",
+          "title": "CI Validation and Secure Pipeline",
+          "difficulty": "medium",
+          "xpReward": 300,
+          "description": "Add Terraform fmt/validate and YAML linting to the workflow so bad config fails the pipeline before merge. Configure repository secrets and use them in the workflow without exposing values in logs."
+        },
+        {
+          "id": "terraform-and-ansible-pipelines",
+          "title": "Terraform and Ansible Pipelines",
+          "difficulty": "hard",
+          "xpReward": 400,
+          "description": "Terraform workflow: plan on PR (with paths filter), upload plan artifact, post summary to PR. Separate Ansible validation workflow. Add approval-gated apply on main and optional Ansible configure stage."
+        },
+        {
+          "id": "full-automation-github",
+          "title": "Full Automation (GitHub)",
+          "difficulty": "hard",
+          "xpReward": 450,
+          "description": "Single deploy workflow: validate, plan, approval-gated apply, Ansible configure. Add manual trigger (workflow_dispatch), Terraform provider caching, status badge, and environment protection. Full pipeline with audit trail."
+        }
+      ]
+    },
+    {
+      "id": "jenkins",
+      "orderIndex": 2,
+      "title": "Project Forge: Jenkins",
+      "description": "Jenkins: self-hosted CI/CD for when you need on-prem or direct access to internal servers. Install Jenkins, create a Pipeline job from a Jenkinsfile in Git, then build an enterprise pipeline with Terraform and Ansible stages, credentials store, and approval gates.",
+      "projects": [
+        {
+          "id": "jenkins-online-first-job",
+          "title": "Jenkins Online and First Job",
+          "difficulty": "medium",
+          "xpReward": 300,
+          "description": "Install Jenkins on a Linux server, complete the setup wizard, create a Pipeline job that uses a Jenkinsfile from your repo, and run the pipeline. Understand console output and failure behavior."
+        },
+        {
+          "id": "enterprise-pipeline-jenkins",
+          "title": "Enterprise Pipeline (Jenkins)",
+          "difficulty": "hard",
+          "xpReward": 500,
+          "description": "Write a Jenkinsfile with Terraform (init, validate, plan), manual approval gate, Terraform apply, and Ansible configure. Store SSH key and Vault token in Jenkins credentials. Add multibranch pipeline, post cleanup, and build options (timestamps, log rotation)."
+        }
+      ]
+    }
+  ]
+}

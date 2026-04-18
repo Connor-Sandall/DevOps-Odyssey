@@ -1,0 +1,25 @@
+{
+  "id": "bash-powershell/bash-reliability/error-handling",
+  "title": "Fail Gracefully and Print Actionable Errors",
+  "difficulty": "medium",
+  "xpReward": 250,
+  "scenario": "When a command fails (e.g. backup target unwritable, log file missing), a clear message like \"Backup failed: could not create archive\" is much more useful than a raw shell error. OpsBuddy should print a clear, actionable message and exit with a non-zero code. You'll use $?, ||, &&, and optionally set -euo pipefail where appropriate.",
+  "objective": "Check command success with $?, use && and || to chain or handle failure; print actionable error messages; exit with meaningful codes.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "After critical commands (e.g. tar, mkdir), check $?. If non-zero, echo an error message (e.g. 'Backup failed: could not create archive') and exit 1. Example: mkdir -p \"$dest\" || { echo 'Cannot create backup dir'; exit 1; }",
+      "hint": "cmd || { echo 'Error: ...'; exit 1; }. Or: if ! cmd; then echo '...'; exit 1; fi",
+      "checkText": "Script checks $? or uses || and exits with message"
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "Optionally add set -euo pipefail at the top of the script (after shebang) and run the script; understand that it will exit on first error, unset variable, or pipe failure. Document in a comment when NOT to use it (e.g. when you intentionally test for failure).",
+      "hint": "set -euo pipefail makes the script strict. Comment: 'set -e exits on any failure; -u on unset var; -o pipefail on pipe failure'.",
+      "checkText": "Optional: set -euo pipefail used or commented"
+    }
+  ],
+  "achievementTriggers": []
+}

@@ -1,0 +1,75 @@
+{
+  "id": "logging",
+  "orderIndex": 9,
+  "requiredLevel": 8,
+  "title": "Logging",
+  "description": "Project Archivist: when something breaks at 2am you need one place to search logs, not SSH to every server. Graylog gives you centralized logging: install the stack (Graylog, OpenSearch, MongoDB), receive logs over Syslog, forward from all VMs using Ansible. Parse messages into searchable fields, route with streams, build dashboards, and alert on patterns like SSH brute-force. End state: terraform apply + ansible-playbook and every VM logs to Graylog automatically.",
+  "subtopics": [
+    {
+      "id": "graylog-fundamentals",
+      "orderIndex": 1,
+      "title": "Graylog Deployment and First Logs",
+      "description": "Graylog needs MongoDB (config) and OpenSearch (log storage). Install all three from packages, configure Graylog, start services, verify the web UI. Create a Syslog input and forward logs from one VM so you see live events in Graylog Search.",
+      "projects": [
+        {
+          "id": "logging-platform-online",
+          "title": "Logging Platform Online",
+          "difficulty": "medium",
+          "xpReward": 250,
+          "description": "Install MongoDB, OpenSearch, and Graylog server from official repos. Configure server.conf (password secret, root password hash, OpenSearch and MongoDB URLs), start all services, verify the web UI shows healthy backends."
+        },
+        {
+          "id": "first-logs-arrive",
+          "title": "First Logs Arrive",
+          "difficulty": "medium",
+          "xpReward": 300,
+          "description": "Create a Syslog UDP input in Graylog, configure rsyslog on one VM to forward logs to it, generate test events, and query them in Graylog Search. Understand the path from source to search."
+        }
+      ]
+    },
+    {
+      "id": "log-processing",
+      "orderIndex": 2,
+      "title": "Log Forwarding, Parsing, and Streams",
+      "description": "Use an Ansible role to deploy rsyslog forwarding to all VMs so new VMs get logging with zero manual steps. Parse raw messages into structured fields (extractors) and route into streams (e.g. Security Events vs Infrastructure Logs) by source and content.",
+      "projects": [
+        {
+          "id": "automated-log-onboarding",
+          "title": "Automated Log Onboarding",
+          "difficulty": "hard",
+          "xpReward": 400,
+          "description": "Write an Ansible role that installs and configures rsyslog to forward to Graylog. Add the role to site.yml so every VM, including new ones after terraform apply, sends logs with no manual SSH or config."
+        },
+        {
+          "id": "parsed-logs-and-streams",
+          "title": "Parsed Logs and Streams",
+          "difficulty": "medium",
+          "xpReward": 350,
+          "description": "Create extractors (e.g. regex for SSH failed username and source IP) so raw log text becomes searchable fields. Build streams that route Security Events and Infrastructure Logs into separate views."
+        }
+      ]
+    },
+    {
+      "id": "dashboards-and-automation",
+      "orderIndex": 3,
+      "title": "Dashboards, Alerts, and Full Automation",
+      "description": "Build a dashboard (message count, top sources, live security feed) and an alert that fires when SSH brute-force exceeds a threshold. Run the full chain so Terraform plus Ansible results in logs flowing and dashboards updating.",
+      "projects": [
+        {
+          "id": "operations-dashboard-and-alerts",
+          "title": "Operations Dashboard and Alerts",
+          "difficulty": "hard",
+          "xpReward": 400,
+          "description": "Create a Graylog dashboard with message count, top sources, and a live security events feed. Configure an event definition that fires when SSH login failures exceed a threshold (e.g. 5 in 5 minutes) and test it end-to-end."
+        },
+        {
+          "id": "fully-automated-logging",
+          "title": "Fully Automated Logging",
+          "difficulty": "hard",
+          "xpReward": 350,
+          "description": "Validate the full pipeline: document the architecture in a runbook, simulate VM destroy/recreate and confirm Ansible re-onboards logging, test log-gap visibility, and verify all components (streams, dashboard, alert) are operational."
+        }
+      ]
+    }
+  ]
+}

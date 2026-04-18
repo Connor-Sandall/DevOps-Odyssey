@@ -1,0 +1,66 @@
+{
+  "id": "kubernetes/workloads-and-scheduling/daemonsets-and-jobs",
+  "title": "DaemonSets, Jobs, and CronJobs",
+  "difficulty": "hard",
+  "xpReward": 350,
+  "scenario": "Not everything in Kubernetes runs as a long-lived service. Log collectors need to run on every node (DaemonSet). Database migrations need to run once and complete (Job). Nightly reports need to run on a schedule (CronJob). These are the three workload types beyond Deployments that every operator uses.",
+  "objective": "Deploy a DaemonSet for log collection, a Job for a one-time task, and a CronJob for a scheduled health check.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Deploy a DaemonSet.** Create [[c]]fleet/log-collector-daemonset.yaml[[/c]] running [[c]]fluent/fluent-bit:latest[[/c]] and verify one pod per node with [[c]]kubectl get pods -o wide[[/c]].",
+      "hint": "DaemonSets are ideal for node-level agents like logging/monitoring that must exist everywhere.",
+      "validation": {
+        "type": "manual_check",
+        "value": "DaemonSet Per Node",
+        "description": "DaemonSet schedules one pod on each schedulable node."
+      }
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Run a one-shot Job.** Create [[c]]fleet/setup-job.yaml[[/c]] using alpine to echo setup output and exit successfully, then inspect completed pod logs.",
+      "hint": "Jobs should be idempotent because retries or reruns can occur in real operations.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Job Completed",
+        "description": "Job reaches Completed state and logs show expected output."
+      }
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Create scheduled CronJob.** Write [[c]]fleet/health-check-cronjob.yaml[[/c]] to run every 5 minutes and check Shipyard HTTP status.",
+      "hint": "Start with short schedules for lab validation; production schedules should balance noise and detection speed.",
+      "validation": {
+        "type": "manual_check",
+        "value": "CronJob Scheduled",
+        "description": "CronJob creates successful job runs on schedule."
+      }
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Manually trigger the CronJob template.** Use [[c]]kubectl create job --from=cronjob/health-check manual-run-1[[/c]], verify completion, then delete manual job.",
+      "hint": "Manual trigger is useful for validating CronJob logic without waiting for next schedule tick.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Manual Cron Run",
+        "description": "Manual job created from CronJob runs and completes successfully."
+      }
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Document workload type choices.** Commit all three manifests and add README notes on when to use Deployment vs DaemonSet vs Job/CronJob.",
+      "hint": "Operational clarity reduces incorrect workload type usage in future Fleet changes.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Workload Guidance Added",
+        "description": "README includes practical guidance for choosing each workload type."
+      }
+    }
+  ],
+  "achievementTriggers": []
+}

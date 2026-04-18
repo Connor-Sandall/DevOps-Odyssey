@@ -1,0 +1,39 @@
+{
+  "id": "version-control/branching/parallel-universes",
+  "title": "Parallel Universes",
+  "difficulty": "easy",
+  "xpReward": 150,
+  "scenario": "In Git, a **branch** is a separate line of history. In teams, one person might work on a new feature while another fixes a bug—branches keep both safe until review. You can work on a new feature or fix without touching the main line. When you create a branch and make commits on it, those commits exist only on that branch until you merge. This project lets you create two feature branches (e.g. feature-ui and feature-fix), make different edits in each, and see how branches keep work isolated. You will use **git branch**, **git checkout** (or **git switch**), and **git log --oneline --all --graph** to visualize the 'parallel universes'.",
+  "objective": "Create main plus two feature branches. Make at least one commit on each feature branch with different content. Use git branch, git checkout/switch, and git log --oneline --all --graph to see separate lines of history.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Start from a clean main.** Use an existing repo or create one with at least one commit on **main** (e.g. a README). Run [[c]]git branch[[/c]] — you should see [[c]]* main[[/c]]. The asterisk shows your current branch. Run [[c]]git status[[/c]] and ensure the working directory is clean (nothing to commit).",
+      "hint": "git branch lists branches; * is current. git status shows if you have uncommitted changes.",
+      "checkText": "You are on main with a clean working tree."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Create and switch to feature-ui.** Run:\n\n```\ngit branch feature-ui\n```\n\nThis creates a new branch but does *not* switch to it. Then run:\n\n```\ngit checkout feature-ui\n```\n\n(Or in newer Git: [[c]]git switch feature-ui[[/c]].) You are now 'on' feature-ui — any new commit will be added to this branch. Create a new file (e.g. [[c]]ui.txt[[/c]]) or change README with content like 'UI work in progress'. Run [[c]]git add[[/c]] and [[c]]git commit -m \"Add UI placeholder\"[[/c]]. Run [[c]]git log --oneline[[/c]] — you should see your new commit on top.",
+      "hint": "git checkout -b feature-ui creates and switches in one step. Commits you make now go to feature-ui only.",
+      "checkText": "Branch feature-ui exists with at least one commit."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Switch back to main and create feature-fix.** Run [[c]]git checkout main[[/c]] (or [[c]]git switch main[[/c]]). The files in your working directory will revert to how they look on main — the ui.txt (or your change) from feature-ui will disappear from the working tree. Create a second branch: [[c]]git checkout -b feature-fix[[/c]]. Make a *different* change: e.g. add [[c]]fix.txt[[/c]] or edit a different line in README. Commit with a clear message (e.g. 'Add bugfix placeholder'). You now have two feature branches, each with its own commit(s), and main unchanged.",
+      "hint": "Switching branches changes the files you see. Each branch has its own history.",
+      "checkText": "Branch feature-fix exists with at least one commit."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**View all branches and the graph.** Run [[c]]git branch[[/c]] — you should see main, feature-ui, and feature-fix (with * next to the current one). Run:\n\n```\ngit log --oneline --all --graph\n```\n\nYou will see a simple graph: main, then two branches splitting off, each with their own commit(s). This is how Git keeps 'parallel universes' — each branch is a separate timeline. In real workflows you would merge a feature branch into main when the work is ready.",
+      "hint": "--all shows all branches; --graph draws the branch structure. Just Git branches — no external tooling required.",
+      "checkText": "You ran git log --oneline --all --graph and see both branches."
+    }
+  ],
+  "achievementTriggers": []
+}

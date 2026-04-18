@@ -1,0 +1,46 @@
+{
+  "id": "monitoring/prometheus-fundamentals/prometheus-setup-and-first-metrics",
+  "title": "Prometheus Setup & First Metrics",
+  "difficulty": "medium",
+  "xpReward": 250,
+  "scenario": "Your [[c]]devops-lab[[/c]] environment has Foundry VMs running and configured by Ansible. You know if the Zabbix agent is alive or dead, but you do not have fine-grained metrics: CPU trends over time, memory pressure before it becomes a problem, disk usage approaching capacity. Prometheus solves this with a **pull model** — instead of agents pushing data, Prometheus scrapes HTTP endpoints on a schedule and stores the results in a time-series database. Combined with Node Exporter running on your Foundry VMs, you get per-host system metrics queryable with PromQL. This project installs Prometheus and Node Exporter on your control machine and adds your Foundry VMs as scrape targets.",
+  "objective": "Deploy Prometheus and configure scrape targets. Collect system metrics with Node Exporter. Write your first PromQL queries to analyze the data. Learn the Prometheus pull model, metric types, scrape configuration, and basic PromQL.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Install and run Prometheus.** Create a project directory. Install Prometheus using your OS package manager (e.g. apt, yum, brew) or download the binary from prometheus.io. Create a minimal [[c]]prometheus.yml[[/c]]:\n\n```yaml\nglobal:\n  scrape_interval: 15s\n  evaluation_interval: 15s\n\nscrape_configs:\n  - job_name: prometheus\n    static_configs:\n      - targets: [ 'localhost:9090' ]\n```\n\nStart Prometheus (e.g. [[c]]./prometheus --config.file=prometheus.yml --storage.tsdb.retention.time=7d[[/c]]). Verify the UI at http://localhost:9090. Open Status > Targets and confirm the **prometheus** job shows state **UP**.",
+      "hint": "Prometheus scrapes itself by default on port 9090. Retention of 7d keeps storage manageable for learning.",
+      "checkText": "Prometheus is running and http://localhost:9090/targets shows prometheus target UP."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Add Node Exporter for system metrics — including your Foundry VMs.** Install Node Exporter on your control machine first (package or binary from prometheus.io — listens on port 9100 by default). Then install it on each Foundry VM (the Prometheus Ansible Role project will automate this — for now, install manually):\n\n```bash\n# On each Foundry VM:\nssh ubuntu@<vm-ip>\nwget https://github.com/prometheus/node_exporter/releases/download/v1.7.0/node_exporter-1.7.0.linux-amd64.tar.gz\ntar xvf node_exporter-1.7.0.linux-amd64.tar.gz\nsudo cp node_exporter-1.7.0.linux-amd64/node_exporter /usr/local/bin/\nsudo useradd --no-create-home --shell /bin/false node_exporter\nsudo systemctl enable node_exporter --now\n```\n\nUpdate [[c]]prometheus.yml[[/c]] to scrape your control machine AND your Foundry VMs:\n\n```yaml\nscrape_configs:\n  - job_name: prometheus\n    static_configs:\n      - targets: [ 'localhost:9090' ]\n\n  - job_name: node\n    static_configs:\n      - targets:\n          - 'localhost:9100'\n          - '192.168.1.50:9100'\n          - '192.168.1.51:9100'\n```\n\nReload Prometheus config (SIGHUP or restart). In Status > Targets, verify all node targets show **UP**. If a Foundry VM target shows DOWN: is Node Exporter running ([[c]]systemctl status node_exporter[[/c]])? Is port 9100 reachable ([[c]]ss -tlnp | grep 9100[[/c]])? Firewall rules may need [[c]]sudo ufw allow 9100/tcp[[/c]].",
+      "hint": "On one machine, targets are localhost:9090 and localhost:9100. On separate hosts, use the host's IP.",
+      "checkText": "Both prometheus and node jobs show UP in Targets."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Explore Prometheus with PromQL.** In the expression browser at http://localhost:9090/graph try:\n\n1. [[c]]up[[/c]] — which targets are up (1) or down (0)\n2. [[c]]node_cpu_seconds_total[[/c]] — raw CPU counters\n3. [[c]]rate(node_cpu_seconds_total[5m])[[/c]] — CPU usage rate over 5 minutes\n4. [[c]]node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes[[/c]] — available memory ratio\n5. [[c]]process_resident_memory_bytes{job=\"prometheus\"}[[/c]] — Prometheus process memory\n\nSwitch between Console and Graph views. **rate()** is essential for counters: it gives the per-second rate of increase over the time window.",
+      "hint": "rate() is the most common function for counters. Graph view shows time-series; Console shows current value.",
+      "checkText": "You ran the five queries and can explain Console vs Graph."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Expose custom metrics from a small app.** Create a simple Python app that exposes Prometheus metrics. Install: [[c]]pip install prometheus-client[[/c]]. Create [[c]]metrics_app.py[[/c]] that:\n\n- Defines a Counter (e.g. [[c]]app_requests_total[[/c]] with labels method, endpoint)\n- Defines a Gauge (e.g. [[c]]app_active_users[[/c]])\n- Defines a Histogram (e.g. [[c]]app_response_seconds[[/c]] with buckets)\n- Calls [[c]]start_http_server(8000)[[/c]] and in a loop increments/sets/observes the metrics\n\nRun the app on the same machine. Add a scrape job in [[c]]prometheus.yml[[/c]] targeting [[c]]localhost:8000[[/c]]. Reload Prometheus. Confirm http://localhost:8000/metrics shows raw metrics and that Prometheus scrapes the target (Status > Targets).",
+      "hint": "prometheus_client.Counter, Gauge, Histogram; start_http_server(8000). Scrape target: localhost:8000.",
+      "checkText": "App exposes /metrics on 8000; Prometheus scrapes it and app_* metrics appear."
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Write PromQL for your custom metrics.** In the expression browser run:\n\n1. [[c]]app_requests_total[[/c]]\n2. [[c]]rate(app_requests_total[5m])[[/c]]\n3. [[c]]app_active_users[[/c]]\n4. [[c]]rate(app_response_seconds_sum[5m]) / rate(app_response_seconds_count[5m])[[/c]] — average response time\n5. [[c]]histogram_quantile(0.95, rate(app_response_seconds_bucket[5m]))[[/c]] — 95th percentile\n\nCreate a short [[c]]queries.md[[/c]] that explains what each query measures and when you would use it in production (e.g. SLA monitoring, capacity planning).",
+      "hint": "histogram_quantile estimates percentiles from histogram buckets. p95 is common for SLAs.",
+      "checkText": "All five queries run; queries.md explains each metric."
+    }
+  ],
+  "achievementTriggers": []
+}

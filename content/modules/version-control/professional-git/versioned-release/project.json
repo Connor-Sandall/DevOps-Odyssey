@@ -1,0 +1,32 @@
+{
+  "id": "version-control/professional-git/versioned-release",
+  "title": "Versioned Release",
+  "difficulty": "medium",
+  "xpReward": 200,
+  "scenario": "Releases are snapshots of your code at a specific point in time. In Git you mark them with **tags**. A tag (e.g. **v1.0**) points to a commit and does not move — unlike a branch, which moves with new commits. You will create **annotated** tags v1.0 and v1.1 (after a small bugfix commit), push the tags to GitHub, and see them under **Releases**. In ops, \"what was running at v1.0?\" matters for rollback and audits. This aligns with **semantic versioning** (major.minor.patch) and gives you clear reference points.",
+  "objective": "Create annotated tags (v1.0, v1.1). Push tags to the remote. View tags on GitHub Releases. Understand tags vs branches and when to use each.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create and push an annotated tag v1.0.** On **main**, ensure you have a commit you want to mark as 'Release 1.0'. Run:\n\n```\ngit tag -a v1.0 -m \"Release 1.0\"\n```\n\nThe [[c]]-a[[/c]] option creates an **annotated** tag (recommended): it stores the message, tagger name, and date. Lightweight tags ([[c]]git tag v1.0[[/c]] with no -a) are just a pointer to a commit. Push the tag to the remote:\n\n```\ngit push origin v1.0\n```\n\nTags are not pushed with a normal [[c]]git push[[/c]]; you push them explicitly. On GitHub, the tag will appear under the repo's **Releases** section.",
+      "hint": "git tag -a v1.0 -m \"Release 1.0\" ; git push origin v1.0",
+      "checkText": "Tag v1.0 created and pushed."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Add a bugfix and tag v1.1.** Make a small fix (e.g. fix a typo or add a line), commit with a message like 'Fix typo for v1.1'. Then create and push a second tag:\n\n```\ngit tag -a v1.1 -m \"Bugfix release 1.1\"\ngit push origin v1.1\n```\n\nThis follows semantic versioning: 1.1 indicates a backward-compatible change (bugfix or small feature) after 1.0. Run [[c]]git tag -l[[/c]] to list tags locally. Run [[c]]git show v1.0[[/c]] to see the tag object (message, commit it points to).",
+      "hint": "Tag after the bugfix commit. git tag -l lists tags; git show v1.0 shows tag details.",
+      "checkText": "Tag v1.1 created and pushed."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**View releases on GitHub.** Open your repo on GitHub. Go to the **Releases** section (right-hand side or under Code). You should see v1.0 and v1.1. Optionally click 'Draft a new release', choose an existing tag (e.g. v1.0), and add release notes (description, attach binaries). Tags vs branches: a **branch** is a moving pointer (e.g. main); a **tag** is a fixed pointer to a commit, used for releases and 'known good' versions.",
+      "hint": "Releases page shows tags. You can add notes and assets to a release without changing the tag.",
+      "checkText": "v1.0 and v1.1 visible on GitHub Releases."
+    }
+  ],
+  "achievementTriggers": []
+}

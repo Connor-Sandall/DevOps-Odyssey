@@ -1,0 +1,39 @@
+{
+  "id": "secrets-management/policies-and-auth/least-privilege-policies",
+  "title": "Least Privilege Access (Policies)",
+  "difficulty": "hard",
+  "xpReward": 350,
+  "scenario": "Using the root token for everything is like giving every user on your network the enable password — it works but it is dangerously insecure. Vault **policies** define exactly which paths (secrets) a token or identity can access. The principle of **least privilege** means: Terraform should only read Terraform secrets, Ansible should only read Ansible secrets, and neither should be able to access the other's data. You will create separate policies and test that they enforce boundaries.",
+  "objective": "Write Vault policy files (HCL) for Terraform and Ansible roles. Load them into Vault. Create tokens with those policies and verify that each token can only access its designated paths.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create the Terraform policy.** In your [[c]]sentinel[[/c]] project directory, create [[c]]policies/terraform-policy.hcl[[/c]]:\n\n```hcl\n# Allow Terraform to read its own secrets\npath \"secret/data/terraform/*\" {\n  capabilities = [\"read\", \"list\"]\n}\n\n# Allow Terraform to read metadata (for versioned KV)\npath \"secret/metadata/terraform/*\" {\n  capabilities = [\"read\", \"list\"]\n}\n```\n\nThis policy grants **read-only** access to [[c]]secret/data/terraform/*[[/c]]. The [[c]]data[[/c]] in the path is required for KV v2 (versioned secrets). Capabilities include: [[c]]create[[/c]], [[c]]read[[/c]], [[c]]update[[/c]], [[c]]delete[[/c]], [[c]]list[[/c]], [[c]]sudo[[/c]], [[c]]deny[[/c]]. We only grant read and list — Terraform should never write secrets.",
+      "hint": "KV v2 paths use secret/data/... for reads and secret/metadata/... for listing. KV v1 uses secret/... directly.",
+      "checkText": "policies/terraform-policy.hcl exists with read/list on secret/data/terraform/*."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Create the Ansible policy.** Create [[c]]policies/ansible-policy.hcl[[/c]]:\n\n```hcl\n# Allow Ansible to read its own secrets\npath \"secret/data/ansible/*\" {\n  capabilities = [\"read\", \"list\"]\n}\n\npath \"secret/metadata/ansible/*\" {\n  capabilities = [\"read\", \"list\"]\n}\n```\n\nThis follows the same pattern but for a different path. Now load both policies into Vault:\n\n```\nvault policy write terraform policies/terraform-policy.hcl\nvault policy write ansible policies/ansible-policy.hcl\n```\n\nVerify they were loaded: [[c]]vault policy list[[/c]] should show both [[c]]terraform[[/c]] and [[c]]ansible[[/c]] alongside the built-in [[c]]default[[/c]] and [[c]]root[[/c]] policies. Read a policy back: [[c]]vault policy read terraform[[/c]].",
+      "hint": "Policy names are arbitrary — 'terraform' and 'ansible' are just labels. The path in the policy determines actual access.",
+      "checkText": "vault policy list shows terraform and ansible policies."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Store test secrets in both paths.** Using your root token, create secrets that each tool would need:\n\n```\nvault kv put secret/terraform/vm ssh_user=deploy ssh_key_path=/home/deploy/.ssh/id_ed25519\nvault kv put secret/ansible/db db_password=super_secret_db_pass db_host=10.0.1.50\n```\n\nVerify both secrets are stored: [[c]]vault kv get secret/terraform/vm[[/c]] and [[c]]vault kv get secret/ansible/db[[/c]]. The root token can read everything — but restricted tokens should not.",
+      "hint": "kv put writes key=value pairs. kv get retrieves them. Both require the correct path prefix for KV v2.",
+      "checkText": "Both secret paths have test data stored."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Create a restricted token and test access.** Create a token with only the terraform policy:\n\n```\nvault token create -policy=terraform -ttl=1h\n```\n\nCopy the token from the output. In a new terminal (or export the new token), log in with it:\n\n```\nexport VAULT_TOKEN=<the-new-token>\nvault kv get secret/terraform/vm\n```\n\nThis should succeed. Now try to read the Ansible secret:\n\n```\nvault kv get secret/ansible/db\n```\n\nThis should **fail** with a 'permission denied' error. The terraform policy only allows access to [[c]]secret/data/terraform/*[[/c]]. This is least privilege in action — each tool sees only what it needs. Repeat the test with an ansible-policy token if you want to verify the reverse.",
+      "hint": "The -ttl=1h flag makes the token expire after 1 hour. In production, short TTLs limit the damage if a token is leaked.",
+      "checkText": "Terraform token can read terraform/* but gets 'permission denied' on ansible/*."
+    }
+  ],
+  "achievementTriggers": []
+}

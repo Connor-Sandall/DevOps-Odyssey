@@ -1,0 +1,111 @@
+{
+  "id": "monitoring",
+  "orderIndex": 8,
+  "requiredLevel": 7,
+  "title": "Monitoring",
+  "description": "Get visibility into your VMs: deploy Zabbix, add your first monitored host, then build triggers and templates so you get alerted before users complain. Automate host onboarding with Ansible and the Zabbix API so every new VM is monitored with no manual steps. Bonus: Prometheus and PromQL.",
+  "subtopics": [
+    {
+      "id": "zabbix-fundamentals",
+      "orderIndex": 1,
+      "title": "Zabbix Deployment and First Host",
+      "description": "Zabbix has a server, database, web UI, and agents. Install the full stack from packages, then add your first VM as a monitored host and confirm CPU, memory, disk, and network metrics are flowing.",
+      "projects": [
+        {
+          "id": "monitoring-platform-online",
+          "title": "Monitoring Platform Online",
+          "difficulty": "medium",
+          "xpReward": 250,
+          "description": "Install Zabbix server, database (PostgreSQL), and web frontend from packages. Complete the setup wizard, set the admin password, and confirm server and DB are healthy."
+        },
+        {
+          "id": "first-vm-reporting-metrics",
+          "title": "First VM Reporting Metrics",
+          "difficulty": "medium",
+          "xpReward": 300,
+          "description": "Install the Zabbix agent on a VM, add the host in the Zabbix UI with the agent interface, link the Linux template, and confirm metrics (CPU, memory, disk) appear."
+        }
+      ]
+    },
+    {
+      "id": "alerting-and-templates",
+      "orderIndex": 2,
+      "title": "Alerting, Templates, and Dashboards",
+      "description": "Turn metrics into alerts: create triggers (e.g. high CPU, low disk), package config into reusable templates, build a dashboard for at-a-glance health, and add auto-discovery and email notifications.",
+      "projects": [
+        {
+          "id": "first-alert-triggers",
+          "title": "First Alert (Triggers)",
+          "difficulty": "medium",
+          "xpReward": 300,
+          "description": "Create triggers that fire when thresholds are breached (e.g. CPU high, disk low, host unreachable). Cause one to fire and see the problem appear in the UI."
+        },
+        {
+          "id": "infrastructure-template-and-dashboard",
+          "title": "Infrastructure Template and Dashboard",
+          "difficulty": "hard",
+          "xpReward": 400,
+          "description": "Create a reusable template (e.g. Template Foundry Linux), apply it to a host group, and build a dashboard with host status, problems, and graphs."
+        },
+        {
+          "id": "auto-discovery-and-notifications",
+          "title": "Auto-Discovery and Notifications",
+          "difficulty": "medium",
+          "xpReward": 350,
+          "description": "Use Low-Level Discovery so new disks and interfaces are monitored automatically. Set up email notifications and actions with escalation."
+        }
+      ]
+    },
+    {
+      "id": "monitoring-automation",
+      "orderIndex": 3,
+      "title": "Monitoring Automation",
+      "description": "Stop adding hosts by hand in the Zabbix UI. Write an Ansible role that installs the Zabbix agent and uses the Zabbix API to register the host, so terraform apply plus ansible-playbook gives you a fully monitored VM.",
+      "projects": [
+        {
+          "id": "fully-automated-observability",
+          "title": "Fully Automated Observability",
+          "difficulty": "hard",
+          "xpReward": 400,
+          "description": "Ansible role installs the Zabbix agent and registers the host via the Zabbix API. Run terraform apply then ansible-playbook; the host appears in Zabbix with metrics and no manual registration."
+        },
+        {
+          "id": "docker-container-monitoring",
+          "title": "Docker Container Monitoring",
+          "difficulty": "hard",
+          "xpReward": 400,
+          "description": "Deploy cAdvisor and scrape container metrics with Prometheus so Watchtower tracks container CPU, memory, and restarts in addition to host metrics."
+        }
+      ]
+    },
+    {
+      "id": "prometheus-fundamentals",
+      "orderIndex": 4,
+      "title": "Prometheus, Alerting, and Automation",
+      "description": "Deploy Prometheus and Node Exporter across Foundry VMs, write PromQL alerting rules, configure Alertmanager for alert routing, and automate the entire setup with an Ansible role so new VMs are monitored automatically.",
+      "projects": [
+        {
+          "id": "prometheus-setup-and-first-metrics",
+          "title": "Prometheus Setup and First Metrics",
+          "difficulty": "medium",
+          "xpReward": 250,
+          "description": "Install Prometheus and Node Exporter, add scrape targets, run PromQL queries in the expression browser, and optionally expose custom metrics from a small Python app."
+        },
+        {
+          "id": "prometheus-alertmanager-and-rules",
+          "title": "Alertmanager & Alerting Rules",
+          "difficulty": "medium",
+          "xpReward": 300,
+          "description": "Write PromQL alerting rules for CPU, memory, disk, and host down. Install Alertmanager and connect it to Prometheus. Trigger a real alert by consuming CPU on a Foundry VM."
+        },
+        {
+          "id": "prometheus-ansible-role",
+          "title": "Prometheus Ansible Role",
+          "difficulty": "hard",
+          "xpReward": 350,
+          "description": "Write an Ansible role that deploys Node Exporter and regenerates prometheus.yml from inventory. Adding a VM to inventory is all it takes to make it monitored automatically."
+        }
+      ]
+    }
+  ]
+}

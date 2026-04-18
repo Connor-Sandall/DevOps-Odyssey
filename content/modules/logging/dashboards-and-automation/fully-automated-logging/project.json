@@ -1,0 +1,39 @@
+{
+  "id": "logging/dashboards-and-automation/fully-automated-logging",
+  "title": "Fully Automated Logging",
+  "difficulty": "hard",
+  "xpReward": 350,
+  "scenario": "You have built every piece of the logging pipeline: Graylog receives logs, Ansible deploys rsyslog to all VMs automatically, extractors parse SSH events into structured fields, streams route messages, dashboards show infrastructure health, and alerts fire on brute-force attempts. This final project is about verifying that all those pieces work together as a system — not just individually — and documenting the full pipeline so that someone joining your team six months from now can understand and operate it.",
+  "objective": "Validate the complete logging pipeline end-to-end by writing a runbook, building an Ansible verification playbook, simulating a VM rebuild, and confirming all streams and alerts are operational. Commit everything to devops-lab.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Write the logging runbook.** Create [[c]]~/devops-lab/archivist/runbook.md[[/c]]. This document is for the next engineer (or future you) who needs to troubleshoot or rebuild the logging stack. Include:\n\n- **Architecture**: A text-based diagram showing the flow: VM → rsyslog → Graylog → OpenSearch → MongoDB. Example:\n  ```\n  [VM: rsyslog] --UDP 514--> [Graylog :12201] --> [OpenSearch :9200] --> [MongoDB :27017]\n  ```\n- **Component roles**: One sentence per component explaining what it stores and why\n- **Service start order**: MongoDB → OpenSearch → Graylog (order matters; Graylog fails to start if OpenSearch is not ready)\n- **Restart commands**: the three systemctl commands to restart each service\n- **Health check commands**: how to verify each component is running (the same commands you ran in the setup project)\n- **Unseal note**: Vault must be unsealed before Graylog can fetch its credentials (if applicable)\n\nCommit the runbook:\n\n```bash\ngit add archivist/runbook.md\ngit commit -m \"docs(archivist): add Graylog logging runbook\"\n```",
+      "hint": "Write the runbook as if you will forget everything in six months and need to rebuild the stack at 2am. Concrete commands, not descriptions.",
+      "checkText": "archivist/runbook.md exists with architecture diagram, component roles, start order, restart commands, and health checks."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Write a verification playbook.** Create [[c]]~/devops-lab/steward/playbooks/verify-logging.yml[[/c]]. This playbook checks that all logging components are healthy without making any changes.\n\n```yaml\n---\n- name: Verify logging pipeline is healthy\n  hosts: all\n  become: false\n\n  tasks:\n    - name: Verify rsyslog is running on all VMs\n      service:\n        name: rsyslog\n        state: started\n      check_mode: yes\n      register: rsyslog_status\n\n    - name: Assert rsyslog is running\n      assert:\n        that:\n          - not rsyslog_status.changed\n        fail_msg: \"rsyslog is NOT running on {{ inventory_hostname }}\"\n        success_msg: \"rsyslog is running on {{ inventory_hostname }}\"\n\n- name: Verify Graylog is reachable\n  hosts: localhost\n  connection: local\n\n  tasks:\n    - name: Check Graylog web UI responds\n      uri:\n        url: http://{{ graylog_host }}:9000/api/system\n        method: GET\n        status_code: 200\n        url_username: admin\n        url_password: \"{{ graylog_admin_password }}\"\n        force_basic_auth: yes\n      register: graylog_response\n\n    - name: Show Graylog status\n      debug:\n        msg: \"Graylog is {{ graylog_response.json.lifecycle }}\"\n```\n\nAdd [[c]]graylog_host[[/c]] and [[c]]graylog_admin_password[[/c]] to [[c]]group_vars/all.yml[[/c]] (password should come from Vault in a full setup). Run:\n\n```bash\nansible-playbook playbooks/verify-logging.yml\n```",
+      "hint": "check_mode: yes on a service task means Ansible checks the current state and reports what it WOULD change without actually changing anything. combined with assert, this gives you a health check.",
+      "checkText": "verify-logging.yml runs successfully. All assert tasks pass."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Simulate a VM rebuild.** This is the real test: can your automation survive a VM being destroyed and recreated?\n\nDestroy one VM using Terraform (from your [[c]]foundry/[[/c]] directory). Use a targeted destroy to avoid touching other VMs:\n\n```bash\ncd ~/devops-lab/foundry\nterraform destroy -target=proxmox_vm_qemu.vm[\"dev-vm1\"]  # adjust resource name\n```\n\nConfirm the VM is gone (it will disappear from the Zabbix dashboard and Graylog will stop receiving its logs). Now recreate it:\n\n```bash\nterraform apply\n```\n\nUpdate the Ansible inventory with the new IP if it changed, then run site.yml:\n\n```bash\ncd ~/devops-lab/steward\nansible-playbook playbooks/site.yml\n```\n\nThe [[c]]site.yml[[/c]] playbook includes your rsyslog role, which should configure the new VM to forward logs. Within 2 minutes, you should see new events from the rebuilt VM appearing in Graylog Search. Verify in the Graylog UI.",
+      "hint": "If terraform output shows the same IP for the new VM, the inventory does not need to change. If the IP changed, update inventory/hosts.yml before running ansible-playbook.",
+      "checkText": "Rebuilt VM's logs appear in Graylog within 2 minutes of running site.yml."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Validate the SSH brute-force alert.** Your operations dashboard project set up an alert that fires when SSH login failures exceed a threshold (e.g. 5 in 5 minutes). Trigger it deliberately:\n\n```bash\nfor i in $(seq 1 10); do\n  ssh wronguser@<vm-ip> 2>/dev/null || true\ndone\n```\n\nThis generates 10 failed SSH attempts in rapid succession. Wait up to 2 minutes, then check the Graylog alerts page (Alerts → Alert & Events). You should see an active alert event. Note the alert event ID and add it to your runbook:\n\n```markdown\n## Alert Validation\nSSH brute-force alert tested on YYYY-MM-DD.\nAlert event ID: <id from Graylog UI>\nThreshold: 5 failures in 5 minutes\nResult: PASSED\n```\n\nUpdate and commit the runbook:\n\n```bash\ngit add archivist/runbook.md steward/playbooks/verify-logging.yml\ngit commit -m \"feat(archivist): add verification playbook and alert validation\"\ngit push\n```",
+      "hint": "If no alert fires, check: (1) the Graylog event definition is enabled, (2) the SSH failure extractor is parsing the correct field, (3) the stream is routing SSH messages correctly.",
+      "checkText": "SSH brute-force alert fires in Graylog. Runbook is updated with validation results and committed."
+    }
+  ],
+  "achievementTriggers": []
+}

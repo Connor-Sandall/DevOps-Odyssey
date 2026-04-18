@@ -1,0 +1,25 @@
+{
+  "id": "bash-powershell/bash-files-processes/backup-directory",
+  "title": "Backup a Directory with Timestamp",
+  "difficulty": "medium",
+  "xpReward": 250,
+  "scenario": "Before a change or upgrade, teams often take a quick timestamped backup of config or data so they can roll back. OpsBuddy needs a backup feature: given a source directory, create a timestamped archive (e.g. backup_20250215_143022.tar.gz) in a backup folder. Use mkdir -p, cp or tar, and safe path handling.",
+  "objective": "Implement 'backup a directory' with a timestamp in the archive name; create the destination directory if needed; use tar (or cp -r) safely.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "Accept source path as $1 and optionally backup root as $2 (default e.g. ./backups). Create backup root with mkdir -p. Validate that source is a directory and is readable.",
+      "hint": "dest=${2:-./backups}; mkdir -p \"$dest\"; [[ -d \"$1\" ]] && [[ -r \"$1\" ]] || { echo 'Invalid source'; exit 1; }",
+      "checkText": "Script creates backup dir and validates source"
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "Build a timestamp: e.g. $(date +%Y%m%d_%H%M%S). Create archive name like backup_<timestamp>.tar.gz. Run tar -czf \"$dest/backup_$ts.tar.gz\" -C \"$(dirname \"$1\")\" \"$(basename \"$1\")\" (or equivalent). Echo path to created archive.",
+      "hint": "ts=$(date +%Y%m%d_%H%M%S); tar -czf \"$dest/backup_$ts.tar.gz\" -C \"$(dirname \"$1\")\" \"$(basename \"$1\")\"; echo \"Created $dest/backup_$ts.tar.gz\"",
+      "checkText": "Backup produces a .tar.gz with timestamp in name"
+    }
+  ],
+  "achievementTriggers": []
+}

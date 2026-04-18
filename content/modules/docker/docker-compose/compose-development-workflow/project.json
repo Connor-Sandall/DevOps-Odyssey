@@ -1,0 +1,66 @@
+{
+  "id": "docker/docker-compose/compose-development-workflow",
+  "title": "Compose Development Workflow",
+  "difficulty": "hard",
+  "xpReward": 350,
+  "scenario": "Your base compose file works for production, but developers need live code reload and debug ports exposed. Keeping separate compose files for each environment is messy. Compose override files let you extend a base config without duplicating it — the same pattern Terraform uses with tfvars.",
+  "objective": "Use Compose override files for dev vs prod configuration, add health checks, and mount source code for live development.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create local override config.** Add [[c]]docker-compose.override.yml[[/c]] to mount [[c]]./app:/app[[/c]] for live edits and expose debug port [[c]]5678[[/c]] on web.",
+      "hint": "Compose automatically merges [[c]]docker-compose.override.yml[[/c]] during [[c]]docker compose up[[/c]] unless you specify custom files.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Dev Override Working",
+        "description": "Local override applies bind mount and debug port without editing base compose file."
+      }
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Create production override file.** Add [[c]]docker-compose.prod.yml[[/c]] with [[c]]restart: always[[/c]], no bind mounts, and explicit image tag. Run with [[c]]docker compose -f docker-compose.yml -f docker-compose.prod.yml up[[/c]].",
+      "hint": "Production should run immutable images, not local source mounts, to keep deployments repeatable.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Prod Override Working",
+        "description": "Production compose command starts with production-specific settings."
+      }
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Add health-gated startup.** Configure [[c]]db[[/c]] health check using [[c]]pg_isready[[/c]] and update [[c]]depends_on[[/c]] with [[c]]condition: service_healthy[[/c]] for web.",
+      "hint": "Container started is not equal to service ready; health checks prevent race conditions.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Health Check Dependency",
+        "description": "Web starts only after db reports healthy state."
+      }
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Use compose profiles.** Add an [[c]]adminer[[/c]] service behind [[c]]profiles[[/c]] and verify it runs only with [[c]]docker compose --profile debug up[[/c]].",
+      "hint": "Profiles keep optional tools out of default startup while staying versioned in the same compose file set.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Profile-Gated Service",
+        "description": "Adminer does not start by default and starts only when debug profile is enabled."
+      }
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Document environment workflow.** Update [[c]]shipyard/compose-app/README.md[[/c]] with exact commands for base, dev override, and prod override usage, then commit.",
+      "hint": "Future CI/CD jobs should be able to reuse these documented commands directly.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Compose Docs Added",
+        "description": "README clearly describes which compose files are used for each environment."
+      }
+    }
+  ],
+  "achievementTriggers": []
+}

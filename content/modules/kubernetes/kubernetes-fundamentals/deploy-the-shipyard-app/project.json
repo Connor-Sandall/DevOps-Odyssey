@@ -1,0 +1,66 @@
+{
+  "id": "kubernetes/kubernetes-fundamentals/deploy-the-shipyard-app",
+  "title": "Deploy the Shipyard App",
+  "difficulty": "medium",
+  "xpReward": 300,
+  "scenario": "Your cluster is running. The Docker image you built in Shipyard (Module 4) is on Docker Hub. Kubernetes pulls images from registries — your first deployment will take that image and run it as a managed workload. Kubernetes will ensure it is always running, restart it if it crashes, and let you update it without downtime.",
+  "objective": "Deploy your Shipyard Docker image to Kubernetes using a Deployment and expose it with a Service.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create and apply a Deployment manifest.** Write [[c]]fleet/shipyard-deployment.yaml[[/c]] for one replica using [[c]]yourusername/shipyard-hello:v2.0[[/c]], then run [[c]]kubectl apply -f fleet/shipyard-deployment.yaml[[/c]].",
+      "hint": "Use a stable label set (for example [[c]]app: shipyard[[/c]]) so Service selectors remain predictable.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Deployment Applied",
+        "description": "Deployment resource exists and desired replica count is 1."
+      }
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Observe pod startup and logs.** Watch with [[c]]kubectl get pods -w[[/c]] and inspect logs from the running pod.",
+      "hint": "Image pull failures often indicate wrong registry name/tag or private image auth issues.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Pod Running With Logs",
+        "description": "Pod reaches Running state and logs are accessible."
+      }
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Expose app with NodePort service.** Create [[c]]fleet/shipyard-service.yaml[[/c]] as [[c]]type: NodePort[[/c]], apply it, and access app through node IP + assigned node port.",
+      "hint": "Use [[c]]kubectl get svc shipyard -o wide[[/c]] to view the allocated NodePort quickly.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Service Exposed",
+        "description": "NodePort service routes external traffic to Shipyard pod."
+      }
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Demonstrate self-healing.** Delete the running pod manually and watch Kubernetes create a replacement automatically.",
+      "hint": "Deployments manage desired state; replacing failed/deleted pods is the core orchestration behavior.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Self-Healing Verified",
+        "description": "A new pod is created after manual deletion and service remains functional."
+      }
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Commit Fleet manifests.** Commit [[c]]fleet/shipyard-deployment.yaml[[/c]] and [[c]]fleet/shipyard-service.yaml[[/c]] to devops-lab.",
+      "hint": "These manifests are direct inputs for Helm and CI/CD automation in later modules.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Base Fleet Manifests Saved",
+        "description": "Deployment and Service YAML files are committed under fleet/."
+      }
+    }
+  ],
+  "achievementTriggers": []
+}

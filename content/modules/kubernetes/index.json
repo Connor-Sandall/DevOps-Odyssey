@@ -1,0 +1,120 @@
+{
+  "id": "kubernetes",
+  "orderIndex": 10,
+  "requiredLevel": 9,
+  "title": "Kubernetes",
+  "description": "Project Fleet: orchestrate your Shipyard containers with Kubernetes. Run on a k3s cluster provisioned by Terraform and managed by Ansible.",
+  "subtopics": [
+    {
+      "id": "kubernetes-fundamentals",
+      "orderIndex": 1,
+      "title": "Kubernetes Fundamentals",
+      "description": "Install k3s, learn kubectl, deploy your Shipyard image as your first Kubernetes workload.",
+      "projects": [
+        {
+          "id": "cluster-online",
+          "title": "Kubernetes Cluster Online",
+          "difficulty": "medium",
+          "xpReward": 250,
+          "description": "Install and verify k3s on Foundry infrastructure and initialize fleet/ in devops-lab."
+        },
+        {
+          "id": "deploy-the-shipyard-app",
+          "title": "Deploy the Shipyard App",
+          "difficulty": "medium",
+          "xpReward": 300,
+          "description": "Deploy the Shipyard image with Deployment + Service and verify Kubernetes self-healing."
+        }
+      ]
+    },
+    {
+      "id": "workloads-and-scheduling",
+      "orderIndex": 2,
+      "title": "Workloads and Scheduling",
+      "description": "Deployments, ReplicaSets, rolling updates, rollbacks, DaemonSets, Jobs, and CronJobs.",
+      "projects": [
+        {
+          "id": "deployment-and-scaling",
+          "title": "Deployment Scaling and Rolling Updates",
+          "difficulty": "medium",
+          "xpReward": 300,
+          "description": "Scale replicas, perform rolling updates, and rollback safely between Shipyard image versions."
+        },
+        {
+          "id": "daemonsets-and-jobs",
+          "title": "DaemonSets, Jobs, and CronJobs",
+          "difficulty": "hard",
+          "xpReward": 350,
+          "description": "Use the right Kubernetes workload type for node agents, one-off setup, and scheduled health checks."
+        }
+      ]
+    },
+    {
+      "id": "kubernetes-networking",
+      "orderIndex": 3,
+      "title": "Kubernetes Networking",
+      "description": "Services (ClusterIP, NodePort, LoadBalancer), Ingress controllers, and DNS.",
+      "projects": [
+        {
+          "id": "services-and-ingress",
+          "title": "Services and Ingress",
+          "difficulty": "medium",
+          "xpReward": 300,
+          "description": "Route host-based traffic to multiple services using Ingress and internal service types."
+        }
+      ]
+    },
+    {
+      "id": "kubernetes-config-and-storage",
+      "orderIndex": 4,
+      "title": "Config and Storage",
+      "description": "ConfigMaps, Secrets, PersistentVolumes, PersistentVolumeClaims.",
+      "projects": [
+        {
+          "id": "configmaps-and-secrets",
+          "title": "ConfigMaps, Secrets, and Persistent Storage",
+          "difficulty": "hard",
+          "xpReward": 350,
+          "description": "Externalize app config, mount sensitive values, and persist state with PVC-backed workloads."
+        }
+      ]
+    },
+    {
+      "id": "kubernetes-operations",
+      "orderIndex": 5,
+      "title": "Namespaces and RBAC",
+      "description": "Namespace isolation, Role-Based Access Control, resource quotas, and health checks.",
+      "projects": [
+        {
+          "id": "namespaces-and-rbac",
+          "title": "Namespaces and RBAC",
+          "difficulty": "hard",
+          "xpReward": 400,
+          "description": "Implement namespace isolation, least-privilege RBAC, quotas, and workload resource governance."
+        }
+      ]
+    },
+    {
+      "id": "kubernetes-helm",
+      "orderIndex": 6,
+      "title": "Helm and Production Readiness",
+      "description": "Package apps with Helm charts, values files for multiple environments, and the Fleet capstone.",
+      "projects": [
+        {
+          "id": "helm-and-package-management",
+          "title": "Helm and Package Management",
+          "difficulty": "hard",
+          "xpReward": 400,
+          "description": "Template Shipyard manifests into a Helm chart and manage environment-specific release values."
+        },
+        {
+          "id": "kubernetes-production-ready",
+          "title": "Fleet Capstone — Kubernetes Production Ready",
+          "difficulty": "hard",
+          "xpReward": 500,
+          "description": "Deliver production-grade Fleet deployment with Helm, Ansible automation, RBAC, storage, and observability."
+        }
+      ]
+    }
+  ]
+}

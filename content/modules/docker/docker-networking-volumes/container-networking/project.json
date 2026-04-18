@@ -1,0 +1,55 @@
+{
+  "id": "docker/docker-networking-volumes/container-networking",
+  "title": "Container Networking",
+  "difficulty": "medium",
+  "xpReward": 250,
+  "scenario": "Your web app and database need to talk to each other — but they are in separate containers. By default, containers are isolated. You need to create a network so they can communicate by name without hardcoding IPs.",
+  "objective": "Create a Docker bridge network, run two containers on it, and verify they resolve each other by name.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create a user-defined bridge network.** Run [[c]]docker network create shipyard-net[[/c]] and inspect it with [[c]]docker network inspect shipyard-net[[/c]].",
+      "hint": "User-defined bridge networks include automatic DNS by container name; default bridge does not behave the same way.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Bridge Network Created",
+        "description": "shipyard-net appears in docker network ls and inspect returns configuration."
+      }
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Run a database on the network.** Start PostgreSQL with [[c]]docker run -d --name db --network shipyard-net -e POSTGRES_PASSWORD=secret postgres:16-alpine[[/c]].",
+      "hint": "Use [[c]]--name db[[/c]] because service-name DNS resolution relies on container names.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Database Container Running",
+        "description": "Postgres container is running on shipyard-net."
+      }
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Verify container DNS resolution.** Launch [[c]]docker run -it --rm --network shipyard-net alpine sh[[/c]], then test [[c]]ping db[[/c]] from inside the shell.",
+      "hint": "If [[c]]ping[[/c]] is unavailable in alpine, install tools in-session with [[c]]apk add --no-cache iputils bind-tools[[/c]].",
+      "validation": {
+        "type": "manual_check",
+        "value": "Name Resolution Works",
+        "description": "The alpine container resolves and reaches host name db over shipyard-net."
+      }
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Compare network drivers and clean up.** Review [[c]]docker network ls[[/c]] and note practical differences between [[c]]bridge[[/c]], [[c]]host[[/c]], and [[c]]none[[/c]], then remove [[c]]shipyard-net[[/c]] after stopping containers.",
+      "hint": "Docker cannot remove a network with active endpoints; stop/remove attached containers first.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Network Lifecycle Complete",
+        "description": "You documented driver differences and removed shipyard-net successfully."
+      }
+    }
+  ],
+  "achievementTriggers": []
+}

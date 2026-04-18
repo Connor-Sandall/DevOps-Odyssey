@@ -1,0 +1,32 @@
+{
+  "id": "version-control/github-remotes/staying-in-sync",
+  "title": "Staying in Sync",
+  "difficulty": "medium",
+  "xpReward": 200,
+  "scenario": "When a teammate pushes a change, your local repo does not update automatically. You need to pull before you push—otherwise you're working on an outdated copy. You **fetch** to download new commits, then **pull** to integrate them into your current branch. If you have local commits and the remote has new commits too, you have **diverged** history — pull will merge or rebase to combine them. This project has you simulate remote changes (e.g. edit on GitHub or push from another clone), then use **git fetch**, **git pull**, and **git pull --rebase** to stay in sync.",
+  "objective": "Use git fetch to update remote-tracking refs; git pull to fetch and merge; and git pull --rebase to fetch and rebase. Handle 'branch is behind' and 'diverged' cases. Understand upstream tracking.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Fetch and see 'behind'.** Simulate someone else pushing: add a commit on GitHub (e.g. edit the README in the web UI and commit) or push a commit from another clone. In your **local** repo, do **not** run pull yet. Run:\n\n```\ngit fetch origin\n```\n\nThis downloads the new commit(s) and updates [[c]]origin/main[[/c]] (your remote-tracking branch). Your local [[c]]main[[/c]] does not move yet. Run [[c]]git status[[/c]] — you should see 'Your branch is behind origin/main by 1 commit'. Then run [[c]]git pull[[/c]] (or [[c]]git pull origin main[[/c]]). Git will merge origin/main into your main. Run [[c]]git log --oneline[[/c]] — you should now see the remote commit. Fetch + pull is the normal 'get the latest' workflow.",
+      "hint": "git fetch updates origin/main; git pull = fetch + merge into current branch.",
+      "checkText": "After fetch and pull, local main has the remote commit."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Inspect what came from the remote.** After a fetch, you can compare branches without merging. Run:\n\n```\ngit log HEAD..origin/main\n```\n\nThis shows commits that are on origin/main but not on your current HEAD (i.e. what you would get with a merge). The inverse — commits you have that the remote does not — is [[c]]git log origin/main..HEAD[[/c]]. Use these to see 'what's there' and 'what I have that they don't' before deciding to pull or push.",
+      "hint": "HEAD..origin/main = commits on origin/main not in HEAD. origin/main..HEAD = your local-only commits.",
+      "checkText": "You ran git log HEAD..origin/main or equivalent."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Sync when both sides have new commits (diverged).** Make a new commit locally (e.g. add a file or edit README). Without pulling, have the remote get a new commit too (edit on GitHub or push from another clone). Now you have: local main = A → B (your commit), origin/main = A → C (their commit). Run [[c]]git fetch origin[[/c]] then [[c]]git pull[[/c]]. Git will create a **merge commit** that combines B and C. Alternatively run [[c]]git pull --rebase origin main[[/c]]: Git will replay your commit(s) on top of origin/main, giving a linear history. If conflicts occur, resolve them as in the Merge Conflict Arena, then continue (e.g. [[c]]git rebase --continue[[/c]] or complete the merge).",
+      "hint": "git pull = merge (merge commit). git pull --rebase = replay your commits on top of origin/main.",
+      "checkText": "You synced when both local and remote had new commits (merge or rebase)."
+    }
+  ],
+  "achievementTriggers": []
+}

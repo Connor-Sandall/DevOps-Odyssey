@@ -1,0 +1,39 @@
+{
+  "id": "provisioning/terraform-structure/repo-skeleton-hello-terraform",
+  "title": "Repo Skeleton + Hello Terraform",
+  "difficulty": "easy",
+  "xpReward": 200,
+  "scenario": "Your [[c]]devops-lab[[/c]] repository has a [[c]]foundry/[[/c]] directory waiting for Terraform code. This is where Project Foundry lives — the Terraform configuration that will create and manage every VM in your lab. Your team wants to manage lab infrastructure as code—so the same servers and networks can be recreated from files instead of manual setup. Before touching any VMs or devices, you need to learn Terraform's **workflow** and **repo layout** in a safe way. In this project you will create a minimal Terraform repo that only creates a **single local file** on your machine. No VMs, no cloud, no risk—just init, plan, and apply so you understand what each step does and what each file (versions.tf, providers.tf, main.tf, variables.tf, outputs.tf) is for.",
+  "objective": "Create the foundry/ directory with the standard Terraform files. Define one harmless resource (local_file) so that apply creates a file on disk. Run init, fmt, validate, plan, and apply in order. Inspect state with terraform state list.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create the directory and versions.tf.** Create a folder named [[c]]foundry[[/c]] and [[c]]cd[[/c]] into it. Create [[c]]versions.tf[[/c]] with:\n\n```hcl\nterraform {\n  required_version = \">= 1.0\"\n  required_providers {\n    local = {\n      source  = \"hashicorp/local\"\n      version = \"~> 2.4\"\n    }\n  }\n}\n```\n\nThis pins the Terraform version and the **local** provider (used for local files). Pinning versions prevents 'it worked yesterday, broke today' when providers update.",
+      "hint": "versions.tf is where you declare Terraform and provider version constraints. local provider lets you create local_file resources.",
+      "checkText": "versions.tf exists with required_providers local."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Add providers.tf and main.tf.** Create [[c]]providers.tf[[/c]] — you can leave it empty or add [[c]]provider \"local\" {}[[/c]] (optional; Terraform will use defaults). Create [[c]]main.tf[[/c]] with one **resource** that creates a file:\n\n```hcl\nresource \"local_file\" \"hello\" {\n  content  = \"Hello Terraform\"\n  filename = \"${path.module}/hello.txt\"\n}\n```\n\n[[c]]path.module[[/c]] is the directory of the current module (foundry/). This resource says: 'ensure a file hello.txt exists with this content.' Create [[c]]variables.tf[[/c]] with one variable (e.g. [[c]]variable \"greeting\" { default = \"Hi\" }[[/c]]) and [[c]]outputs.tf[[/c]] with one output (e.g. [[c]]output \"file_path\" { value = local_file.hello.filename }[[/c]]).",
+      "hint": "main.tf holds resource blocks. variables.tf declares inputs; outputs.tf declares outputs after apply.",
+      "checkText": "main.tf has local_file resource; variables and outputs exist."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Run the Terraform workflow.** In the foundry/ directory run these in order:\n\n1. [[c]]terraform init[[/c]] — downloads the local provider and initializes the backend. You should see 'Terraform has been successfully initialized.'\n2. [[c]]terraform fmt[[/c]] — reformats .tf files (no output means no changes).\n3. [[c]]terraform validate[[/c]] — checks syntax and configuration. Should say 'Success!'.\n4. [[c]]terraform plan[[/c]] — shows what Terraform will do (e.g. 'Plan: 1 to add'). No changes are made yet.\n5. [[c]]terraform apply[[/c]] — type [[c]]yes[[/c]] when prompted. Terraform will create hello.txt.\n\nConfirm that [[c]]hello.txt[[/c]] exists in foundry/ and contains 'Hello Terraform'.",
+      "hint": "Always run init first. Plan is a dry run; apply makes real changes. For local_file, apply creates the file.",
+      "checkText": "init, plan, and apply completed; hello.txt was created."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Inspect state.** Terraform stores the current state (what it thinks exists) in [[c]]terraform.tfstate[[/c]]. Run:\n\n```\nterraform state list\n```\n\nYou should see [[c]]local_file.hello[[/c]]. Run [[c]]terraform output[[/c]] to see the output you defined (file_path). Never edit .tfstate by hand — use Terraform commands. In later projects you will use remote state; for now, the local state file is how Terraform remembers that hello.txt was created by it.",
+      "hint": "terraform state list shows all resources in state. terraform output shows the outputs block values.",
+      "checkText": "terraform state list shows the local_file resource."
+    }
+  ],
+  "achievementTriggers": []
+}

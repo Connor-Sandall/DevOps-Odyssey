@@ -1,0 +1,39 @@
+{
+  "id": "version-control/github-remotes/solo-collaboration-simulation",
+  "title": "Solo Collaboration Simulation",
+  "difficulty": "medium",
+  "xpReward": 200,
+  "scenario": "You will play two developers using the same repo. Clone the repo into two folders (e.g. dev1 and dev2). In each clone, create a different branch, edit the **same file** (e.g. README) in different ways, commit and push. Then use the **pull request** workflow: open a PR for the first branch, merge it on GitHub, then in the second clone pull main, update the second branch (merge or rebase), resolve any conflict, and open/merge the second PR. Same idea when two network or ops people edit the same runbook or config: merge order and conflict resolution. This simulates real teamwork: two people, same file, merge order and conflict resolution.",
+  "objective": "Two clones, two feature branches, conflicting or different edits. Merge first PR on GitHub; in second clone pull main, merge or rebase the second branch, resolve conflict if any, push and merge second PR.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Set up two clones and two branches.** Clone your repo into two directories (e.g. [[c]]dev1[[/c]] and [[c]]dev2[[/c]]). In **dev1**: checkout main, create branch [[c]]feature-a[[/c]], edit a file (e.g. add a line 'Feature A' to README), commit, and push: [[c]]git push -u origin feature-a[[/c]]. In **dev2**: checkout main, create branch [[c]]feature-b[[/c]], edit the **same file** in a different place or the same place with different text (e.g. 'Feature B'), commit, and push: [[c]]git push -u origin feature-b[[/c]]. You now have two branches on GitHub with different changes to the same file.",
+      "hint": "Two clones; in each, different branch, edit same file differently, push branch.",
+      "checkText": "feature-a and feature-b are pushed with different edits."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Merge the first PR.** On GitHub, open a **Pull Request** from [[c]]feature-a[[/c]] into [[c]]main[[/c]]. Review the diff, then merge the PR (Create merge commit or Squash and merge — your choice). After merging, main on GitHub has the feature-a changes. Do **not** merge feature-b yet.",
+      "hint": "GitHub: Pull requests → New PR (feature-a → main) → Merge.",
+      "checkText": "feature-a was merged into main on GitHub."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Sync the second clone and resolve divergence.** In **dev2**, your local main is behind origin/main (because you merged feature-a on GitHub). Run:\n\n```\ngit fetch origin\ngit checkout main\ngit pull origin main\n```\n\nNow main in dev2 has the merged feature-a. Your branch feature-b was created from the old main, so it is missing feature-a's changes. Merge main into feature-b (or rebase feature-b onto main): [[c]]git checkout feature-b[[/c]] then [[c]]git merge main[[/c]] (or [[c]]git rebase main[[/c]]). If the same line was edited in both branches, you will get a **merge conflict**. Resolve it: open the file, remove conflict markers, keep or combine the right content, then [[c]]git add[[/c]] and [[c]]git commit[[/c]] (merge) or [[c]]git rebase --continue[[/c]] (rebase).",
+      "hint": "git pull origin main in dev2; then on feature-b: git merge main or git rebase main; resolve conflict if any.",
+      "checkText": "feature-b is updated with main; any conflict resolved."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Push and merge the second PR.** From dev2, push the updated feature-b: [[c]]git push origin feature-b[[/c]] (if you rebased, you may need [[c]]git push --force-with-lease origin feature-b[[/c]]). On GitHub, open a Pull Request from feature-b into main. The diff should show only feature-b's changes (and the conflict resolution). Merge the PR. You have completed a full two-person workflow: two branches, one merged first, the other synced and merged second, with conflict resolution in between.",
+      "hint": "Push feature-b; open PR; merge. If you rebased, force-push may be needed.",
+      "checkText": "feature-b PR was merged into main."
+    }
+  ],
+  "achievementTriggers": []
+}

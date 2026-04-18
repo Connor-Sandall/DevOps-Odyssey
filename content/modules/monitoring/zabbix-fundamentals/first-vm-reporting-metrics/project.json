@@ -1,0 +1,39 @@
+{
+  "id": "monitoring/zabbix-fundamentals/first-vm-reporting-metrics",
+  "title": "First VM Reporting Metrics",
+  "difficulty": "medium",
+  "xpReward": 300,
+  "scenario": "Your Zabbix server is running but it is monitoring nothing. You need to install the **Zabbix agent** on one of your Terraform-created VMs and register it as a host in Zabbix. Once the agent is reporting, you will see real-time CPU, memory, disk, and network metrics — the same kind of telemetry you might have collected via SNMP on network devices, but with much richer data from an OS-level agent.",
+  "objective": "Install and configure the Zabbix agent on a Linux VM. Add the host in the Zabbix UI with the correct agent interface. Link the built-in Linux template and confirm metrics are flowing.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Install the Zabbix agent on a VM.** SSH into one of your Terraform VMs. Add the Zabbix repository (same version as your server) and install the agent:\n\n```\nsudo apt install zabbix-agent\n```\n\nEdit the agent configuration at [[c]]/etc/zabbix/zabbix_agentd.conf[[/c]]. Set these key values:\n\n```\nServer=<zabbix-server-ip>\nServerActive=<zabbix-server-ip>\nHostname=<this-vm-hostname>\n```\n\n[[c]]Server[[/c]] allows the Zabbix server to poll this agent (passive checks). [[c]]ServerActive[[/c]] lets the agent push data (active checks). [[c]]Hostname[[/c]] must match exactly what you will enter in the Zabbix UI. Restart the agent:\n\n```\nsudo systemctl restart zabbix-agent\nsudo systemctl enable zabbix-agent\n```",
+      "hint": "Get your VM hostname with the 'hostname' command. The Hostname in the agent config MUST match the host name you create in the Zabbix UI exactly.",
+      "checkText": "Zabbix agent is running on the VM with correct Server and Hostname settings."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Add the host in Zabbix UI.** In the Zabbix web interface, go to **Configuration → Hosts → Create host**. Fill in:\n\n- **Host name**: must match the [[c]]Hostname[[/c]] you set in zabbix_agentd.conf\n- **Groups**: click 'Select' and add to 'Linux servers' (or create a new group 'Foundry VMs')\n- **Interfaces**: click 'Add' → Agent. Enter the VM's IP address and port 10050\n\nBefore saving, go to the **Templates** tab. Click 'Link new templates' and search for [[c]]Linux by Zabbix agent[[/c]] (or [[c]]Template OS Linux by Zabbix agent[[/c]]). Link it. This template includes hundreds of pre-configured items (CPU, memory, disk, network, processes) and triggers. Click **Add** to save the host.",
+      "hint": "The built-in 'Linux by Zabbix agent' template gives you comprehensive monitoring out of the box. You do not need to create items manually.",
+      "checkText": "Host appears in Configuration → Hosts with the Linux template linked."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Verify metrics are flowing.** Wait 1-2 minutes for the agent to start reporting. Go to **Monitoring → Hosts**, find your host, and check the **Availability** column. You should see a green **ZBX** indicator (meaning the agent is reachable). If it is red, check:\n\n- Can the Zabbix server reach the VM on port 10050? (firewall rules)\n- Does the Hostname match exactly?\n- Is the agent running? ([[c]]sudo systemctl status zabbix-agent[[/c]])\n\nClick on the host name, then click **Latest data**. You should see items populating: [[c]]system.cpu.load[[/c]], [[c]]vm.memory.size[available][[/c]], [[c]]vfs.fs.size[/,total][[/c]], [[c]]net.if.in[[/c]], etc. Each item shows its last value and when it was collected.",
+      "hint": "Green ZBX = agent reachable. Red ZBX = connection problem. Grey = no data yet (wait longer or check config).",
+      "checkText": "ZBX indicator is green and Latest data shows CPU, memory, disk metrics."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Explore the data.** In **Monitoring → Latest data**, filter by your host. Click on the graph icon next to [[c]]CPU load[[/c]] or [[c]]Available memory[[/c]] to see a time-series graph. Generate some load on the VM (e.g. [[c]]stress --cpu 2 --timeout 60s[[/c]] if stress is installed, or run a loop: [[c]]while true; do true; done &[[/c]] then kill it after 30 seconds). Watch the CPU graph react.\n\nAlso check **Monitoring → Hosts → your host → Graphs**. The linked template includes pre-built graphs for CPU, memory, network, and disk I/O. These are the same kinds of metrics a network engineer tracks on switches and routers — but now for servers and infrastructure VMs.",
+      "hint": "Install stress with: sudo apt install stress. Or use: dd if=/dev/zero of=/dev/null to generate CPU load.",
+      "checkText": "You can view graphs and see metrics change in response to load."
+    }
+  ],
+  "achievementTriggers": []
+}

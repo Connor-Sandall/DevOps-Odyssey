@@ -1,0 +1,46 @@
+{
+  "id": "basic-programming/functions/functions-basics",
+  "title": "Functions Basics",
+  "difficulty": "medium",
+  "xpReward": 125,
+  "scenario": "You’re on a helpdesk/ops rotation and you repeatedly run quick “health checks” before escalating an issue (example checks: service reachable, config value present, utilization under a threshold). The checks are simple, but the output needs to be consistent so you can paste it into a ticket.\n\nIn this module, you’ll build a tiny **health-check report generator**. Functions let you reuse the same check logic and produce standardized results without copy/paste.",
+  "objective": "Build a small script that generates a health-check report using functions. At least one function must take two parameters and return a value. Use a local variable inside a function to build the final output line.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create** [[c]]health_report.py[[/c]]. Your script will print a short report containing multiple lines like:\n\n- [[c]][OK] NAME - message[[/c]]\n- [[c]][FAIL] NAME - message[[/c]]\n\nFor now, just hardcode two example lines (you’ll replace them with functions next). Run the script and confirm it prints a 2-line report.",
+      "hint": "Start with two [[c]]print()[[/c]] lines so you can see the target format before refactoring.",
+      "checkText": "Create health_report.py (file present)."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Create a formatting function (reusable output).**\n\nDefine a function:\n- [[c]]format_check(name, passed, message)[[/c]] → returns one formatted line.\n\nRequirements:\n- It must **return** a string (don’t print inside the function).\n- If [[c]]passed[[/c]] is True, the line starts with [[c]][OK][[/c]]. Otherwise [[c]][FAIL][[/c]].\n- Use a **local variable** inside the function (e.g., build the line into [[c]]line[[/c]] and return it).\n\nUpdate your script to call [[c]]format_check()[[/c]] twice and print the returned lines (same 2-line report, now generated via the function).",
+      "hint": "A local variable is created inside the function, like [[c]]line = ...[[/c]].",
+      "checkText": "health_report.py defines format_check(), uses a local variable, returns a string, and prints formatted lines."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Create a real check function (two parameters + return value).**\n\nDefine a function:\n- [[c]]is_within_threshold(value, threshold)[[/c]] → returns True if [[c]]value <= threshold[[/c]], else False.\n\nThen add a “disk usage” check (e.g. interface or CPU) to your report:\n- Ask the user for a number (pretend it’s percent)\n- Ask for a threshold number\n- Use [[c]]is_within_threshold()[[/c]] to decide pass/fail\n- Print the formatted result using [[c]]format_check()[[/c]]\n\nExample behavior:\n- If value=70 and threshold=80 → OK\n- If value=90 and threshold=80 → FAIL",
+      "hint": "Use [[c]]int(input(...))[[/c]] to convert user input to numbers.",
+      "checkText": "health_report.py defines a two-parameter function returning a value and uses it to generate a check result."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Finish the report (multiple checks using the same functions).**\n\nAdd at least **one more** check line using the same pattern. Keep it simple and realistic:\n\nPick one:\n- \"Config value set\" check: ask if a value is empty or not\n- \"Service name provided\" check: ask for a service name and fail if blank\n\nUse [[c]]format_check()[[/c]] for the output so all report lines look consistent.\n\nRun the script and confirm your report prints **at least 3 lines** total.",
+      "hint": "A blank string check is: [[c]]if text == \"\":[[/c]]",
+      "checkText": "health_report.py prints a multi-line report using the shared formatting function."
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Optional stretch (research):** Make input safer.\n\nIf the user types non-numbers for the threshold check, the script crashes. Add a function:\n- [[c]]to_int(text, default)[[/c]]\n\nIt should try to convert and return [[c]]default[[/c]] if conversion fails. Use it for the numeric inputs so the script keeps running.",
+      "hint": "Look up: [[c]]try/except ValueError[[/c]].",
+      "checkText": "Implement to_int(text, default) using try/except and use it in the numeric check."
+    }
+  ],
+  "achievementTriggers": []
+}

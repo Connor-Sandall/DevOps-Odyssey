@@ -1,0 +1,25 @@
+{
+  "id": "configuration-management/roles-templates-handlers/templated-configs-and-handlers",
+  "title": "Templated Configs and Smart Restarts",
+  "difficulty": "hard",
+  "xpReward": 400,
+  "scenario": "You need a config file that differs per host (e.g. server_name per host). Use a **template** with variables (Jinja2). When the file changes, the service should restart—but only then. **Handlers** run only when a task that notified them reported 'changed'. So: deploy template, notify restart nginx; handler restarts nginx only when the config actually changed.",
+  "objective": "Create a Jinja2 template for a config file (e.g. nginx) with a variable like server_name {{ inventory_hostname }}. Deploy it with the template module and notify a handler that restarts the service. Run twice: second run should show no restart because config did not change.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "Create a template file (e.g. nginx.conf.j2) with a variable like server_name {{ inventory_hostname }};. Add a task: template module with src and dest (e.g. /etc/nginx/sites-available/default). Add notify: restart nginx to that task. The handler will be defined in the next step; the name must match.",
+      "hint": "template: src=nginx.conf.j2 dest=... notify: restart nginx",
+      "checkText": "Template task and handler"
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "Add a handlers section with a handler named restart nginx that runs service name=nginx state=restarted. Run the playbook: first run shows template changed and handler runs. Run again without changing template: template shows ok, handler does not run. Change the template and run again: handler runs only when the file changed.",
+      "hint": "handlers: - name: restart nginx\n  service: name=nginx state=restarted",
+      "checkText": "Handler fires only on change"
+    }
+  ],
+  "achievementTriggers": []
+}

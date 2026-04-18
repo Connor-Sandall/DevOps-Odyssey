@@ -1,0 +1,39 @@
+{
+  "id": "bash-powershell/bash-control-flow/log-error-counts",
+  "title": "Loop Through Log Files, Count Errors",
+  "difficulty": "medium",
+  "xpReward": 200,
+  "scenario": "When a server or app is misbehaving, one of the first things you do is check recent logs for error counts—so you can say \"we saw 47 errors in the last hour\" in the ticket. OpsBuddy should scan log files for error patterns and summarize counts. You'll loop over files (for or while with safe line-by-line reading), use grep or similar to count matches, and report totals.",
+  "objective": "Loop through one or more log files, count lines matching an error pattern (e.g. 'error', 'ERROR', 'fail'), and print a short summary.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "Accept a log path as argument (e.g. $1) or use a default like /var/log/syslog (or a local test log). Use a for loop to iterate over one or more files (e.g. for f in \"$1\" or for f in /var/log/*.log).",
+      "hint": "for f in \"$@\"; do ... done or for f in /var/log/syslog; do ... done",
+      "checkText": "Script loops over log path(s)"
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "For each file, count lines containing 'error' or 'ERROR' (use grep -c or grep | wc -l). Use [[ -f \"$f\" ]] before reading. Print per-file: <path>: <count> errors.",
+      "hint": "count=$(grep -ci 'error' \"$f\" 2>/dev/null || echo 0); echo \"$f: $count errors\"",
+      "checkText": "Script reports error counts per log file"
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Sum errors across all files.** Add a running total counter. Before the loop, initialize [[c]]total=0[[/c]]. Inside the loop, after counting each file's errors, add to the total:\n\n```bash\ntotal=0\nfor f in \"$@\"; do\n  if [[ -f \"$f\" ]]; then\n    count=$(grep -ci 'error' \"$f\" 2>/dev/null || echo 0)\n    echo \"$f: $count errors\"\n    total=$(( total + count ))\n  fi\ndone\necho \"---\"\necho \"Total errors across all files: $total\"\n```\n\n[[c]]$(( total + count ))[[/c]] is arithmetic expansion in bash — no external command needed. Run your script against multiple log files (or create test files with [[c]]echo 'error occurred' >> test1.log[[/c]]) and confirm the total is correct.",
+      "hint": "Arithmetic in bash uses $(( expression )). Make sure count is always a number — if grep returns nothing, the || echo 0 fallback ensures it defaults to 0.",
+      "checkText": "Script prints a total error count after processing all files."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Append the log summary to a report file.** The write-health-report project will write a full report to [[c]]reports/health_YYYYMMDD.txt[[/c]]. Prepare your [[c]]log_scan[[/c]] function to contribute to that report. Add a parameter to optionally write output to a file instead of just printing it:\n\n```bash\nlog_scan() {\n  local log_path=\"$1\"\n  local report_file=\"$2\"   # optional; if empty, print to stdout only\n  local total=0\n  \n  for f in \"$log_path\"/*.log \"$log_path\"; do\n    [[ -f \"$f\" ]] || continue\n    local count\n    count=$(grep -ci 'error' \"$f\" 2>/dev/null || echo 0)\n    echo \"$f: $count errors\"\n    total=$(( total + count ))\n  done\n  \n  local summary=\"Total errors: $total\"\n  echo \"$summary\"\n  \n  if [[ -n \"$report_file\" ]]; then\n    echo \"$summary\" >> \"$report_file\"\n  fi\n}\n```\n\nTest: call [[c]]log_scan /var/log reports/health_$(date +%Y%m%d).txt[[/c]] and confirm the summary appears both on screen and in the report file.",
+      "hint": "Using >> appends to the file without overwriting. Using > would overwrite. The report file writing here prepares you for the write-health-report project.",
+      "checkText": "log_scan optionally appends a summary line to a report file when a second argument is given."
+    }
+  ],
+  "achievementTriggers": []
+}

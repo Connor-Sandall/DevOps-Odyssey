@@ -1,0 +1,25 @@
+{
+  "id": "bash-powershell/powershell-control-flow/validate-paths-permissions-ps",
+  "title": "Validate Paths and Required Permissions",
+  "difficulty": "medium",
+  "xpReward": 200,
+  "scenario": "Before OpsBuddy backs up or reads logs, validate that paths exist and have the required permissions. A clear \"Path not found\" or \"Path is not readable\" avoids cryptic failures when you or someone else runs the script. Use Test-Path and comparison operators (-eq, -like).",
+  "objective": "Use if/elseif/else and Test-Path to validate paths; check read/write; exit or throw with a clear message when validation fails.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "Accept a path parameter (e.g. $Path = $args[0]). If [string]::IsNullOrEmpty($Path), write an error message and return (or exit). Use Test-Path $Path to check existence.",
+      "hint": "if (-not $Path) { Write-Error 'Path required'; return }; if (-not (Test-Path $Path)) { Write-Error 'Path not found'; return }",
+      "checkText": "Script validates path parameter"
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "For a directory path, ensure it is readable (e.g. Get-Item and check attributes or try Get-ChildItem). If validation fails, use Write-Error and set $LASTEXITCODE = 1 or throw.",
+      "hint": "Get-Item $Path | Select-Object FullName, Attributes; try { Get-ChildItem $Path -ErrorAction Stop } catch { Write-Error $_; exit 1 }",
+      "checkText": "Script checks path accessibility"
+    }
+  ],
+  "achievementTriggers": []
+}

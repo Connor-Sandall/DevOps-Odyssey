@@ -1,0 +1,46 @@
+{
+  "id": "configuration-management/idempotency-and-targeting/environment-config",
+  "title": "Environment Config (group_vars)",
+  "difficulty": "medium",
+  "xpReward": 300,
+  "scenario": "Your [[c]]devops-lab[[/c]] Terraform code already creates VMs with different sizing for dev and test environments using separate tfvars files. Now you need Ansible to match that behavior: the same playbook should install a minimal package set on dev VMs and a full package set on test VMs. Ansible's [[c]]group_vars[[/c]] directory lets you set variables per inventory group, automatically loaded by group name — no extra flags, no conditionals in the playbook itself. This mirrors how Terraform uses -var-file: the code stays the same, the environment drives the values.",
+  "objective": "Split your inventory into dev and test groups. Create group_vars for each environment. Write a playbook task that uses the group variable so dev and test VMs get different packages. Verify the behavior per group. Understand variable precedence so you know why group_vars wins over defaults.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Split your inventory into groups.** Open [[c]]steward/inventory/hosts.yml[[/c]] in your [[c]]devops-lab[[/c]] repository and define two groups:\n\n```yaml\nall:\n  children:\n    dev:\n      hosts:\n        dev-vm1:\n          ansible_host: 192.168.1.11\n    test:\n      hosts:\n        test-vm1:\n          ansible_host: 192.168.1.12\n```\n\nReplace the IP addresses with your actual Terraform VM IPs (run [[c]]terraform output[[/c]] from [[c]]foundry/[[/c]] to get them). If you only have one VM, put it in dev and note that test will be skipped. Verify Ansible sees both groups:\n\n```bash\nansible-inventory -i inventory/hosts.yml --list\n```\n\nYou should see dev and test as separate groups under the 'all' group. Run:\n\n```bash\nansible dev -m ping    # should return SUCCESS for dev VMs\nansible test -m ping   # should return SUCCESS for test VMs\n```",
+      "hint": "If a VM is in neither dev nor test but is in all, it will not get group_vars from either group — only from group_vars/all.yml.",
+      "checkText": "ansible-inventory --list shows dev and test groups. Ping succeeds for both groups."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Create the group_vars directory structure.** In your [[c]]steward/[[/c]] directory, create group variable files:\n\n```bash\nmkdir -p steward/group_vars\n```\n\nCreate [[c]]steward/group_vars/all.yml[[/c]] (applies to every host):\n\n```yaml\n# Default packages installed on every host regardless of group\nextra_packages: []\n```\n\nCreate [[c]]steward/group_vars/dev.yml[[/c]]:\n\n```yaml\nextra_packages:\n  - htop\n  - curl\n```\n\nCreate [[c]]steward/group_vars/test.yml[[/c]]:\n\n```yaml\nextra_packages:\n  - htop\n  - vim\n  - curl\n  - net-tools\n  - dnsutils\n  - tree\n```\n\nAnsible loads these files automatically when it processes a host — if a host is in group [[c]]dev[[/c]], Ansible loads [[c]]group_vars/dev.yml[[/c]]. No configuration needed beyond the file path and name. The filename must exactly match the group name.",
+      "hint": "group_vars/ must be in the same directory as your ansible.cfg or inventory. If Ansible cannot find them, check that your ansible.cfg sets inventory = inventory/hosts.yml and that group_vars/ is a sibling of inventory/.",
+      "checkText": "group_vars/all.yml, group_vars/dev.yml, and group_vars/test.yml exist with the correct variable definitions."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Use the variable in a playbook task.** Add a task to [[c]]playbooks/bootstrap.yml[[/c]] (or create [[c]]playbooks/env-packages.yml[[/c]]) that installs packages from the [[c]]extra_packages[[/c]] variable:\n\n```yaml\n---\n- name: Install environment-specific packages\n  hosts: all\n  become: true\n\n  tasks:\n    - name: Install extra packages for this environment\n      apt:\n        name: \"{{ item }}\"\n        state: present\n      loop: \"{{ extra_packages }}\"\n      when: extra_packages | length > 0\n```\n\nThe [[c]]loop[[/c]] iterates over the list; [[c]]{{ item }}[[/c]] is the current element. The [[c]]when[[/c]] condition skips the task entirely if [[c]]extra_packages[[/c]] is empty (which it is in [[c]]group_vars/all.yml[[/c]] for hosts not in dev or test). Run the playbook:\n\n```bash\nansible-playbook playbooks/env-packages.yml\n```",
+      "hint": "If you get 'extra_packages is undefined', make sure group_vars/ is in the correct location relative to ansible.cfg. Run ansible-inventory --list and look for 'extra_packages' in the vars section for each host.",
+      "checkText": "Playbook runs without errors. Task shows 'changed' for packages not yet installed."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Verify different behavior per group.** Run the playbook targeting only dev:\n\n```bash\nansible-playbook playbooks/env-packages.yml --limit dev\n```\n\nThen target only test:\n\n```bash\nansible-playbook playbooks/env-packages.yml --limit test\n```\n\nSSH into a dev VM and verify only the dev packages are present:\n\n```bash\nssh user@dev-vm1-ip\ndpkg -l | grep -E 'htop|vim|curl|net-tools|dnsutils|tree'\n```\n\nDo the same on a test VM and confirm it has the fuller package list. The same playbook, run against both groups, produced different results — driven entirely by the group variable files, with no if/else in the playbook.",
+      "hint": "dpkg -l | grep packagename shows ii if installed. If a package is missing that should be there, check that the inventory assigns the host to the correct group.",
+      "checkText": "Dev VMs have htop and curl only. Test VMs have all six packages."
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Understand variable precedence.** Ansible has a defined precedence order for variables. Group vars fall in the middle. Try this: add [[c]]extra_packages: [vim][[/c]] to [[c]]group_vars/all.yml[[/c]] and run the playbook against a dev host. Which package set wins — all.yml or dev.yml?\n\nAnswer: [[c]]dev.yml[[/c]] wins. Group-specific variables override [[c]]all[[/c]] group variables. The precedence order from lowest to highest is:\n\n1. role defaults\n2. inventory group_vars (all)\n3. inventory group_vars (specific group)\n4. inventory host_vars\n5. play vars\n6. extra_vars (--extra-vars on the command line)\n\nThis matters for secrets: never put passwords in group_vars. A future module uses Vault for that. For now, remove the override you just added from all.yml and restore the empty list.\n\nCommit your work:\n\n```bash\ncd ~/devops-lab\ngit add steward/\ngit commit -m \"feat(steward): add environment group_vars for dev and test\"\ngit push\n```",
+      "hint": "Extra vars (-e on the command line) always win over everything. This is useful for overriding in CI/CD pipelines.",
+      "checkText": "You tested variable precedence. group_vars/ is committed to devops-lab."
+    }
+  ],
+  "achievementTriggers": []
+}

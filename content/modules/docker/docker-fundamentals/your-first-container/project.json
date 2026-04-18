@@ -1,0 +1,55 @@
+{
+  "id": "docker/docker-fundamentals/your-first-container",
+  "title": "Your First Container",
+  "difficulty": "easy",
+  "xpReward": 150,
+  "scenario": "Your team packages tools as Docker images so they run identically on every machine. Before you can build images, you need to understand what a container is and how it differs from a VM. You have Docker installed — time to explore it.",
+  "objective": "Run your first containers, learn the image vs container distinction, and understand the container lifecycle.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Run your first web container.** Pull and run [[c]]nginx:alpine[[/c]] with port mapping from host 8080 to container 80, then open [[c]]http://localhost:8080[[/c]] in a browser.",
+      "hint": "[[c]]-p 8080:80[[/c]] maps host:container. If the page does not load, confirm no other process already uses 8080.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Nginx On Port 8080",
+        "description": "Browser shows the nginx welcome page from a running container."
+      }
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Explore a container interactively.** Run [[c]]alpine:latest[[/c]] with [[c]]docker run -it alpine sh[[/c]], inspect filesystem paths like [[c]]/bin[[/c]] and [[c]]/etc[[/c]], then exit the shell.",
+      "hint": "Use [[c]]ls -la /[[/c]] and [[c]]cat /etc/os-release[[/c]] to see how minimal container images are.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Interactive Container Session",
+        "description": "You entered and exited an interactive shell inside alpine."
+      }
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Inspect container state.** Run [[c]]docker ps -a[[/c]] and identify which containers are running versus stopped by checking the [[c]]STATUS[[/c]] column and container IDs.",
+      "hint": "[[c]]docker ps[[/c]] shows only running containers; [[c]]docker ps -a[[/c]] shows all lifecycle states.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Container Status List",
+        "description": "You can identify at least one running and one stopped/exited container from output."
+      }
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Clean up containers and image.** Stop and remove your containers with [[c]]docker stop[[/c]] and [[c]]docker rm[[/c]], then remove [[c]]nginx:alpine[[/c]] with [[c]]docker rmi[[/c]]. Verify with [[c]]docker ps -a[[/c]] and [[c]]docker images[[/c]].",
+      "hint": "Remove containers first; Docker blocks image deletion if a container still references that image.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Clean Docker State",
+        "description": "No leftover practice containers remain and nginx:alpine is removed locally."
+      }
+    }
+  ],
+  "achievementTriggers": []
+}

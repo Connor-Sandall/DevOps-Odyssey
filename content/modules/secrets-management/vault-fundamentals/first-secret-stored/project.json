@@ -1,0 +1,25 @@
+{
+  "id": "secrets-management/vault-fundamentals/first-secret-stored",
+  "title": "First Secret Stored (KV)",
+  "difficulty": "medium",
+  "xpReward": 250,
+  "scenario": "You need to store credentials (e.g. db username and password) without putting them in config files. Vault's KV secrets engine stores key-value pairs under a path (e.g. secret/myapp/db). Enable KV v2, write a secret to a path, and retrieve it via the CLI so you see how Vault organizes and serves secrets.",
+  "objective": "Enable the KV v2 engine at path secret, write a secret (e.g. username and password) to a path like secret/myapp/db, and read it back with vault kv get. Use -field= to read a single field.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "Run vault secrets enable -path=secret kv-v2. Then vault kv put secret/myapp/db username=admin password=secret123 (or your own path and keys). Verify with vault kv get secret/myapp/db. KV v2 stores secrets under the path you give; policies later use secret/data/... for the API path.",
+      "hint": "vault secrets enable -path=secret kv-v2",
+      "checkText": "KV engine enabled and secret stored"
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "Run vault kv get secret/myapp/db and confirm you see the key-value pairs. To get one field only (e.g. for a script), use vault kv get -field=password secret/myapp/db.",
+      "hint": "vault kv get secret/myapp/db",
+      "checkText": "Secret read via CLI"
+    }
+  ],
+  "achievementTriggers": []
+}

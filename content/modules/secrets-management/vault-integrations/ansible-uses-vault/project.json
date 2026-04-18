@@ -1,0 +1,46 @@
+{
+  "id": "secrets-management/vault-integrations/ansible-uses-vault",
+  "title": "Ansible Uses Vault",
+  "difficulty": "hard",
+  "xpReward": 400,
+  "scenario": "In the Ansible module you stored device passwords and service credentials in [[c]]group_vars/all.yml[[/c]] and [[c]]host_vars/[[/c]] YAML files. Those files travel with the playbook repo, and even with [[c]]ansible-vault encrypt[[/c]] protecting them, the encryption key still has to live somewhere. A better architecture is to have Ansible fetch credentials from HashiCorp Vault at playbook runtime using a lookup plugin — the credentials never touch the filesystem, and every access is logged in Vault's audit log so you know exactly which playbook read which secret and when.",
+  "objective": "Install the [[c]]community.hashi_vault[[/c]] Ansible collection, configure the Vault lookup plugin, write a playbook that retrieves a service password from Vault KV at runtime, uses it to configure a service, and confirm the credential came from Vault rather than any YAML file.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Install the HashiCorp Vault Ansible collection.** The Vault lookup plugin is not included with Ansible core — it lives in the [[c]]community.hashi_vault[[/c]] Galaxy collection. Install it before anything else:\n\n```bash\nansible-galaxy collection install community.hashi_vault\n```\n\nVerify the installation:\n\n```bash\nansible-galaxy collection list | grep hashi_vault\n```\n\nYou should see [[c]]community.hashi_vault[[/c]] with a version number (e.g. 6.x.x). Also install the required Python client library that the collection uses under the hood:\n\n```bash\npip install hvac\n```\n\nVerify:\n\n```bash\npython3 -c \"import hvac; print(hvac.__version__)\"\n```\n\nIf you skip either of these steps, the lookup will fail with a cryptic 'lookup plugin not found' or 'ModuleNotFoundError: No module named hvac' error when you run the playbook. Install both now.",
+      "hint": "If ansible-galaxy install fails due to network issues, check your internet connection or proxy settings. If pip install hvac fails, try pip3 install hvac.",
+      "checkText": "ansible-galaxy collection list shows community.hashi_vault. python3 -c 'import hvac' succeeds."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Store the Ansible credentials in Vault.** Before writing the playbook, put the service credentials into Vault at a path that Ansible's policy will allow it to read. Using your root token:\n\n```\nvault kv put secret/ansible/network \\\n  snmp_community=\"private-vault-string\" \\\n  enable_password=\"V@ultMgd2024!\"\n```\n\nVerify the write:\n\n```\nvault kv get secret/ansible/network\n```\n\nThis path mirrors the policy you wrote in the least-privilege project. If you skipped that project, create an ansible-policy now:\n\n```\nvault policy write ansible-role - <<EOF\npath \"secret/data/ansible/*\" {\n  capabilities = [\"read\", \"list\"]\n}\nEOF\n```",
+      "hint": "The secret path must start with secret/ansible/ to match the policy. If Vault returns permission denied later, the policy path or the token policy attachment is the first thing to check.",
+      "checkText": "vault kv get secret/ansible/network returns snmp_community and enable_password fields."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Configure Vault connection details for Ansible.** Rather than repeating the Vault address and token in every playbook, configure them once in [[c]]ansible.cfg[[/c]] or as environment variables. The simplest approach for local testing is environment variables — the same ones the Vault CLI uses:\n\n```\nexport VAULT_ADDR=\"http://127.0.0.1:8200\"\nexport VAULT_TOKEN=\"<your-vault-token>\"\n```\n\nAlternatively, set them in [[c]]ansible.cfg[[/c]] under the [[c]][hashi_vault][[/c]] section:\n\n```ini\n[hashi_vault]\nurl = http://127.0.0.1:8200\nauth_method = token\n```\n\nWith environment variables set, Ansible's lookup plugin will automatically pick them up — no changes needed in the playbook itself. This separation keeps connection details out of playbook code and makes it easy to switch between dev and production Vault by changing an environment variable.",
+      "hint": "VAULT_ADDR and VAULT_TOKEN are read by both the Vault CLI and the community.hashi_vault lookup plugin. Set them in your shell profile to avoid re-exporting each session.",
+      "checkText": "VAULT_ADDR and VAULT_TOKEN are exported and vault status returns successfully from the same shell session."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Write the playbook that retrieves secrets from Vault at runtime.** Create a file named [[c]]configure-network.yml[[/c]]. Use the [[c]]community.hashi_vault.hashi_vault[[/c]] lookup to fetch the secret and store it in a variable at play time — not in any vars file:\n\n```yaml\n---\n- name: Configure network device using Vault credentials\n  hosts: localhost\n  gather_facts: false\n\n  vars:\n    vault_secret: \"{{ lookup('community.hashi_vault.hashi_vault',\n      'secret/data/ansible/network') }}\"\n    snmp_community: \"{{ vault_secret.data.snmp_community }}\"\n    enable_password: \"{{ vault_secret.data.enable_password }}\"\n\n  tasks:\n    - name: Show that credentials came from Vault\n      ansible.builtin.debug:\n        msg: >\n          SNMP community is {{ snmp_community | length }} characters long.\n          Enable password retrieved: {{ enable_password | length }} characters.\n          Neither value is stored in any YAML file.\n\n    - name: Write a rendered config (simulating device config push)\n      ansible.builtin.copy:\n        content: |\n          ! Network device configuration\n          snmp-server community {{ snmp_community }} RO\n          enable secret {{ enable_password }}\n        dest: /tmp/rendered-device.cfg\n        mode: '0600'\n```\n\nThe [[c]]lookup()[[/c]] call runs at the moment Ansible evaluates the variable — it contacts Vault, reads the secret, and returns the value entirely in memory.",
+      "hint": "The lookup path for KV v2 is secret/data/ansible/network (with /data/ in the path). The returned object has a .data key containing your field names. If you get a KeyError, check the exact path with: vault kv get -format=json secret/ansible/network",
+      "checkText": "configure-network.yml contains the hashi_vault lookup and tasks that use the retrieved variable values."
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Run the playbook and verify credentials came from Vault.** Execute the playbook:\n\n```\nansible-playbook configure-network.yml\n```\n\nYou should see the debug task print the character lengths of both secrets (not the values themselves — do not print secrets in logs). Check that [[c]]/tmp/rendered-device.cfg[[/c]] was created and contains the actual values from Vault:\n\n```\ncat /tmp/rendered-device.cfg\n```\n\nYou should see the real [[c]]snmp_community[[/c]] and [[c]]enable_password[[/c]] values pulled directly from Vault. Now confirm there is no YAML file in your Ansible project that contains these values:\n\n```\ngrep -r \"private-vault-string\" group_vars/ host_vars/ 2>/dev/null || echo \"Clean: no secrets in files\"\n```\n\nThe grep should return nothing (or the directory does not exist). The credential only existed in memory during the playbook run and in the Vault audit log. This is the correct secrets posture for Ansible in production.",
+      "hint": "If the lookup fails with 'Invalid path' or 'permission denied', verify VAULT_TOKEN is exported and that the token has the ansible-role policy attached. Run: vault token lookup and check the policies field.",
+      "checkText": "ansible-playbook completes successfully, /tmp/rendered-device.cfg contains values from Vault, and no YAML file in the..."
+    }
+  ],
+  "achievementTriggers": []
+}

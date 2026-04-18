@@ -1,0 +1,119 @@
+{
+  "id": "docker",
+  "orderIndex": 4,
+  "requiredLevel": 3,
+  "title": "Docker",
+  "description": "Project Shipyard: containerize your tools with Docker. Images, Dockerfiles, networking, volumes, Compose for multi-service apps, and pushing to a registry.",
+  "subtopics": [
+    {
+      "id": "docker-fundamentals",
+      "orderIndex": 1,
+      "title": "Docker Fundamentals",
+      "description": "Understand the container lifecycle: pull images, run containers, exec inside them, inspect logs, manage ports.",
+      "projects": [
+        {
+          "id": "your-first-container",
+          "title": "Your First Container",
+          "difficulty": "easy",
+          "xpReward": 150,
+          "description": "Pull and run your first containers, explore interactive shells, and clean up images/containers."
+        },
+        {
+          "id": "container-lifecycle",
+          "title": "Container Lifecycle and Logs",
+          "difficulty": "easy",
+          "xpReward": 200,
+          "description": "Manage detached containers, inspect runtime state and logs, and initialize shipyard/ in devops-lab."
+        }
+      ]
+    },
+    {
+      "id": "docker-images",
+      "orderIndex": 2,
+      "title": "Building Images",
+      "description": "Write Dockerfiles, build custom images, understand layers, multi-stage builds, and .dockerignore.",
+      "projects": [
+        {
+          "id": "write-your-first-dockerfile",
+          "title": "Write Your First Dockerfile",
+          "difficulty": "medium",
+          "xpReward": 250,
+          "description": "Package a Python app into an image and understand layer construction."
+        },
+        {
+          "id": "layered-builds-and-efficiency",
+          "title": "Layered Builds and Efficiency",
+          "difficulty": "medium",
+          "xpReward": 300,
+          "description": "Optimize image size with .dockerignore, multi-stage builds, and cache-aware Dockerfile ordering."
+        }
+      ]
+    },
+    {
+      "id": "docker-networking-volumes",
+      "orderIndex": 3,
+      "title": "Networking and Volumes",
+      "description": "Connect containers over bridge networks, persist data with named volumes and bind mounts.",
+      "projects": [
+        {
+          "id": "container-networking",
+          "title": "Container Networking",
+          "difficulty": "medium",
+          "xpReward": 250,
+          "description": "Create Docker networks and verify service-to-service communication by container name."
+        },
+        {
+          "id": "persistent-data-with-volumes",
+          "title": "Persistent Data with Volumes",
+          "difficulty": "medium",
+          "xpReward": 300,
+          "description": "Use named volumes and bind mounts to persist and observe container data across restarts."
+        }
+      ]
+    },
+    {
+      "id": "docker-compose",
+      "orderIndex": 4,
+      "title": "Docker Compose",
+      "description": "Define multi-service applications with docker-compose.yml, environment files, and health checks.",
+      "projects": [
+        {
+          "id": "multi-service-app",
+          "title": "Multi-Service App with Compose",
+          "difficulty": "medium",
+          "xpReward": 300,
+          "description": "Build a reusable multi-container stack with web, db, cache, env vars, and persistent data."
+        },
+        {
+          "id": "compose-development-workflow",
+          "title": "Compose Development Workflow",
+          "difficulty": "hard",
+          "xpReward": 350,
+          "description": "Use override files, profiles, and health dependencies to separate dev and production compose behavior."
+        }
+      ]
+    },
+    {
+      "id": "docker-registry",
+      "orderIndex": 5,
+      "title": "Registries and Delivery",
+      "description": "Tag, push, and pull images from Docker Hub. Complete the Shipyard capstone.",
+      "projects": [
+        {
+          "id": "publish-your-image",
+          "title": "Publish Your Image to Docker Hub",
+          "difficulty": "medium",
+          "xpReward": 300,
+          "description": "Tag and push Shipyard images to Docker Hub and verify pull-and-run from registry."
+        },
+        {
+          "id": "ship-and-deploy",
+          "title": "Ship and Deploy — Shipyard Capstone",
+          "difficulty": "hard",
+          "xpReward": 400,
+          "description": "Finalize Dockerfile, compose stack, registry publication, and operations docs for Shipyard."
+        }
+      ]
+    }
+  ]
+}

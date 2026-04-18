@@ -1,0 +1,39 @@
+{
+  "id": "version-control/branching/controlled-disaster-recovery",
+  "title": "Controlled Disaster Recovery",
+  "difficulty": "medium",
+  "xpReward": 200,
+  "scenario": "You will intentionally create small 'disasters': a wrong commit message, an accidentally deleted file, and a commit you wish you could undo. Then you will fix them using **git restore**, **git reset**, and **git revert**. Wrong config committed? File deleted by mistake? Knowing when and how to use each tool builds confidence: most mistakes in Git are recoverable. The key is to use **revert** for commits already pushed (it creates a new 'undo' commit) and **reset** only for local commits you have not shared.",
+  "objective": "Use git commit --amend to fix the last commit message; git restore to recover a deleted file; git restore --staged to unstage; git reset (soft/mixed/hard) with care; and git revert to undo a commit safely when it was already pushed.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Fix the last commit message with amend.** Make a commit with a typo or wrong message (e.g. 'Fix stuff'). Run:\n\n```\ngit commit --amend -m \"Corrected message\"\n```\n\nGit replaces the previous commit with a new one that has the same changes but the new message. Run [[c]]git log -1[[/c]] — you should see the corrected message. **Important:** Do not use --amend for commits you have already pushed; it rewrites history and can confuse others. Amend is for the 'last commit, not yet pushed' case.",
+      "hint": "git commit --amend -m \"New message\" only changes the last commit. Use only before pushing.",
+      "checkText": "Last commit message was amended."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Restore a deleted file.** Delete a file that is tracked by Git (e.g. [[c]]rm notes.txt[[/c]] or delete it in an editor). Run [[c]]git status[[/c]] — you will see 'deleted: notes.txt'. To bring the file back from the last commit without changing anything else, run:\n\n```\ngit restore notes.txt\n```\n\nThe file reappears in your working directory. To **unstage** a file (remove from the index but keep your edits), use [[c]]git restore --staged <file>[[/c]]. Restore only affects working directory and staging area; it does not remove commits.",
+      "hint": "git restore <file> restores from index/HEAD. git restore --staged <file> unstages.",
+      "checkText": "Deleted file was restored with git restore."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Undo the last commit with reset (local only).** Make a commit you want to 'take back' (e.g. add a file and commit with message 'Oops'). If you have **not** pushed it, you can use reset:\n\n- [[c]]git reset --soft HEAD~1[[/c]] — undoes the commit but keeps all changes **staged**\n- [[c]]git reset --mixed HEAD~1[[/c]] (default) — undoes the commit and **unstages** changes; files stay in the working directory\n- [[c]]git reset --hard HEAD~1[[/c]] — undoes the commit and **discards** all changes; use with caution\n\nTry --soft: the commit disappears from log but your changes remain staged. Then recommit with a better message if you like.",
+      "hint": "HEAD~1 = one commit before HEAD. --soft = keep staged; --mixed = unstage; --hard = discard.",
+      "checkText": "You used reset to undo a local commit."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Revert a commit (safe for shared history).** Make a commit (e.g. 'Add feature X'). If this commit were already pushed, you would **not** use reset (it would rewrite history). Instead use **revert**:\n\n```\ngit revert HEAD --no-edit\n```\n\nGit creates a **new** commit that reverses the changes of the last commit. The history stays intact; no one else's clone is broken. Run [[c]]git log --oneline[[/c]] — you will see the revert commit on top. Revert is the safe way to 'undo' a commit that others might have pulled.",
+      "hint": "git revert HEAD creates a new commit that undoes the last one. Use for pushed commits.",
+      "checkText": "A revert commit was created."
+    }
+  ],
+  "achievementTriggers": []
+}

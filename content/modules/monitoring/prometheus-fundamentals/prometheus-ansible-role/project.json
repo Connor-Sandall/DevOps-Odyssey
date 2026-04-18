@@ -1,0 +1,46 @@
+{
+  "id": "monitoring/prometheus-fundamentals/prometheus-ansible-role",
+  "title": "Prometheus Ansible Role",
+  "difficulty": "hard",
+  "xpReward": 350,
+  "scenario": "Every time you provision a new Foundry VM, you need to install Node Exporter, add the VM's IP to prometheus.yml, and reload Prometheus. Done manually, this takes 10 minutes and is easy to forget. Done with Ansible, it happens automatically when you run [[c]]ansible-playbook site.yml[[/c]]. In this project you write an Ansible role that deploys Node Exporter to every host in inventory and generates prometheus.yml dynamically from the inventory itself — no manual IP entry required. Adding a VM to your Ansible inventory is all it takes to make it visible in Prometheus.",
+  "objective": "Write Ansible role [[c]]steward/roles/prometheus[[/c]] that installs Node Exporter on managed hosts, creates a systemd service, and generates [[c]]prometheus.yml[[/c]] from a Jinja2 template using the Ansible inventory as the source of scrape targets. Add the role to [[c]]site.yml[[/c]] and verify all Foundry VMs appear in Prometheus automatically.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create the role structure.** Inside [[c]]devops-lab/steward/[[/c]]:\n\n```bash\nmkdir -p roles/prometheus/{tasks,templates,defaults,handlers,files}\n```\n\nCreate [[c]]roles/prometheus/defaults/main.yml[[/c]]:\n\n```yaml\n---\nnode_exporter_version: \"1.7.0\"\nnode_exporter_port: 9100\nnode_exporter_user: node_exporter\nprometheus_host: localhost\nprometheus_config_path: /etc/prometheus/prometheus.yml\n```\n\nCreate [[c]]roles/prometheus/handlers/main.yml[[/c]]:\n\n```yaml\n---\n- name: Reload systemd\n  systemd:\n    daemon_reload: yes\n  become: yes\n\n- name: Reload prometheus\n  systemd:\n    name: prometheus\n    state: reloaded\n  delegate_to: \"{{ prometheus_host }}\"\n  become: yes\n```\n\nThe Reload prometheus handler uses [[c]]delegate_to[[/c]] because Prometheus runs on the control machine (or a dedicated monitoring host), not on each Foundry VM being configured.",
+      "hint": "Role defaults set values that can be overridden in group_vars or host_vars. Always set defaults for every variable the role uses — a role that fails with 'variable undefined' on a fresh inventory is unusable.",
+      "checkText": "roles/prometheus/ directory exists with all subdirectories. defaults/main.yml and handlers/main.yml are written."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Write the Node Exporter installation tasks.** Create [[c]]roles/prometheus/tasks/main.yml[[/c]]:\n\n```yaml\n---\n- name: Create node_exporter system user\n  user:\n    name: \"{{ node_exporter_user }}\"\n    system: yes\n    shell: /bin/false\n    create_home: no\n  become: yes\n\n- name: Download node_exporter binary\n  get_url:\n    url: \"https://github.com/prometheus/node_exporter/releases/download/v{{ node_exporter_version }}/node_exporter-{{ node_exporter_version }}.linux-amd64.tar.gz\"\n    dest: /tmp/node_exporter.tar.gz\n    mode: '0644'\n  become: yes\n\n- name: Extract node_exporter\n  unarchive:\n    src: /tmp/node_exporter.tar.gz\n    dest: /tmp/\n    remote_src: yes\n  become: yes\n\n- name: Copy node_exporter binary to /usr/local/bin\n  copy:\n    src: \"/tmp/node_exporter-{{ node_exporter_version }}.linux-amd64/node_exporter\"\n    dest: /usr/local/bin/node_exporter\n    owner: \"{{ node_exporter_user }}\"\n    group: \"{{ node_exporter_user }}\"\n    mode: '0755'\n    remote_src: yes\n  become: yes\n\n- name: Create node_exporter systemd service\n  template:\n    src: node_exporter.service.j2\n    dest: /etc/systemd/system/node_exporter.service\n    owner: root\n    group: root\n    mode: '0644'\n  become: yes\n  notify: Reload systemd\n\n- name: Enable and start node_exporter\n  systemd:\n    name: node_exporter\n    state: started\n    enabled: yes\n    daemon_reload: yes\n  become: yes\n\n- name: Generate prometheus.yml with all inventory hosts\n  template:\n    src: prometheus.yml.j2\n    dest: \"{{ prometheus_config_path }}\"\n    mode: '0644'\n  delegate_to: \"{{ prometheus_host }}\"\n  become: yes\n  notify: Reload prometheus\n```\n\nThe last task delegates to the Prometheus host and regenerates the config from inventory data every time the playbook runs.",
+      "hint": "remote_src: yes is required on the copy task because the file was downloaded to the remote VM, not your Ansible controller. Without it, Ansible looks for the file locally.",
+      "checkText": "roles/prometheus/tasks/main.yml written with all tasks. The last task delegates to prometheus_host."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Write the Jinja2 templates.** Create [[c]]roles/prometheus/templates/node_exporter.service.j2[[/c]]:\n\n```\n[Unit]\nDescription=Node Exporter\nDocumentation=https://github.com/prometheus/node_exporter\nAfter=network-online.target\n\n[Service]\nUser={{ node_exporter_user }}\nExecStart=/usr/local/bin/node_exporter --web.listen-address=:{{ node_exporter_port }}\nRestart=on-failure\nRestartSec=5\n\n[Install]\nWantedBy=multi-user.target\n```\n\nCreate [[c]]roles/prometheus/templates/prometheus.yml.j2[[/c]] — this template generates scrape targets from inventory:\n\n```\nglobal:\n  scrape_interval: 15s\n  evaluation_interval: 15s\n\nalerting:\n  alertmanagers:\n    - static_configs:\n        - targets:\n            - 'localhost:9093'\n\nrule_files:\n  - 'alert_rules.yml'\n\nscrape_configs:\n  - job_name: prometheus\n    static_configs:\n      - targets: [ 'localhost:9090' ]\n\n  - job_name: node\n    static_configs:\n      - targets:\n{% for host in groups['all'] %}\n{% if hostvars[host].ansible_host is defined %}\n          - '{{ hostvars[host].ansible_host }}:{{ node_exporter_port }}'\n{% endif %}\n{% endfor %}\n          - 'localhost:{{ node_exporter_port }}'\n```\n\nThe Jinja2 loop iterates over every host in inventory and adds its [[c]]ansible_host[[/c]] IP. Add a VM to inventory → re-run the playbook → prometheus.yml updates → Prometheus reloads → new VM scraped automatically.",
+      "hint": "The `hostvars[host].ansible_host is defined` check prevents hosts configured with ansible_connection: local (no ansible_host) from appearing as None:9100 in prometheus.yml.",
+      "checkText": "node_exporter.service.j2 and prometheus.yml.j2 written. The prometheus.yml.j2 iterates over Ansible inventory to build scrape targets."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Add the role to site.yml and run.** In [[c]]steward/playbooks/site.yml[[/c]], add prometheus to the infrastructure play:\n\n```yaml\n---\n- name: Configure infrastructure VMs\n  hosts: all\n  become: yes\n  roles:\n    - common\n    - web\n    - zabbix-agent\n    - prometheus\n```\n\nUpdate [[c]]steward/group_vars/all.yml[[/c]] with the Prometheus host settings (adjust prometheus_config_path to match where your prometheus.yml actually lives):\n\n```yaml\nprometheus_host: localhost\nprometheus_config_path: /path/to/prometheus/prometheus.yml\n```\n\nDry-run first:\n\n```bash\nansible-playbook playbooks/site.yml --check --diff\n```\n\nConfirm you see node_exporter tasks for each Foundry VM and the prometheus.yml template task delegated to localhost. Then run:\n\n```bash\nansible-playbook playbooks/site.yml\n```\n\nCheck Prometheus Status → Targets — all Foundry VMs should appear as node targets with state UP. You should not have had to manually edit prometheus.yml.",
+      "hint": "If the Reload prometheus handler fails, check that prometheus_config_path points to the real location of prometheus.yml and that the Ansible user has write permission to it.",
+      "checkText": "ansible-playbook site.yml runs without errors. All Foundry VMs appear in Prometheus Status → Targets as node job targets with state UP."
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Prove inventory-driven automation by adding a new VM.** Provision one additional Foundry VM (change vm_count from 2 to 3, run [[c]]terraform apply[[/c]]). Add the new VM to [[c]]steward/inventory/hosts.yml[[/c]]. Do NOT manually edit prometheus.yml.\n\nRun the playbook targeting only the new host:\n\n```bash\nansible-playbook playbooks/site.yml --limit foundry-3\n```\n\nOpen Prometheus Status → Targets. Within 30 seconds, the new VM's IP should appear as a node target with state UP — automatically, because prometheus.yml.j2 was regenerated and Prometheus reloaded.\n\nCommit and tag the milestone:\n\n```bash\ngit add steward/\ngit commit -m \"steward: add prometheus role with inventory-driven scrape config\"\ngit tag -a v0.5.0 -m \"DevOps Lab v0.5.0 - Monitoring complete\"\ngit push origin main\ngit push origin v0.5.0\n```",
+      "hint": "--limit accepts a hostname, group name, or pattern. For adding one new host, --limit hostname runs only that host's tasks without re-running every role against every existing VM.",
+      "checkText": "New VM appears in Prometheus as a node target with no manual prometheus.yml edits. v0.5.0 tag pushed."
+    }
+  ],
+  "achievementTriggers": []
+}

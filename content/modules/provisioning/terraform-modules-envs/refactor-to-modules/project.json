@@ -1,0 +1,25 @@
+{
+  "id": "provisioning/terraform-modules-envs/refactor-to-modules",
+  "title": "Refactor to Modules",
+  "difficulty": "hard",
+  "xpReward": 400,
+  "scenario": "As your Terraform grows, repeating VM blocks in a single main.tf becomes hard to maintain. Teams put reusable pieces into **modules**—like a standard template you call with different parameters. You will extract your VM configuration into a **modules/vm** module; the root will only call that module with variables and use its outputs. Same behavior, cleaner structure that scales.",
+  "objective": "Create modules/vm with main.tf, variables.tf, outputs.tf containing your VM resource(s). In the root, remove the inline VM resource and add a module block; root outputs reference the module's outputs. Run plan and apply; behavior should be unchanged.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "Create modules/vm/ and move your VM resource from root main.tf into modules/vm/main.tf. Add modules/vm/variables.tf with the variables the resource needs (e.g. vm_count, vm_name_prefix); add modules/vm/outputs.tf with outputs the root needs (e.g. vm_ids). Inside the module use var.* instead of hardcoded values.",
+      "hint": "module \"vm\" { source = \"./modules/vm\" vm_count = var.vm_count ... }",
+      "checkText": "modules/vm exists with tf and vars"
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "In root main.tf remove the inline VM resource and add a module block (source = \"./modules/vm\", pass vm_count, vm_name_prefix, etc.). In root outputs.tf use value = module.vm.vm_ids (or your module output names). Run terraform init (required when adding a module), then plan and apply; the plan should show no infrastructure change, only code layout.",
+      "hint": "output \"vm_ids\" { value = module.vm.vm_ids }",
+      "checkText": "Root orchestration only; apply works"
+    }
+  ],
+  "achievementTriggers": []
+}

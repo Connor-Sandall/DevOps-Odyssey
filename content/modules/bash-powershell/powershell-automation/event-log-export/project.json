@@ -1,0 +1,25 @@
+{
+  "id": "bash-powershell/powershell-automation/event-log-export",
+  "title": "Last 24h Critical/Errors Summary and Export",
+  "difficulty": "medium",
+  "xpReward": 250,
+  "scenario": "After an incident, \"what errors happened in the last 24h?\" is a common question—having a summary and export is essential for tickets and follow-up. Query Windows Event Log for the last 24 hours of Critical and Error events, summarize counts by log/source, and export the results to a file (CSV or JSON).",
+  "objective": "Use Get-WinEvent with -FilterHashtable (TimeCreated, Level); summarize by provider or log; export to CSV or JSON.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "Build a filter: $start = (Get-Date).AddHours(-24); Get-WinEvent -FilterHashtable @{LogName='System','Application'; Level=2,3; StartTime=$start} -MaxEvents 500 -ErrorAction SilentlyContinue. Count events and group by LogName or ProviderName.",
+      "hint": "Get-WinEvent ... | Group-Object LogName | Select-Object Name, Count",
+      "checkText": "Script queries last 24h errors and summarizes"
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "Export the event list to CSV: $events | Export-Csv -Path report_errors.csv -NoTypeInformation. Or use ConvertTo-Json and Out-File for JSON. Echo the output file path.",
+      "hint": "Export-Csv -Path 'report_errors.csv' -NoTypeInformation",
+      "checkText": "Events exported to CSV or JSON"
+    }
+  ],
+  "achievementTriggers": []
+}

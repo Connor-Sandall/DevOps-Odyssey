@@ -1,0 +1,39 @@
+{
+  "id": "basic-programming/working-with-data/operators-and-input",
+  "title": "Operators and Input",
+  "difficulty": "easy",
+  "xpReward": 75,
+  "scenario": "When you're documenting a subnet or planning a small port range, you often need to quickly derive \"last host\" or \"how many addresses\" from a few numbers. Doing this in your head or in a spreadsheet is error-prone.\n\nIn this project you'll build a small **subnet/range helper** script. It will ask for one or two values (e.g. starting octet or port, and a count), use **type conversion** and **operators** (+, -, *, //, **), and print useful results. You'll also use **strings** (concatenation, slicing) and **input()** so the output is clear and labeled.",
+  "objective": "Use type conversion, basic math and string operations, and [[c]]input()[[/c]] to build a small subnet/range helper that asks for values and prints useful derived results.\n\n**Definition of done:**\n- [[c]]subnet_helper.py[[/c]] prompts the user for input using [[c]]input()[[/c]] (e.g. a label and one or two numbers).\n- At least one user-provided value is converted with [[c]]int()[[/c]] or [[c]]float()[[/c]].\n- The script prints results of at least three operators (e.g. [[c]]+[[/c]], [[c]]//[[/c]], [[c]]**[[/c]])—such as \"last value in range\" or \"blocks of N\".\n- The script demonstrates one string operation (concatenation or slicing) so output is readable.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create** [[c]]subnet_helper.py[[/c]]. Start with inputs.\n\n1) Ask for a **label** (e.g. [[c]]Site A[[/c]] or [[c]]VLAN 10[[/c]]) and store it.\n2) Print a line that includes the label (e.g. [[c]]Checking: Site A[[/c]]).\n3) Demonstrate one string operation on the label (pick one):\n   - concatenation with [[c]]+[[/c]]\n   - indexing like [[c]]label[0][[/c]]\n   - slicing like [[c]]label[0:2][[/c]]\n\nExample idea (not a full solution):\n\n```python\nlabel = input(\"Enter label (e.g. Site A): \")\nprint(\"Checking: \" + label)\n```",
+      "hint": "Indices start at 0. Slices use [[c]][start:end][[/c]] where end is excluded.",
+      "checkText": "subnet_helper.py uses input() and includes at least one string operation (concat/index/slice)."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Add number input + conversion.**\n\n1) Prompt for a **starting value** (e.g. last octet [[c]]10[[/c]] or starting port [[c]]8080[[/c]]) and convert it with [[c]]int()[[/c]].\n2) Print the value and its type using [[c]]type()[[/c]] so you can confirm the conversion worked.\n\nExample of the conversion pattern:\n\n```python\nstart = int(input(\"Enter starting value: \"))\n```",
+      "hint": "Remember: [[c]]input()[[/c]] returns a string. Convert it before math.",
+      "checkText": "subnet_helper.py converts user input to a number and prints a type() check."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Use operators with the numbers.**\n\n1) Prompt for a **count** (e.g. how many hosts or ports in the range) and convert it to [[c]]int[[/c]].\n2) Print at least three results using operators:\n   - **Last value in range:** [[c]]start + count - 1[[/c]]\n   - Include at least one of: [[c]]//[[/c]] (integer division) or [[c]]**[[/c]] (power)—e.g. \"how many /30 blocks\" or \"2^N\" for small N\n\nKeep each result on its own printed line so the output is easy to read.",
+      "hint": "[[c]]//[[/c]] drops the decimal. [[c]]**[[/c]] is exponentiation. [[c]]%[[/c]] is remainder.",
+      "checkText": "subnet_helper.py takes numeric input and prints results using multiple operators including // and **."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Optional stretch (research):** Handle bad input.\n\nIf the user types something that isn't a number, your script crashes. Research [[c]]try/except[[/c]] and wrap your conversions so you can print a friendly message instead of an exception traceback.",
+      "hint": "Look up: Python [[c]]ValueError[[/c]] and [[c]]try/except[[/c]].",
+      "checkText": "Use try/except to catch ValueError during int()/float() conversion."
+    }
+  ],
+  "achievementTriggers": []
+}

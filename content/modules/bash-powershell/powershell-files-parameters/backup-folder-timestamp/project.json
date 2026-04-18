@@ -1,0 +1,25 @@
+{
+  "id": "bash-powershell/powershell-files-parameters/backup-folder-timestamp",
+  "title": "Backup Folder with Timestamp",
+  "difficulty": "medium",
+  "xpReward": 250,
+  "scenario": "Before a change or upgrade, a timestamped backup lets you roll back. Implement backup folder: copy a source folder to a destination with a timestamp (e.g. Backup_20250215_143022). Use Get-ChildItem, Copy-Item, New-Item, Test-Path.",
+  "objective": "Create destination folder with timestamp in name; copy source contents (or compress); validate paths with Test-Path.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "Accept source and destination root (e.g. $src = $args[0], $destRoot = $args[1]). Create $dest = Join-Path $destRoot (\"Backup_\" + (Get-Date -Format 'yyyyMMdd_HHmmss')). Use New-Item -ItemType Directory -Path $dest -Force.",
+      "hint": "New-Item -ItemType Directory -Path $dest -Force",
+      "checkText": "Destination folder with timestamp created"
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "Copy source to destination: Copy-Item -Path $src -Destination $dest -Recurse -Force. Or use Compress-Archive to create a zip. Write-Host 'Backup created: <path>'.",
+      "hint": "Copy-Item -Path $src -Destination $dest -Recurse -Force",
+      "checkText": "Source copied or zipped to timestamped folder"
+    }
+  ],
+  "achievementTriggers": []
+}

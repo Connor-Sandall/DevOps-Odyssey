@@ -1,0 +1,134 @@
+[
+  {
+    "id": "basic-programming",
+    "orderIndex": 1,
+    "title": "Basic Programming",
+    "description": "Learn Python from zero: scripts, variables, data types, control flow, functions, modules, and files. Foundation for every automation tool that follows.",
+    "icon": "🐍",
+    "requiredLevel": 1,
+    "subtopicCount": 10,
+    "projectCount": 10,
+    "totalXP": 1000
+  },
+  {
+    "id": "bash-powershell",
+    "orderIndex": 2,
+    "title": "Bash & PowerShell",
+    "description": "Build OpsBuddy: a terminal tool that inspects machines, manages files, parses logs, and generates health reports. Covers Bash and PowerShell from shell fundamentals through automation.",
+    "icon": "💻",
+    "requiredLevel": 1,
+    "subtopicCount": 11,
+    "projectCount": 24,
+    "totalXP": 5150
+  },
+  {
+    "id": "version-control",
+    "orderIndex": 3,
+    "title": "Version Control",
+    "description": "Git from the ground up: repos, staging, commits, branching, merging, GitHub remotes, and professional workflows every DevOps team uses daily.",
+    "icon": "🔀",
+    "requiredLevel": 2,
+    "subtopicCount": 5,
+    "projectCount": 15,
+    "totalXP": 2550
+  },
+  {
+    "id": "docker",
+    "orderIndex": 4,
+    "title": "Docker",
+    "description": "Project Shipyard: containerize your tools with Docker. Images, Dockerfiles, networking, volumes, Compose for multi-service apps, and pushing to a registry. Your containers are what Kubernetes will orchestrate and CI/CD will deploy.",
+    "icon": "🐳",
+    "requiredLevel": 3,
+    "subtopicCount": 5,
+    "projectCount": 10,
+    "totalXP": 2800
+  },
+  {
+    "id": "provisioning",
+    "orderIndex": 5,
+    "title": "Provisioning",
+    "description": "Project Foundry: build reproducible infrastructure with Terraform. Repo layout, init/plan/apply workflow, state management, variables, VMs, networking, modules, and environments.",
+    "icon": "🏗️",
+    "requiredLevel": 4,
+    "subtopicCount": 3,
+    "projectCount": 8,
+    "totalXP": 2650
+  },
+  {
+    "id": "configuration-management",
+    "orderIndex": 6,
+    "title": "Configuration Management",
+    "description": "Project Steward: use Ansible to configure Terraform VMs. Playbooks, idempotency, roles, templates, handlers. Full pipeline: terraform apply then ansible-playbook site.yml.",
+    "icon": "⚙️",
+    "requiredLevel": 5,
+    "subtopicCount": 3,
+    "projectCount": 8,
+    "totalXP": 2400
+  },
+  {
+    "id": "secrets-management",
+    "orderIndex": 7,
+    "title": "Secrets Management",
+    "description": "Project Sentinel: HashiCorp Vault as your security backbone. KV secrets, policies, AppRole authentication. Integrate Vault with Terraform and Ansible so no credentials live in code.",
+    "icon": "🔐",
+    "requiredLevel": 6,
+    "subtopicCount": 3,
+    "projectCount": 7,
+    "totalXP": 2350
+  },
+  {
+    "id": "monitoring",
+    "orderIndex": 8,
+    "title": "Monitoring",
+    "description": "Project Watchtower: deploy Zabbix for infrastructure monitoring. Agents, triggers, templates, dashboards, auto-discovery. Bonus: Prometheus for metrics collection and PromQL.",
+    "icon": "📊",
+    "requiredLevel": 7,
+    "subtopicCount": 4,
+    "projectCount": 7,
+    "totalXP": 2650
+  },
+  {
+    "id": "logging",
+    "orderIndex": 9,
+    "title": "Logging",
+    "description": "Project Archivist: centralized logging with Graylog. Inputs, streams, pipelines, parsing. Ansible-automated log forwarding, dashboards, and security alerts.",
+    "icon": "📝",
+    "requiredLevel": 8,
+    "subtopicCount": 3,
+    "projectCount": 6,
+    "totalXP": 2050
+  },
+  {
+    "id": "kubernetes",
+    "orderIndex": 10,
+    "title": "Kubernetes",
+    "description": "Project Fleet: orchestrate your Shipyard containers at scale with Kubernetes. Pods, Deployments, Services, Ingress, ConfigMaps, PersistentVolumes, RBAC, namespaces, and Helm charts. Deploy to a k3s cluster provisioned by Terraform and configured by Ansible.",
+    "icon": "☸️",
+    "requiredLevel": 9,
+    "subtopicCount": 6,
+    "projectCount": 9,
+    "totalXP": 3150
+  },
+  {
+    "id": "ci-cd",
+    "orderIndex": 11,
+    "title": "CI/CD",
+    "description": "Project Assembly (GitHub Actions) and Project Forge (Jenkins). Build Docker images, push to registry, deploy Terraform and Ansible, deploy Helm charts to Kubernetes. Event-driven automation with approval gates.",
+    "icon": "🚀",
+    "requiredLevel": 10,
+    "subtopicCount": 2,
+    "projectCount": 6,
+    "totalXP": 2550
+  },
+  {
+    "id": "continuing-scripting",
+    "orderIndex": 12,
+    "title": "Continuing Scripting Education",
+    "description": "Motivation to keep learning: each language (Go, YAML, HCL, TypeScript, Groovy, Rust, Ruby, Java, Lua, C#) has a clear objective and a small project you can build. Looser, completable by network engineers.",
+    "icon": "📚",
+    "requiredLevel": 11,
+    "subtopicCount": 10,
+    "projectCount": 22,
+    "totalXP": 4400
+  }
+]

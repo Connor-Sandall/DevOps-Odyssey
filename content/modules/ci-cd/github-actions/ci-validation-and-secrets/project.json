@@ -1,0 +1,77 @@
+{
+  "id": "ci-cd/github-actions/ci-validation-and-secrets",
+  "title": "CI Validation and Secure Pipeline",
+  "difficulty": "medium",
+  "xpReward": 300,
+  "scenario": "A teammate pushed a Terraform change last week with a formatting error that slipped past code review. The plan looked fine locally because their editor auto-formatted on save — but the committed file had inconsistent indentation that caused a downstream parsing failure and a production outage. You are going to build a CI gate that catches these problems before they ever reach a human reviewer. You will also learn how to pass credentials into workflows without ever exposing them in your code.",
+  "objective": "Extend your CI workflow to run Terraform format checks, Terraform validation, and YAML linting as required gates. Configure GitHub repository secrets and consume them safely in the workflow using the secrets context.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Add Terraform formatting gate.** In [[c]]ci.yml[[/c]], add [[c]]hashicorp/setup-terraform@v3[[/c]] and [[c]]terraform fmt -check -recursive[[/c]] in the Terraform directory.",
+      "hint": "This step fails fast on formatting drift before reviewers spend time on broken diffs.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Fmt Gate Added",
+        "description": "Workflow has terraform fmt -check and fails when formatting is incorrect."
+      }
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Add Terraform init/validate gate.** Run [[c]]terraform init -backend=false[[/c]] and [[c]]terraform validate[[/c]] so structural errors fail CI before merge.",
+      "hint": "Use [[c]]TF_IN_AUTOMATION=true[[/c]] to avoid interactive behavior in CI runners.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Validate Gate Added",
+        "description": "CI job runs terraform init/validate successfully and blocks invalid configs."
+      }
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Add YAML linting.** Install [[c]]yamllint[[/c]] and lint [[c]]playbooks/[[/c]] and [[c]].github/workflows/[[/c]] with Ansible-friendly rule adjustments.",
+      "hint": "Disable strict truthy rule or configure it for Ansible's [[c]]yes/no[[/c]] conventions.",
+      "validation": {
+        "type": "manual_check",
+        "value": "YAML Lint Gate Added",
+        "description": "yamllint runs in CI and fails the job on YAML issues."
+      }
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Validate the Shipyard Dockerfile.** Add a step to CI: [[c]]docker build -t test-build ./shipyard[[/c]]. If the Dockerfile has errors, this step fails and blocks the PR.",
+      "hint": "Make sure [[c]]shipyard/Dockerfile[[/c]] exists in your devops-lab before adding this step.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Dockerfile Build Gate",
+        "description": "CI runs docker build for ./shipyard and fails on Dockerfile/build errors."
+      }
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Create pipeline secrets.** Add repository secrets [[c]]TEST_API_TOKEN[[/c]] and [[c]]VAULT_TOKEN[[/c]] in GitHub Settings → Secrets and variables → Actions.",
+      "hint": "Secret names are case-sensitive and should never be committed to workflow YAML values directly.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Secrets Created",
+        "description": "Required secrets are configured in repository Actions secrets."
+      }
+    },
+    {
+      "id": "task-6",
+      "orderIndex": 6,
+      "instruction": "**Consume secrets safely in CI.** Inject secrets as env vars using [[c]]${{ secrets.NAME }}[[/c]] and validate presence without printing secret values.",
+      "hint": "Check length or non-empty state; never echo raw secret values even though masking exists.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Secrets Consumption Step",
+        "description": "Workflow uses secrets context correctly and does not expose secret values in logs."
+      }
+    }
+  ],
+  "achievementTriggers": []
+}

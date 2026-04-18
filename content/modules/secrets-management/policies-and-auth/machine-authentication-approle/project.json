@@ -1,0 +1,46 @@
+{
+  "id": "secrets-management/policies-and-auth/machine-authentication-approle",
+  "title": "Machine Authentication with AppRole",
+  "difficulty": "medium",
+  "xpReward": 300,
+  "scenario": "Your automation scripts currently authenticate to Vault using a long-lived root token pasted into a config file. This is dangerous: that token never expires, has unlimited access, and if it leaks you have no way to limit the blast radius. Vault's **AppRole** auth method solves this by splitting authentication into two pieces: a [[c]]role_id[[/c]] (like a username, not secret) and a [[c]]secret_id[[/c]] (like a one-time password, short-lived). A machine that holds both can exchange them for a short-lived Vault token scoped only to the paths its policy allows. If either piece is leaked in isolation it is useless.",
+  "objective": "Enable the AppRole auth method, create a role with a least-privilege policy attached, retrieve the role_id and secret_id, use them to authenticate and receive a Vault token, then use that token to read a secret. This is the authentication pattern Terraform and Ansible will use in later projects.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Enable the AppRole auth method.** Vault ships with several auth backends disabled by default. Enable AppRole so that machines can authenticate with a role_id and secret_id. With your root token set in [[c]]VAULT_TOKEN[[/c]], run:\n\n```\nvault auth enable approle\n```\n\nConfirm it is enabled by listing active auth methods:\n\n```\nvault auth list\n```\n\nYou should see [[c]]approle/[[/c]] in the output alongside the default [[c]]token/[[/c]] method. AppRole lives at the path [[c]]auth/approle[[/c]] inside Vault.",
+      "hint": "vault auth enable approle only needs to be run once. If you see 'path is already in use', it was already enabled.",
+      "checkText": "vault auth list shows approle/ in the output."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Create a policy and an AppRole for Terraform.** First, write a policy file named [[c]]terraform-policy.hcl[[/c]] that restricts access to only the Terraform secret path:\n\n```\npath \"secret/data/terraform/*\" {\n  capabilities = [\"read\", \"list\"]\n}\n```\n\nLoad the policy into Vault:\n\n```\nvault policy write terraform-role terraform-policy.hcl\n```\n\nNow create the AppRole, attaching that policy and setting the secret_id to expire after one use (good for CI/CD pipelines):\n\n```\nvault write auth/approle/role/terraform-role \\\n  token_policies=\"terraform-role\" \\\n  token_ttl=1h \\\n  token_max_ttl=4h \\\n  secret_id_num_uses=1\n```\n\nThe [[c]]secret_id_num_uses=1[[/c]] means each secret_id is single-use — after it is exchanged for a token, it cannot be reused.",
+      "hint": "The policy name passed to token_policies must match the name used in vault policy write. Verify with: vault read auth/approle/role/terraform-role",
+      "checkText": "vault read auth/approle/role/terraform-role returns role configuration without error."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Retrieve the role_id and generate a secret_id.** The [[c]]role_id[[/c]] is static and identifies the role (treat it as a username — not secret, but not public either). The [[c]]secret_id[[/c]] is ephemeral and must be treated as a password. Fetch both:\n\n```\nvault read auth/approle/role/terraform-role/role-id\n```\n\n```\nvault write -f auth/approle/role/terraform-role/secret-id\n```\n\nThe [[c]]-f[[/c]] flag forces the write with no body — Vault generates the secret_id for you. Copy both values. In a real pipeline, the role_id would be baked into the machine image or config file, while the secret_id would be fetched fresh from a secrets orchestration system at job start time. Never store both values together in the same file.",
+      "hint": "vault write -f generates a new secret_id each time. Store the secret_id value from the output field named secret_id (not secret_id_accessor).",
+      "checkText": "You have both the role_id and secret_id values copied from the output."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Authenticate with role_id and secret_id to get a Vault token.** Now simulate what a machine would do: exchange the two credentials for a short-lived token. Do not use your root token for this step:\n\n```\nvault write auth/approle/login \\\n  role_id=\"<your-role-id>\" \\\n  secret_id=\"<your-secret-id>\"\n```\n\nVault will return a [[c]]token[[/c]] field in the output. This token has a 1-hour TTL and is scoped to the [[c]]terraform-role[[/c]] policy — it cannot read anything outside [[c]]secret/data/terraform/*[[/c]]. Export this token and verify its capabilities:\n\n```\nexport VAULT_TOKEN=\"<the-new-token>\"\nvault token lookup\n```\n\nNotice the [[c]]policies[[/c]] field shows [[c]]terraform-role[[/c]], not [[c]]root[[/c]].",
+      "hint": "After exporting the new VAULT_TOKEN, your CLI is now authenticated as the AppRole token, not root. Save your root token somewhere so you can restore it.",
+      "checkText": "vault token lookup shows the token has policy terraform-role and a TTL less than 4h."
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Test policy enforcement: read an allowed path and attempt a forbidden one.** First, write a test secret using your root token (restore it temporarily if needed):\n\n```\nexport VAULT_TOKEN=\"<root-token>\"\nvault kv put secret/terraform/db password=vault-managed-pw\nexport VAULT_TOKEN=\"<approle-token>\"\n```\n\nNow with the AppRole token, confirm you can read the allowed path:\n\n```\nvault kv get secret/terraform/db\n```\n\nThen attempt to read a path outside the policy — for example, [[c]]secret/data/ansible/db[[/c]] — and confirm it is denied:\n\n```\nvault kv get secret/ansible/db\n```\n\nYou should receive a [[c]]permission denied[[/c]] error. This proves least-privilege is working: the machine token can only see the secrets it was explicitly granted. This AppRole pattern is what you will use to connect Terraform and Ansible to Vault in the next subtopic.",
+      "hint": "Permission denied on the ansible path is the correct and expected result. If the AppRole token can read everything, check that token_policies was set correctly when creating the role.",
+      "checkText": "AppRole token reads secret/terraform/db successfully and receives permission denied on secret/ansible/db."
+    }
+  ],
+  "achievementTriggers": []
+}

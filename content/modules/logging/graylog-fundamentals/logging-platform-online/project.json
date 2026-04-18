@@ -1,0 +1,46 @@
+{
+  "id": "logging/graylog-fundamentals/logging-platform-online",
+  "title": "Logging Platform Online",
+  "difficulty": "medium",
+  "xpReward": 250,
+  "scenario": "You have 10 or more VMs running in your Terraform environment. When something goes wrong at 2am, you don't want to SSH into each machine individually to read log files. Graylog gives you one searchable location for every log event across your entire infrastructure. Before any logs can flow, the platform itself must be installed and healthy. Graylog depends on two backend services: MongoDB stores its configuration and metadata, and OpenSearch indexes and stores the actual log messages for fast full-text search.",
+  "objective": "Install Graylog server along with its dependencies, MongoDB and OpenSearch, using official package repositories. Configure Graylog's core settings, start all three services, access the web UI, and verify that all backend components report healthy status.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Install and start MongoDB.** Add the official MongoDB repository and install the package. On Ubuntu/Debian: import the GPG key with [[c]]curl -fsSL https://www.mongodb.org/static/pgp/server-6.0.asc | sudo gpg -o /usr/share/keyrings/mongodb-server-6.0.gpg --dearmor[[/c]], add the repo to [[c]]/etc/apt/sources.list.d/mongodb-org-6.0.list[[/c]], then run [[c]]sudo apt update && sudo apt install -y mongodb-org[[/c]]. On RHEL/CentOS: add the MongoDB 6.0 yum repo file under [[c]]/etc/yum.repos.d/[[/c]] and run [[c]]sudo dnf install -y mongodb-org[[/c]]. Start and enable the service: [[c]]sudo systemctl enable --now mongod[[/c]]. Verify MongoDB is accepting connections: [[c]]mongosh --eval 'db.runCommand({ connectionStatus: 1 })'[[/c]] should return [[c]]\"ok\" : 1[[/c]].",
+      "hint": "MongoDB must be fully started before Graylog launches. If mongosh is not installed, try: mongo --eval 'db.runCommand({ connectionStatus: 1 })'. The service name is mongod, not mongodb.",
+      "checkText": "mongod service is active. mongosh or mongo confirms ok: 1 from connectionStatus command."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Install and configure OpenSearch.** Add the OpenSearch apt or yum repository from opensearch.org/downloads. Install version 2.x: [[c]]sudo apt install opensearch[[/c]] or [[c]]sudo dnf install opensearch[[/c]]. Edit [[c]]/etc/opensearch/opensearch.yml[[/c]] and set: [[c]]cluster.name: graylog[[/c]], [[c]]node.name: node-1[[/c]], [[c]]network.host: 0.0.0.0[[/c]], [[c]]discovery.type: single-node[[/c]], [[c]]action.auto_create_index: false[[/c]]. Disable security for a lab setup by adding [[c]]plugins.security.disabled: true[[/c]] to opensearch.yml (Graylog communicates without TLS in a basic install). Enable and start: [[c]]sudo systemctl enable --now opensearch[[/c]]. Verify: [[c]]curl -s http://localhost:9200[[/c]] should return a JSON response with [[c]]\"cluster_name\" : \"graylog\"[[/c]] and [[c]]\"status\" : \"green\"[[/c]].",
+      "hint": "OpenSearch requires vm.max_map_count to be at least 262144. Set it now: sudo sysctl -w vm.max_map_count=262144 and add vm.max_map_count=262144 to /etc/sysctl.d/99-opensearch.conf so it persists after reboot. If the curl response shows yellow status, single-node clusters are expected to be yellow — Graylog will still work.",
+      "checkText": "curl http://localhost:9200 returns JSON with the graylog cluster name. The opensearch service is active and enabled."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Install and configure Graylog server.** Download the Graylog repository package from the official Graylog docs (packages.graylog2.org). Install it and run [[c]]sudo apt install graylog-server[[/c]] or the equivalent dnf command. Edit [[c]]/etc/graylog/server/server.conf[[/c]] and set these required values:\n\n- [[c]]password_secret[[/c]]: generate a 96-character random secret with [[c]]pwgen -N 1 -s 96[[/c]] (install pwgen first) or [[c]]cat /dev/urandom | tr -dc 'A-Za-z0-9' | head -c 96[[/c]].\n- [[c]]root_password_sha2[[/c]]: the SHA256 hash of your chosen admin password. Generate it: [[c]]echo -n 'yourpassword' | sha256sum | cut -d' ' -f1[[/c]].\n- [[c]]http_bind_address = 0.0.0.0:9000[[/c]]: so the UI is reachable from your machine.\n- [[c]]elasticsearch_hosts = http://127.0.0.1:9200[[/c]]: points Graylog at OpenSearch (it uses the Elasticsearch-compatible API).\n- [[c]]mongodb_uri = mongodb://127.0.0.1/graylog[[/c]].\n\nEnable and start: [[c]]sudo systemctl enable --now graylog-server[[/c]]. Watch the startup log: [[c]]sudo journalctl -u graylog-server -f[[/c]]. Wait for the line [[c]]Graylog server up and running[[/c]].",
+      "hint": "The password_secret and root_password_sha2 are two different values. password_secret is a long random string Graylog uses internally for encryption — it is not your login password. root_password_sha2 is the SHA256 hash of the password you will type into the web UI. Do not hash a hash.",
+      "checkText": "graylog-server service is active. journalctl output confirms 'Graylog server up and running' without errors about Mon..."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Access the web UI and verify system health.** Open a browser and go to [[c]]http://your-server-ip:9000[[/c]]. Log in with username [[c]]admin[[/c]] and the password you hashed in the previous task. Once logged in, navigate to **System** in the top menu, then **Overview**. You will see a summary of the running node, the Graylog version, and the status of backend connections. Look for the **Elasticsearch/OpenSearch** section and the **MongoDB** section — both should show as connected and healthy. If either is red, check the service status and review [[c]]server.conf[[/c]] connection strings.",
+      "hint": "If the UI does not load, check sudo systemctl status graylog-server and sudo journalctl -u graylog-server --no-pager | tail -30. Common issues: wrong password_secret length, http_bind_address not set to 0.0.0.0, or OpenSearch not yet fully started when Graylog launched.",
+      "checkText": "Graylog web UI loads at port 9000. Login succeeds. System > Overview shows the node is running and both OpenSearch an..."
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Explore the UI and understand the mental model.** Spend 10 minutes clicking through these four sections to build a mental map of how Graylog works:\n\n- **System → Inputs**: This is where log messages enter Graylog. You will configure inputs in the next project.\n- **Search**: The main query interface. Every log message that has been indexed is searchable here. You can filter by time range, field values, and free text.\n- **Streams**: Real-time routers. Each incoming message is tested against stream rules and placed into matching streams. Think of them like ACLs for log routing.\n- **Dashboards**: Saved visualizations. You build widgets from saved searches and place them on a board for at-a-glance visibility.\n\nThe data flow is: **Input** (log arrives) → **Processing** (extractors and pipelines add fields) → **Index** (stored in OpenSearch) → **Search / Streams / Dashboards** (you query and visualize). Write this flow in a comment or note — you will reference it throughout this module.",
+      "hint": "The Streams section will be empty until you create streams. The Dashboards section will be empty until you create dashboards. That is expected. The goal here is to recognize where each piece fits before you build it.",
+      "checkText": "You have visited System > Inputs, Search, Streams, and Dashboards. You can describe in your own words what each secti..."
+    }
+  ],
+  "achievementTriggers": []
+}

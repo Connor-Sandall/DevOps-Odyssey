@@ -1,0 +1,66 @@
+{
+  "id": "docker/docker-images/layered-builds-and-efficiency",
+  "title": "Layered Builds and Efficiency",
+  "difficulty": "medium",
+  "xpReward": 300,
+  "scenario": "Your first image works but it is 200MB for a 10-line Python script. Production teams obsess over image size because smaller images pull faster, have a smaller attack surface, and use less storage in registries. You need to learn multi-stage builds and .dockerignore before publishing images.",
+  "objective": "Reduce image size with multi-stage builds and .dockerignore, understand Docker layer caching.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Measure your baseline.** Add [[c]]requirements.txt[[/c]] in the hello-docker project (even empty), build without [[c]].dockerignore[[/c]], and record image size.",
+      "hint": "Use [[c]]docker image ls shipyard-hello[[/c]] to compare sizes across tags quickly.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Baseline Size Recorded",
+        "description": "You captured image size before optimization."
+      }
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Add .dockerignore.** Create [[c]].dockerignore[[/c]] excluding [[c]]*.md[[/c]], [[c]]__pycache__[[/c]], [[c]].git[[/c]], and [[c]]*.pyc[[/c]]. Rebuild and compare size.",
+      "hint": "Everything in build context is sent to Docker daemon; ignoring junk directly speeds builds and reduces cache churn.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Context Reduced",
+        "description": "Rebuild completes with smaller or unchanged image and reduced context transfer."
+      }
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Implement multi-stage build.** Rewrite Dockerfile with a build stage and a final [[c]]python:3.11-slim[[/c]] runtime stage that copies only required artifacts.",
+      "hint": "Multi-stage pattern keeps build tooling out of final image, reducing attack surface and startup pull time.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Multi-Stage Dockerfile",
+        "description": "Final image uses two stages and runs successfully."
+      }
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Test caching behavior.** Change only [[c]]app.py[[/c]] (for example a comment), rebuild, and observe cached layers. Add a code comment explaining why [[c]]COPY requirements.txt[[/c]] should come before [[c]]COPY . .[[/c]].",
+      "hint": "Dependency layers should rebuild only when dependency files change, not on every app code edit.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Cache Strategy Explained",
+        "description": "You observed cache reuse and documented the dependency-copy ordering rationale."
+      }
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Tag and commit optimized image setup.** Tag the optimized image as [[c]]shipyard-hello:v1.1[[/c]], then commit Dockerfile and .dockerignore changes to [[c]]devops-lab/shipyard[[/c]].",
+      "hint": "Versioned tags matter for rollbacks in Fleet (Module 10) and immutable deploys in CI/CD (Module 11).",
+      "validation": {
+        "type": "manual_check",
+        "value": "Optimized Image Versioned",
+        "description": "v1.1 tag exists locally and optimization files are committed to devops-lab."
+      }
+    }
+  ],
+  "achievementTriggers": []
+}

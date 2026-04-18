@@ -1,0 +1,46 @@
+{
+  "id": "basic-programming/working-with-files/files-and-error-handling",
+  "title": "Files and Error Handling",
+  "difficulty": "medium",
+  "xpReward": 150,
+  "scenario": "You’re building and maintaining a device inventory. Often you get a CSV export from a spreadsheet or a ticket that has inconsistent formatting (extra spaces, mixed casing) and sometimes bad data (like an invalid IP).\n\nIn this module, you’ll build a small **inventory cleaner** that reads a messy CSV, fixes common issues, flags bad rows safely (without crashing), and writes a cleaned inventory CSV you can share with your team.",
+  "objective": "Read a CSV file and write a cleaned CSV file. Use try/except for file and data errors. Use a list to store cleaned rows and dictionaries to represent inventory records.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create** an input CSV named [[c]]raw_inventory.csv[[/c]] in your project folder.\n\nYou're creating sample data that mimics an export from a spreadsheet or another team—so we can practice cleaning it safely. Include these headers exactly on the first line:\n[[c]]hostname,ip,site,role[[/c]]\n\nAdd 6–10 device rows.\n\nRequirements for your sample data:\n- At least 2 rows should have extra spaces (example: [[c]]\" sw-01 \"[[/c]] or [[c]]\" 10.0.0.5 \"[[/c]])\n- At least 1 row should have an invalid IP (example: [[c]]999.1.1.1[[/c]])\n- Use realistic roles like [[c]]access-switch[[/c]], [[c]]distribution[[/c]], [[c]]router[[/c]].",
+      "hint": "This is mimics a real export from a spreadsheet or ticket—learning to clean it methodically is important, where formatting isn’t always consistent.",
+      "checkText": "Create raw_inventory.csv with the required headers and sample rows."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Create** [[c]]inventory_cleaner.py[[/c]] and read the CSV safely.\n\nRequirements:\n- Use [[c]]try/except FileNotFoundError[[/c]] when opening [[c]]raw_inventory.csv[[/c]].\n- If the file is missing, print a friendly message and exit.\n- Use Python’s built-in [[c]]csv[[/c]] module with [[c]]csv.DictReader[[/c]] so each row becomes a dictionary.\n- Print how many rows you read (not counting the header).",
+      "hint": "You’ll need [[c]]import csv[[/c]]. DictReader gives you rows like [[c]]{\"hostname\": \"sw-01\", \"ip\": \"10.0.0.5\", ...}[[/c]].",
+      "checkText": "inventory_cleaner.py reads raw_inventory.csv using DictReader and handles FileNotFoundError."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Clean and validate the data (list + dict).**\n\nRequirements:\n- Create an empty list named [[c]]clean_rows[[/c]] to store cleaned inventory records.\n- For each row (a dictionary):\n  - strip whitespace from all fields (hostname/ip/site/role)\n  - normalize hostname to lowercase\n- Validate the IP address using the built-in [[c]]ipaddress[[/c]] module:\n  - valid IPs go into [[c]]clean_rows[[/c]]\n  - invalid IPs should NOT crash the program\n\nTrack counts in a dictionary like:\n- [[c]]stats = {\"valid\": 0, \"invalid\": 0}[[/c]]\n\nAt the end, print your stats.",
+      "hint": "Use [[c]]import ipaddress[[/c]]. For validation, try creating [[c]]ipaddress.ip_address(ip_string)[[/c]] inside a try/except block and count invalid rows.",
+      "checkText": "inventory_cleaner.py uses a list for cleaned rows, a dict for stats, and validates IPs with ipaddress using try/except."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Write the cleaned inventory to a new CSV.**\n\nRequirements:\n- Write a file named [[c]]clean_inventory.csv[[/c]].\n- Use [[c]]csv.DictWriter[[/c]] with the same headers: [[c]]hostname,ip,site,role[[/c]].\n- Write only the valid, cleaned rows from [[c]]clean_rows[[/c]].\n\nRun the script and confirm [[c]]clean_inventory.csv[[/c]] exists and looks cleaner than the original (trimmed fields, lowercase hostnames).",
+      "hint": "DictWriter needs [[c]]writer.writeheader()[[/c]] before writing rows.",
+      "checkText": "inventory_cleaner.py writes clean_inventory.csv using DictWriter and cleaned rows."
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Optional stretch (research):** Add a de-duplication rule.\n\nIn real inventories, duplicates happen. Add a rule:\n- If two rows have the same hostname, keep the first and count the rest as duplicates.\n\nTrack it in stats (e.g., [[c]]\"duplicates\"[[/c]]) and print the final counts.",
+      "hint": "You can track seen hostnames in a set (research: Python sets).",
+      "checkText": "Detect duplicate hostnames and report a duplicate count."
+    }
+  ],
+  "achievementTriggers": []
+}

@@ -1,0 +1,25 @@
+{
+  "id": "bash-powershell/powershell-automation/top-processes-restart-service",
+  "title": "Top Processes and Optional Restart Service",
+  "difficulty": "medium",
+  "xpReward": 250,
+  "scenario": "When a Windows server is slow, seeing top processes helps; sometimes you need to safely restart a service. Show top resource-consuming processes with Get-Process; optionally add a safe 'restart service' feature using Get-Service and Restart-Service.",
+  "objective": "Use Get-Process (sorted by CPU/working set) to show top processes; optionally prompt for a service name and restart it with confirmation.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "Get top 5 processes by CPU: Get-Process | Sort-Object CPU -Descending | Select-Object -First 5. Do the same for WorkingSet (memory). Format as table.",
+      "hint": "Get-Process | Sort-Object CPU -Descending | Select-Object -First 5 | Format-Table Id, ProcessName, CPU, WorkingSet",
+      "checkText": "Script shows top 5 by CPU and memory"
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "(Optional) List running services: Get-Service | Where-Object Status -eq Running. Prompt for a service name; if provided, use Restart-Service -Name $name -Force (with -Confirm or explicit user confirmation).",
+      "hint": "Read-Host 'Service to restart'; Restart-Service -Name $name -Force",
+      "checkText": "Optional: restart service with confirmation"
+    }
+  ],
+  "achievementTriggers": []
+}

@@ -1,0 +1,53 @@
+{
+  "id": "bash-powershell/linux-foundations/linux-for-ops",
+  "title": "Linux for Ops: The Essentials",
+  "difficulty": "easy",
+  "xpReward": 200,
+  "scenario": "Every tool in this course runs on Linux: your Terraform VMs, your Ansible control machine, your Vault server, your Zabbix and Graylog servers. You do not need to be a Linux expert, but you do need to be comfortable with five things that every ops task assumes you know — navigating the filesystem, managing file permissions, installing packages, controlling services, and reading process and port output. If any of this is unfamiliar, this project fills the gap. If you already know it, you will finish quickly and have a checklist to reference later.",
+  "objective": "Practice the five Linux fundamentals every DevOps engineer uses daily: filesystem navigation, file permissions, package management, systemd service control, and process/port inspection.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Filesystem navigation.** Open a terminal and run the following commands, observing what each one does:\n\n```bash\npwd                    # print working directory — where you are right now\nls                     # list files in current directory\nls -la                 # long format with hidden files and permissions\ncd /var/log            # change to /var/log\nls                     # what log files exist here?\ncd ~                   # return to your home directory\nmkdir practice-lab     # create a directory\ncd practice-lab\ntouch notes.txt        # create an empty file\ncp notes.txt notes-backup.txt   # copy it\nmv notes-backup.txt archive/notes-backup.txt  # will fail — why?\nmkdir archive && mv notes-backup.txt archive/  # fix: create the dir first\nrm archive/notes-backup.txt     # remove a file\nrmdir archive          # remove an empty directory\n```\n\nKey concepts: absolute paths start with `/`; relative paths start from your current directory. `~` is your home directory. `..` is the parent directory.",
+      "hint": "If a command says 'No such file or directory', check your current directory with pwd and make sure the path is correct.",
+      "checkText": "You created, copied, moved, and removed files and directories without errors."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**File permissions.** Run [[c]]ls -la[[/c]] in your home directory and look at the first column — something like [[c]]-rw-r--r--[[/c]]. This is the permissions string:\n\n- First character: `-` = file, `d` = directory, `l` = symbolic link\n- Next three characters: owner permissions (r=read, w=write, x=execute)\n- Next three: group permissions\n- Next three: world (everyone else) permissions\n\nPractice:\n\n```bash\ntouch myscript.sh\nls -l myscript.sh           # shows -rw-r--r-- (not executable)\nchmod +x myscript.sh        # add execute permission for owner\nls -l myscript.sh           # now shows -rwxr-xr-x\nchmod 644 myscript.sh       # owner read+write, group+world read-only\nchmod 755 myscript.sh       # owner read+write+execute, others read+execute\n```\n\nThe numeric form (`644`, `755`) is shorthand: 4=read, 2=write, 1=execute, add them per group. `755` = owner(4+2+1) group(4+1) world(4+1). Scripts you run need execute permission — this is why every bash project uses [[c]]chmod +x[[/c]].",
+      "hint": "chmod +x is the most common operation. The numeric form (755, 644) is used in Ansible's file module and many config examples.",
+      "checkText": "You used chmod to add and remove execute permission and understand the rwx triplet."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Package management with apt.** On Debian/Ubuntu systems, [[c]]apt[[/c]] is the package manager. On RHEL/CentOS/Fedora use [[c]]dnf[[/c]] (same concepts, different commands).\n\n```bash\nsudo apt update                    # refresh package list from repos\nsudo apt install -y curl wget tree # install packages (-y skips confirmation)\nwhich curl                         # shows where curl is installed\ncurl --version                     # verify it works\ndpkg -l | grep curl                # list installed packages matching 'curl'\nsudo apt remove curl               # uninstall (config files kept)\nsudo apt purge curl                # uninstall + remove config files\nsudo apt install -y curl           # reinstall\n```\n\nThe `sudo` prefix runs the command as root (superuser). Package installation requires root. The `dpkg -l` command is useful for verifying that Ansible's `apt` module actually installed something.",
+      "hint": "Always run apt update before apt install on a fresh system or if a package is not found. On RHEL systems replace apt with dnf and dpkg -l with rpm -qa.",
+      "checkText": "You installed and removed at least one package using apt."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Service management with systemd.** Most Linux services — SSH, Vault, Zabbix, Graylog — are managed by systemd. The command is [[c]]systemctl[[/c]].\n\n```bash\nsudo systemctl status ssh          # is SSH running? (shows active/inactive)\nsudo systemctl stop ssh            # stop the service\nsudo systemctl status ssh          # now shows inactive\nsudo systemctl start ssh           # start it again\nsudo systemctl restart ssh         # stop then start (used after config changes)\nsudo systemctl enable ssh          # start at boot\nsudo systemctl disable ssh         # do NOT start at boot\nsudo systemctl is-enabled ssh      # shows enabled or disabled\n```\n\nRead logs for a service:\n\n```bash\njournalctl -u ssh -n 50           # last 50 log lines for ssh\njournalctl -u ssh -f              # follow logs in real time (Ctrl+C to stop)\n```\n\nIn the Ansible module you will use the [[c]]service[[/c]] module with [[c]]state: started[[/c]] and [[c]]enabled: yes[[/c]] — this is exactly what [[c]]systemctl start[[/c]] and [[c]]systemctl enable[[/c]] do.",
+      "hint": "If you accidentally stop SSH and lose your connection to a remote machine, you will need to reconnect via console. Be careful with SSH on remote hosts.",
+      "checkText": "You stopped, started, and checked the status of a service. You read its logs with journalctl."
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Processes and network ports.** When troubleshooting, you need to see what is running and what is listening on which port.\n\n```bash\nps aux                             # all running processes (a=all users, u=user-oriented, x=no terminal)\nps aux | grep ssh                  # filter for ssh processes\nhtop                               # interactive process viewer (Ctrl+C to exit)\n\n# What is listening on which port?\nss -tlnp                           # socket stats: TCP, listening, numeric, with process\n# or:\nnetstat -tlnp                      # older equivalent (may need net-tools package)\n```\n\nThe [[c]]ss -tlnp[[/c]] output shows columns: `Netid State Recv-Q Send-Q Local Address:Port Peer Address:Port Process`. The port after the colon in Local Address is what you care about. For example, Vault listens on `:8200`, Graylog on `:9000`, Zabbix on `:10051`.\n\nTo check if a specific port is listening:\n\n```bash\nss -tlnp | grep 8200              # is Vault listening?\n```\n\nKill a process by PID (use carefully):\n\n```bash\nkill <PID>           # SIGTERM — asks the process to stop\nkill -9 <PID>        # SIGKILL — forces immediate stop\n```",
+      "hint": "ss -tlnp is the modern replacement for netstat. If ss is not installed, install iproute2 with apt. The -p flag shows the process name only if you run as root (sudo ss -tlnp).",
+      "checkText": "You ran ps aux and ss -tlnp and identified at least one running process and one listening port."
+    },
+    {
+      "id": "task-6",
+      "orderIndex": 6,
+      "instruction": "**SSH keys: how Linux authentication works at the file level.** As a network professional you know SSH. What may be less familiar is how Linux manages SSH keys in the filesystem — because Terraform bootstraps VMs with them, Ansible connects using them, and GitHub authenticates with them. Understanding the files prevents most 'permission denied (publickey)' errors.\n\n**Generate a key pair:**\n\n```bash\nssh-keygen -t ed25519 -C \"your-email@example.com\"\n```\n\nAccept the default path ([[c]]~/.ssh/id_ed25519[[/c]]). Set a passphrase or leave empty for lab automation. This creates two files:\n- [[c]]~/.ssh/id_ed25519[[/c]] — private key. Never share. Never commit.\n- [[c]]~/.ssh/id_ed25519.pub[[/c]] — public key. Give this to servers and GitHub.\n\n**Why permissions matter:**\n\n```bash\nls -la ~/.ssh/\nchmod 700 ~/.ssh/\nchmod 600 ~/.ssh/id_ed25519\nchmod 644 ~/.ssh/id_ed25519.pub\n```\n\nSSH refuses to use a private key that other users can read. If you see 'bad permissions' in SSH error output, [[c]]chmod 600[[/c]] on the private key fixes it.\n\n**Install your public key on a remote host:**\n\n```bash\nssh-copy-id -i ~/.ssh/id_ed25519.pub user@remote-host-ip\n```\n\nThis appends your public key to [[c]]~/.ssh/authorized_keys[[/c]] on the remote. Confirm: [[c]]ssh -i ~/.ssh/id_ed25519 user@remote-host-ip[[/c]] should connect without a password.\n\n**Create an SSH config for host aliases:**\n\n```bash\ncat > ~/.ssh/config << 'EOF'\nHost foundry-1\n  HostName 192.168.1.50\n  User ubuntu\n  IdentityFile ~/.ssh/id_ed25519\n\nHost github.com\n  IdentityFile ~/.ssh/id_ed25519\n  User git\nEOF\nchmod 600 ~/.ssh/config\n```\n\nNow [[c]]ssh foundry-1[[/c]] works instead of [[c]]ssh -i ~/.ssh/id_ed25519 ubuntu@192.168.1.50[[/c]]. Ansible's inventory references this same key. Terraform's cloud-init injects the same public key into new VMs at creation time. This key pair is the thread connecting all three tools.",
+      "hint": "The single most common SSH issue in this course: wrong permissions on the private key (must be 600) or the public key not being in authorized_keys on the target VM. Check both before investigating anything else.",
+      "checkText": "A key pair exists in ~/.ssh/. Permissions are correct (700 on directory, 600 on private key). You can explain the difference between private and public key and where each belongs."
+    }
+  ],
+  "achievementTriggers": []
+}

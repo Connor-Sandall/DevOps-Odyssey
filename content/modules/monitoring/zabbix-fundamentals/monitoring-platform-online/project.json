@@ -1,0 +1,46 @@
+{
+  "id": "monitoring/zabbix-fundamentals/monitoring-platform-online",
+  "title": "Monitoring Platform Online",
+  "difficulty": "medium",
+  "xpReward": 250,
+  "scenario": "Your Terraform VMs are running and Ansible keeps them configured, but you have no visibility into what is actually happening on them. Is CPU spiking? Is a disk filling up? Is a service down? Without monitoring, you only find out when something breaks. **Zabbix** is an enterprise monitoring platform with a server that collects data, a database that stores history, and a web UI for dashboards and configuration. As a network engineer, you may have used SNMP-based monitoring before — Zabbix supports SNMP but also has its own agent for deeper metrics. You will install the full Zabbix stack from packages and get it running.",
+  "objective": "Install Zabbix server, database (PostgreSQL), and web frontend from official packages. Access the web UI, set the admin password, and verify all components are healthy.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Install the database backend.** Zabbix stores all metrics, configuration, and history in a relational database. Install PostgreSQL (recommended) from your OS package manager:\n\n```\nsudo apt install postgresql postgresql-contrib\n```\n\nStart and enable the service:\n\n```\nsudo systemctl start postgresql\nsudo systemctl enable postgresql\n```\n\nCreate a database and user for Zabbix:\n\n```\nsudo -u postgres createuser --pwprompt zabbix\nsudo -u postgres createdb -O zabbix zabbix\n```\n\nWhen prompted for a password, choose something you will remember (or store in Vault from the previous module). Verify the database is accessible: [[c]]sudo -u postgres psql -c \"\\l\"[[/c]] — you should see the [[c]]zabbix[[/c]] database in the list.",
+      "hint": "PostgreSQL uses peer authentication by default for local connections. The Zabbix server will connect via the zabbix system user or via password depending on pg_hba.conf.",
+      "checkText": "PostgreSQL is running and a 'zabbix' database exists."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Install Zabbix server and web frontend.** Add the official Zabbix repository for your OS version (check https://www.zabbix.com/download for the correct repo package). Then install:\n\n```\nsudo apt install zabbix-server-pgsql zabbix-frontend-php zabbix-apache-conf zabbix-sql-scripts\n```\n\nImport the initial database schema. The SQL file is included with the install:\n\n```\nzcat /usr/share/zabbix-sql-scripts/postgresql/server.sql.gz | sudo -u zabbix psql zabbix\n```\n\nThis creates all the tables Zabbix needs. Edit the Zabbix server configuration [[c]]/etc/zabbix/zabbix_server.conf[[/c]] and set [[c]]DBPassword=[[/c]] to the password you chose for the zabbix database user.",
+      "hint": "The schema import can take a minute. The DBPassword line in zabbix_server.conf must match what you set in PostgreSQL.",
+      "checkText": "Zabbix server and frontend packages are installed and schema is imported."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Start services and access the UI.** Start and enable the Zabbix server and Apache (web server):\n\n```\nsudo systemctl restart zabbix-server apache2\nsudo systemctl enable zabbix-server apache2\n```\n\nOpen a browser and navigate to [[c]]http://your-server-ip/zabbix[[/c]]. You should see the Zabbix setup wizard. Walk through the wizard: it will check PHP prerequisites, ask for database connection details (host: localhost, port: 5432, database: zabbix, user: zabbix, password: your password), and let you set the server name. Complete the wizard.",
+      "hint": "If the page does not load, check that Apache is running (systemctl status apache2) and that port 80 is not blocked by a firewall.",
+      "checkText": "Zabbix web setup wizard completes and login page appears."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Log in and verify health.** The default credentials are [[c]]Admin[[/c]] / [[c]]zabbix[[/c]]. Log in and immediately change the admin password: go to **User settings** (click the person icon top-right) → **Change password**. Then navigate to **Administration → General → Housekeeping** to confirm the server is running. Check **Reports → System information** — you should see: Zabbix server is running (Yes), number of hosts (0 for now), and database type. If the server shows 'not running', check [[c]]sudo systemctl status zabbix-server[[/c]] and the log at [[c]]/var/log/zabbix/zabbix_server.log[[/c]] for errors.",
+      "hint": "The most common issue is a wrong DBPassword. Check zabbix_server.log for connection errors.",
+      "checkText": "Logged in, password changed, system information shows server running."
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Understand the architecture.** Before adding hosts, take a moment to understand what you just built. Navigate around the UI:\n\n- **Monitoring** section: where you see data (dashboards, problems, hosts, latest data)\n- **Configuration** section: where you define what to monitor (hosts, templates, triggers)\n- **Administration** section: where you manage users, media types (notifications), and server settings\n\nThe data flow is: **Agent on VM → collects metrics → sends to Zabbix Server → stored in PostgreSQL → displayed in Web UI**. This is the same pull/push model you saw with Ansible (push) and monitoring (pull/push). Zabbix agents can operate in both passive mode (server polls agent) and active mode (agent pushes to server).",
+      "hint": "Passive agent: server asks for data on port 10050. Active agent: agent sends data to server on port 10051.",
+      "checkText": "You can explain the data flow from agent to dashboard."
+    }
+  ],
+  "achievementTriggers": []
+}

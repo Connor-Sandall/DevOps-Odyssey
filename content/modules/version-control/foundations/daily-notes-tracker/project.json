@@ -1,0 +1,32 @@
+{
+  "id": "version-control/foundations/daily-notes-tracker",
+  "title": "Daily Notes Tracker",
+  "difficulty": "easy",
+  "xpReward": 100,
+  "scenario": "In real projects, each commit should represent one logical change with a clear message. The same habit applies to config changes or runbook updates: one purpose per commit. 'Chaos commits' (e.g. 'fix stuff' or 20 files at once) make history useless. Here you will build a small notes repository where you practice **intentional commits**: one purpose per commit, meaningful messages. You will also use [[c]]git status[[/c]] and selective [[c]]git add[[/c]] to understand tracked vs untracked files.",
+  "objective": "Create a notes repo with at least two files (e.g. README and .gitignore). Make separate commits for each. Add a notes file and commit with a message that describes the change. Use git status and git add to work with tracked and untracked files.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create a new repo** (e.g. [[c]]notes-repo[[/c]]). Initialize with [[c]]git init[[/c]]. Create a [[c]]README.md[[/c]] file that describes the project in one or two sentences (e.g. 'Daily notes tracker — one commit per change.'). Stage only README.md and commit with message: [[c]]Add README[[/c]]. Then create a [[c]].gitignore[[/c]] file with a few lines (e.g. [[c]]*.tmp[[/c]], [[c]]notes/private/[[/c]], or [[c]]__pycache__/[[/c]]). Stage only [[c]].gitignore[[/c]] and commit with message: [[c]]Add .gitignore[[/c]]. Run [[c]]git log --oneline[[/c]] — you should see two commits, each with a single, clear purpose.",
+      "hint": "Use [[c]]git add README.md[[/c]] then [[c]]git commit[[/c]]; then [[c]]git add .gitignore[[/c]] and commit. This keeps each commit focused.",
+      "checkText": "Two commits, each adding one file with a clear message."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Add a notes file with a meaningful commit.** Create a file such as [[c]]notes/2025-02-15.md[[/c]] (or any date). Write one or two lines of content. Run [[c]]git status[[/c]]. You should see the new file under 'Untracked files'. Stage it with [[c]]git add notes/2025-02-15.md[[/c]] (or your path) and commit with a message that describes what you added, e.g. [[c]]Add daily note for 2025-02-15[[/c]]. Never use a generic message like 'update' or 'changes' when you can be specific.",
+      "hint": "Good message: 'Add daily note for 2025-02-15'. Bad: 'update file'.",
+      "checkText": "Notes file added with a descriptive commit message."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Practice viewing changes before staging.** Edit the notes file you created (add another line). Run [[c]]git status[[/c]] — the file appears under 'Changes not staged for commit'. Run [[c]]git diff[[/c]] — you will see the exact lines you added or removed (unstaged changes). Then run [[c]]git add[[/c]] on that file and run [[c]]git diff --staged[[/c]] — you will see the same change now staged. This habit (check status and diff before committing) helps you write accurate commit messages and avoid committing by mistake.",
+      "hint": "git diff = unstaged changes; git diff --staged = what will go into the next commit.",
+      "checkText": "You ran git status and git diff (and optionally git diff --staged)."
+    }
+  ],
+  "achievementTriggers": []
+}

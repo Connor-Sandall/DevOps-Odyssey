@@ -1,0 +1,32 @@
+{
+  "id": "version-control/professional-git/clean-repository",
+  "title": "Clean Repository",
+  "difficulty": "easy",
+  "xpReward": 150,
+  "scenario": "A **clean** repo only tracks source code and intentional assets — not build artifacts, logs, temp files, or OS junk. **.gitignore** tells Git which files or patterns to ignore. Once a file is ignored, it will not show up as untracked and cannot be accidentally committed. Accidentally committing a huge log file or build output is a common mistake; .gitignore prevents it. This protects you from clutter like __pycache__, *.log, and .DS_Store, and keeps the repo clean. You will add .gitignore rules for Python, logs, temp files, and OS/IDE, then verify that ignored files stay untracked.",
+  "objective": "Create or update .gitignore with patterns for Python (venv, __pycache__), logs, temp files, and OS/IDE. Verify with git status that ignored files are not proposed for add. Document in README what you ignore and why.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create or edit .gitignore.** In the root of your repo, create a file named **.gitignore** (the leading dot matters). Add these pattern groups:\n\n- **Python**: [[c]]__pycache__/[[/c]], [[c]]*.py[cod][[/c]], [[c]].venv/[[/c]], [[c]]venv/[[/c]]\n- **Logs**: [[c]]*.log[[/c]], [[c]]logs/[[/c]]\n- **Temp**: [[c]]*.tmp[[/c]], [[c]]*.temp[[/c]], [[c]]temp/[[/c]]\n- **OS**: [[c]].DS_Store[[/c]] (macOS), [[c]]Thumbs.db[[/c]] (Windows)\n- **IDE** (optional): [[c]].idea/[[/c]], [[c]]*.swp[[/c]]\n\nPatterns are relative to the repo root. A trailing [[c]]/[[/c]] means directories only. [[c]]*[[/c]] is a wildcard.\n\n**For devops-lab specifically**, you will need these additional groups in the Provisioning, Secrets, and Ansible modules:\n\n- **Terraform**: [[c]]*.tfstate[[/c]], [[c]]*.tfstate.backup[[/c]], [[c]].terraform/[[/c]], [[c]]*.tfvars[[/c]], [[c]]!example.tfvars[[/c]]\n- **Vault**: [[c]]vault_keys.txt[[/c]], [[c]]*.unseal[[/c]], [[c]]root_token.txt[[/c]], [[c]]*.pem[[/c]], [[c]]*.key[[/c]]\n- **Ansible**: [[c]]*.retry[[/c]], [[c]].vault_pass[[/c]]\n- **SSH**: [[c]]*.rsa[[/c]], [[c]]*.ed25519[[/c]], [[c]]!*.pub[[/c]]\n\nThe [[c]]!example.tfvars[[/c]] rule allows one specific filename while blocking all other .tfvars. This lets you commit a template showing what variables are needed without committing the real values. The [[c]]!*.pub[[/c]] exception allows SSH public keys (safe to share) while blocking private keys.",
+      "hint": "Example: .venv/\\n__pycache__/\\n*.log\\nlogs/\\n*.tmp\\n.DS_Store",
+      "checkText": ".gitignore exists with venv, logs, temp, and OS patterns."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Verify that ignored files are ignored.** Create a dummy file that matches your rules: e.g. [[c]]echo 'log line' > app.log[[/c]] and [[c]]echo 'temp' > output.tmp[[/c]]. Run [[c]]git status[[/c]]. You should **not** see app.log or output.tmp under 'Untracked files'. Git is ignoring them. If you do see them, check that the pattern in .gitignore matches (e.g. [[c]]*.log[[/c]] matches app.log in the root). Run [[c]]git check-ignore -v app.log[[/c]] — Git will print which rule is ignoring the file.",
+      "hint": "git status should not list app.log or output.tmp. git check-ignore -v <file> shows which rule applies.",
+      "checkText": "git status does not show app.log or the temp file."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Document what you ignore and why.** In your README (create one if needed), add a short section explaining what you put in .gitignore and why (e.g. 'We ignore Python bytecode (__pycache__), virtual envs (venv/), logs (*.log), temp files (*.tmp), and OS clutter (.DS_Store) so the repo stays clean and only tracks source code.'). This helps anyone who clones the repo understand the conventions.",
+      "hint": "README explains which patterns are ignored and why the repo stays clean.",
+      "checkText": "README explains what is ignored and why."
+    }
+  ],
+  "achievementTriggers": []
+}

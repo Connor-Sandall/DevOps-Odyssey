@@ -1,0 +1,32 @@
+{
+  "id": "bash-powershell/bash-variables-strings/capture-system-info",
+  "title": "Capture Hostname, User, Date, Script Dir",
+  "difficulty": "easy",
+  "xpReward": 150,
+  "scenario": "OpsBuddy needs to know the machine it is running on and when a report was generated. You will use **variables** and **command substitution** to capture the hostname, current user, current date/time, and the directory where the script lives. Command substitution [[c]]$(command)[[/c]] runs the command and replaces the expression with its output — so you can store that output in a variable. You will then display these values in a small 'System identity' block. When you attach a report to a ticket, \"generated on host X by user Y at time Z\" makes the report credible and repeatable. This is the basis for stamping reports with machine and time.",
+  "objective": "Use variable assignments and $(command) to store hostname, user, date, and script directory. Display them in a clear 'System identity' block. Understand quoting (double quotes) so variables expand correctly.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Define variables using command substitution.** In opsbuddy.sh, create variables that capture:\n\n- **HOST** — output of [[c]]hostname[[/c]]\n- **USER** — output of [[c]]whoami[[/c]]\n- **NOW** — output of [[c]]date[[/c]] (or [[c]]date '+%Y-%m-%d %H:%M'[[/c]] for a compact format)\n- **SCRIPT_DIR** — the directory containing the script (so reports can be written relative to the script)\n\nUse the pattern [[c]]VAR=$(command)[[/c]]. Example: [[c]]HOST=$(hostname)[[/c]]. For SCRIPT_DIR, a common pattern is:\n\n```bash\nSCRIPT_DIR=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\n```\n\n[[c]]$0[[/c]] is the path to the script; [[c]]dirname[[/c]] gets its directory; [[c]]cd[[/c]] there and [[c]]pwd[[/c]] gives the absolute path. Use **double quotes** around the whole substitution so spaces in paths are handled correctly.",
+      "hint": "HOST=$(hostname), USER=$(whoami), NOW=$(date). SCRIPT_DIR with dirname \"$0\" and cd/pwd.",
+      "checkText": "Script defines HOST, USER, NOW, SCRIPT_DIR with command substitution."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Print a 'System identity' block.** After defining the variables, add a small section that prints:\n\n- Host: &lt;value of HOST&gt;\n- User: &lt;value of USER&gt;\n- Date: &lt;value of NOW&gt;\n- Script dir: &lt;value of SCRIPT_DIR&gt;\n\nUse [[c]]echo \"Host: $HOST\"[[/c]] and similar. Double quotes allow variable expansion ([[c]]$HOST[[/c]]); single quotes would print literally [[c]]$HOST[[/c]]. Run the script from different directories (e.g. [[c]]./opsbuddy.sh[[/c]] vs [[c]]bash /full/path/opsbuddy.sh[[/c]]) and confirm SCRIPT_DIR reflects where the script lives.",
+      "hint": "echo \"Host: $HOST\" etc. Double quotes expand $VAR; single quotes do not.",
+      "checkText": "Running script shows hostname, user, date, script dir."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Why quoting matters.** Try temporarily using single quotes: [[c]]echo 'Host: $HOST'[[/c]]. The output will be literally 'Host: $HOST' — no expansion. Restore double quotes for the real output. If a path might contain spaces (e.g. Script dir), always use double quotes around the variable: [[c]]\"$SCRIPT_DIR\"[[/c]]. Unquoted [[c]]$SCRIPT_DIR[[/c]] can break on spaces. This habit prevents bugs when you later use these variables in commands (e.g. writing a file to [[c]]$SCRIPT_DIR/reports/[[/c]]).",
+      "hint": "Single quotes = no expansion. Double quotes = expand variables; use \"$VAR\" for safety with spaces.",
+      "checkText": "You tried single vs double quotes and use double quotes for output."
+    }
+  ],
+  "achievementTriggers": []
+}

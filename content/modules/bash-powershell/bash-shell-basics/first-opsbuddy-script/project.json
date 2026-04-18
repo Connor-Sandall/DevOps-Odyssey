@@ -1,0 +1,39 @@
+{
+  "id": "bash-powershell/bash-shell-basics/first-opsbuddy-script",
+  "title": "Create opsbuddy.sh and Run It",
+  "difficulty": "easy",
+  "xpReward": 100,
+  "scenario": "OpsBuddy will be a terminal tool that helps you inspect a machine, manage files, and generate reports. Many ops and network tasks start with a script you run on a jump host or your laptop. Every automation starts with a script you can run. In this project you learn the very basics: create a script file, add the **shebang** so the system knows which interpreter to use, make the script **executable**, and run it from the terminal. You will also see how the shell finds the script (current directory vs PATH) and why exit codes matter.",
+  "objective": "Create opsbuddy.sh with a shebang and a simple echo. Make it executable with chmod. Run it with ./opsbuddy.sh and with bash opsbuddy.sh. Understand pwd, ls, cd, and that the script runs in your current directory context.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create the script file.** Open a terminal and create a directory for the project (e.g. [[c]]mkdir opsbuddy && cd opsbuddy[[/c]]). Create a file named [[c]]opsbuddy.sh[[/c]]. The **first line** of the file must be the **shebang**:\n\n```\n#!/usr/bin/env bash\n```\n\nThis tells the system to run the script with [[c]]bash[[/c]]. On the next line, add:\n\n```\necho \"OpsBuddy starting...\"\n```\n\nSave the file. The shebang is not a comment — it must be the very first line, and [[c]]#!/usr/bin/env bash[[/c]] is preferred over [[c]]#!/bin/bash[[/c]] because it uses whatever [[c]]bash[[/c]] is in the user's PATH.",
+      "hint": "Use a text editor (VS Code, nano, vim) to create opsbuddy.sh. Line 1: #!/usr/bin/env bash. Line 2: echo \"OpsBuddy starting...\"",
+      "checkText": "opsbuddy.sh exists with shebang and echo."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Make the script executable.** By default, a new file is not executable. Run:\n\n```\nchmod +x opsbuddy.sh\n```\n\nThen run:\n\n```\nls -l opsbuddy.sh\n```\n\nYou should see something like [[c]]-rwxr-xr-x[[/c]] — the [[c]]x[[/c]] means execute permission. Without it, you cannot run [[c]]./opsbuddy.sh[[/c]]. On Linux/Mac, the current directory is [[c]].[[/c]]; listing with [[c]]ls -l[[/c]] shows permissions (read, write, execute) for owner, group, and others.",
+      "hint": "chmod +x adds execute permission for the owner. ls -l shows permissions in the first column.",
+      "checkText": "chmod +x was run; ls -l shows x permission."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Run the script two ways.** From the directory that contains opsbuddy.sh, run:\n\n```\n./opsbuddy.sh\n```\n\nYou should see: [[c]]OpsBuddy starting...[[/c]]. The [[c]]./[[/c]] means 'in the current directory'. The shell does not look in the current directory for commands unless you use [[c]]./[[/c]]. Now run:\n\n```\nbash opsbuddy.sh\n```\n\nYou get the same output, but this time you explicitly invoked the [[c]]bash[[/c]] interpreter and passed the script as an argument. In both cases the script runs; the first way uses the shebang, the second ignores it and uses the bash you typed.",
+      "hint": "Always run from the directory that contains the script, or use the full path. ./ is required for the current directory.",
+      "checkText": "Running ./opsbuddy.sh prints the echo output."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Understand where you are.** Run [[c]]pwd[[/c]] (print working directory) — you see the full path of your current folder. Run [[c]]ls[[/c]] to list its contents; you should see [[c]]opsbuddy.sh[[/c]]. If you [[c]]cd ..[[/c]] (go up one directory), then [[c]]./opsbuddy.sh[[/c]] will fail because the script is no longer in the current directory. Run [[c]]cd[[/c]] back into the opsbuddy folder and run [[c]]./opsbuddy.sh[[/c]] again. Scripts often use the current directory or the script's own directory (we'll do that in a later project) to find files. Knowing [[c]]pwd[[/c]] and [[c]]cd[[/c]] is essential for automation.",
+      "hint": "pwd = current directory. cd path = change directory. cd .. = parent directory.",
+      "checkText": "You ran pwd and understand current directory."
+    }
+  ],
+  "achievementTriggers": []
+}

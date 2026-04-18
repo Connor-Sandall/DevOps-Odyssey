@@ -1,0 +1,39 @@
+{
+  "id": "version-control/foundations/detective-exercise",
+  "title": "The Detective Exercise",
+  "difficulty": "easy",
+  "xpReward": 150,
+  "scenario": "When something breaks or you need to understand why a change was made, Git's history is your evidence. You will modify a file several times, make commits, and then use **git log**, **git diff**, and **git show** to answer: What changed? When? Who changed it? Config drift? Someone changed a setting? Git history shows who and when. This is how developers and DevOps engineers investigate bugs and review history.",
+  "objective": "Make multiple edits and commits to a file, then use git log (with different formats), git diff (between working dir and history), and git show (for a specific commit) to inspect what changed and by whom.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Set up a file and several commits.** In an existing repo (or create one), add a file such as [[c]]config.txt[[/c]] or [[c]]settings.py[[/c]]. Make at least four commits, each time changing the file and using a **clear commit message** (e.g. 'Set timeout to 30', 'Add debug flag', 'Revert timeout to 10'). Run [[c]]git log --oneline[[/c]] and note the commit hashes (the short 7-character codes). Each commit has a unique hash that identifies it forever.",
+      "hint": "Edit the file, git add, git commit -m \"message\". Repeat with different changes and messages.",
+      "checkText": "At least 4 commits with different messages."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Use git log in different formats.** Run each and observe the output:\n\n- [[c]]git log[[/c]] — full log (hash, author, date, message)\n- [[c]]git log --oneline[[/c]] — one line per commit\n- [[c]]git log --oneline --graph[[/c]] — same with a simple graph\n- [[c]]git log --stat[[/c]] — shows which files changed and how many lines in each commit\n- [[c]]git log -p -1[[/c]] — show the **patch** (actual diff) for the **last** commit only\n\nThese are the main ways to browse history. --stat and -p answer 'what changed in this commit?'.",
+      "hint": "-p shows the diff; -1 limits to one commit. --stat summarizes file changes.",
+      "checkText": "You ran at least three different git log variants."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Inspect a specific commit with git show.** Copy one of the commit hashes from [[c]]git log --oneline[[/c]] (the first 7 characters are enough). Run:\n\n```\ngit show <hash>\n```\n\nExample: [[c]]git show a1b2c3d[[/c]]. You will see that commit's message, author, date, and the full diff (what was added/removed). This is how you answer 'what exactly did this commit do?'. Try [[c]]git show[[/c]] on an older commit (not the latest) and confirm you see different content.",
+      "hint": "git show <hash> is equivalent to git log -p -1 <hash> plus the commit metadata.",
+      "checkText": "You ran git show with a commit hash."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Compare two commits with git diff.** You can compare any two commits (or the working directory to a commit). Run:\n\n```\ngit diff HEAD~2 HEAD\n```\n\nThis shows the total difference between two commits ago and the latest (HEAD). Replace HEAD~2 with an older hash if you prefer. The output is in patch format: lines removed start with -, lines added with +. Use this to see 'what changed between version A and B?'.",
+      "hint": "HEAD = latest commit. HEAD~1 = one before, HEAD~2 = two before. git diff A B shows diff from A to B.",
+      "checkText": "You ran git diff with two commits or HEAD~n."
+    }
+  ],
+  "achievementTriggers": []
+}

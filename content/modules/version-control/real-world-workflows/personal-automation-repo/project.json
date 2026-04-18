@@ -1,0 +1,46 @@
+{
+  "id": "version-control/real-world-workflows/personal-automation-repo",
+  "title": "DevOps Lab: First Milestone",
+  "difficulty": "hard",
+  "xpReward": 300,
+  "scenario": "Your [[c]]devops-lab[[/c]] repository is protected, documented, and backed up on GitHub. This capstone puts every skill from the Version Control module to work on the real repository you will build for the rest of this course. You will create a proper feature branch, add the first real artifact (OpsBuddy — either completed from the Bash module or a scaffold if you have not done that module yet), open a pull request, merge it, and tag the first versioned release. After this project, [[c]]devops-lab[[/c]] has a proper version history and a milestone you can point to as your starting artifact.",
+  "objective": "Create a feature branch in [[c]]devops-lab[[/c]], add the OpsBuddy script, open and merge a pull request with a proper description, and tag release [[c]]v0.1.0[[/c]] with release notes on GitHub.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create a feature branch and add OpsBuddy.** From the [[c]]devops-lab[[/c]] repo root:\n\n```bash\ngit checkout main\ngit pull origin main\ngit checkout -b feat/add-opsbuddy\n```\n\nIf you have completed the Bash/PowerShell module, copy your [[c]]opsbuddy.sh[[/c]] into [[c]]opsbuddy/[[/c]] and update the placeholder README.\n\nIf you have not completed the Bash module yet, create a working placeholder:\n\n```bash\ncat > opsbuddy/opsbuddy.sh << 'EOF'\n#!/usr/bin/env bash\n# OpsBuddy v0.1 - System Health Tool\n# Full implementation: see Bash/PowerShell module\n# Planned: banner, sys_info, disk_check, log_scan, report output\necho \"OpsBuddy scaffold - full implementation in Bash module\"\nEOF\nchmod +x opsbuddy/opsbuddy.sh\n```\n\nUpdate [[c]]opsbuddy/README.md[[/c]] with a description of what OpsBuddy does (or will do) and how to run it. Commit:\n\n```bash\ngit add opsbuddy/\ngit commit -m \"feat: add opsbuddy script and documentation\"\n```",
+      "hint": "A feature branch named feat/add-opsbuddy follows the conventional commits naming pattern — the prefix describes the type of change. This naming makes it obvious what the branch contains without reading the commits.",
+      "checkText": "Branch feat/add-opsbuddy exists with opsbuddy/opsbuddy.sh committed and an updated README."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Push the branch and open a pull request.** Push the feature branch:\n\n```bash\ngit push -u origin feat/add-opsbuddy\n```\n\nOn GitHub, you should see a banner prompting you to open a PR. Click **Compare & pull request** and fill in:\n\n- **Title**: `feat: add OpsBuddy system health tool`\n- **Description**: Write a short description covering:\n  - What OpsBuddy is (system health reporting script)\n  - What it does or will do once the Bash module is complete\n  - What files were added and why they belong in opsbuddy/\n\nGood PR descriptions answer 'what and why' — the diff shows 'what changed', the description explains the purpose and context. This is the habit that makes code review productive in real teams.\n\nDo not merge yet.",
+      "hint": "Even solo PRs are worth writing well. The description you write today is what a teammate — or a future you doing archaeology in git history — reads when they need to understand why this code exists.",
+      "checkText": "A PR is open on GitHub from feat/add-opsbuddy to main with a descriptive title and body."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Review and merge the PR.** On GitHub, review the Files Changed tab. Confirm:\n- Only files under [[c]]opsbuddy/[[/c]] are changed\n- No secrets, no generated files, nothing that should be gitignored\n\nMerge the PR using **Create a merge commit** (not squash or rebase — you want the full history visible). After merging, pull the updated main locally:\n\n```bash\ngit checkout main\ngit pull origin main\ngit log --oneline -5\n```\n\nYou should see the merge commit on main. Delete the feature branch:\n\n```bash\ngit branch -d feat/add-opsbuddy\ngit push origin --delete feat/add-opsbuddy\n```",
+      "hint": "Deleting merged feature branches keeps the repo clean. The commits are preserved in main's history — deleting the branch only removes the pointer label, not the commits.",
+      "checkText": "PR merged. main has the merge commit. feat/add-opsbuddy branch deleted locally and on GitHub."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Tag the first release.** This is the first versioned milestone for [[c]]devops-lab[[/c]]:\n\n```bash\ngit checkout main\ngit pull origin main\ngit tag -a v0.1.0 -m \"DevOps Lab v0.1.0 - Version Control module complete\"\ngit push origin v0.1.0\n```\n\nOn GitHub, go to **Releases → Create a release**. Select the [[c]]v0.1.0[[/c]] tag. Add title: `DevOps Lab v0.1.0 — Foundation`. In the release notes, write:\n\n```\n## What's in this release\n- devops-lab repository with full directory scaffold\n- .gitignore configured for Terraform, Vault, Ansible, and scripts\n- Branch protection on main\n- OpsBuddy script (scaffold or complete depending on Bash module progress)\n\n## What comes next\n- Provisioning module: Terraform code added to foundry/\n- Configuration Management: Ansible playbooks added to steward/\n```\n\nPublish the release.",
+      "hint": "Semantic versioning: v0.x.0 signals pre-1.0 work in progress. Each module that completes adds a minor version: v0.2.0 for Provisioning, v0.3.0 for Config Management, and so on. v1.0.0 is the course-complete, all-modules milestone.",
+      "checkText": "Tag v0.1.0 visible on GitHub. A release with notes is published. git tag -l shows v0.1.0 locally."
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Update README for the next module.** The README should always reflect the current state and point forward. On main, update the 'How to Rebuild the Lab' section:\n\n```markdown\n## How to Rebuild the Lab\n\n### Current state (v0.1.0 — Version Control complete)\n\n```bash\ngit clone git@github.com:YOUR_USERNAME/devops-lab.git\ncd devops-lab\n# See opsbuddy/ for the system health script\n```\n\n### Coming next (Provisioning)\nThe `foundry/` directory will contain Terraform code to provision VMs on Proxmox or vSphere.\n```\n\nAlso update the module table to mark opsbuddy as active:\n\n| Directory | Module | Status |\n|-----------|--------|--------|\n| `opsbuddy/` | Bash/PowerShell | Active |\n| `foundry/` | Provisioning | Pending |\n\nCommit directly to main (docs-only update):\n\n```bash\ngit add README.md\ngit commit -m \"docs: update README for v0.1.0 milestone, note foundry/ next\"\ngit push origin main\n```",
+      "hint": "A README that tracks the current state of the repo is more useful than one written once and never updated. By the end of the course, this README becomes a complete runbook for the entire lab.",
+      "checkText": "README updated with current state and next steps. Committed and pushed to main."
+    }
+  ],
+  "achievementTriggers": []
+}

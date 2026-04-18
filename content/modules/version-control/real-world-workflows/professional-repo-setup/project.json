@@ -1,0 +1,46 @@
+{
+  "id": "version-control/real-world-workflows/professional-repo-setup",
+  "title": "DevOps Lab: Repository Foundation",
+  "difficulty": "medium",
+  "xpReward": 250,
+  "scenario": "You have learned branching, merging, remote repos, and history cleanup. Now you will create the repository you will use for the rest of this course: [[c]]devops-lab[[/c]]. This is not a practice repo — every module from Provisioning through CI/CD will commit real working code to it. The Terraform code that provisions your VMs, the Ansible playbooks that configure them, the Vault config, the Zabbix runbooks — all of it lives here. Setting the foundation correctly now (directory scaffold, README, .gitignore, branch protection) means you never have to retrofit standards onto a repo that already has infrastructure code in it.",
+  "objective": "Create [[c]]devops-lab[[/c]] locally and on GitHub with a professional scaffold, a living README, a comprehensive .gitignore, and a protected main branch. Every future module will add to this repo.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create the devops-lab repository.** On your machine, create a directory and initialize a Git repo:\n\n```bash\nmkdir devops-lab\ncd devops-lab\ngit init\ngit checkout -b main\n```\n\nWrite [[c]]README.md[[/c]] as a living document that will grow every module. Start with this content:\n\n```markdown\n# devops-lab\n\nA personal DevOps infrastructure stack built across the DevOps Odyssey course.\n\n## What Lives Here\n\n| Directory | Module | Purpose |\n|-----------|--------|---------|\n| `opsbuddy/` | Bash/PowerShell | System health script and reports |\n| `foundry/` | Provisioning | Terraform code for VM infrastructure |\n| `steward/` | Config Management | Ansible playbooks and roles |\n| `sentinel/` | Secrets Management | Vault configuration and policies |\n| `watchtower/` | Monitoring | Zabbix templates and runbooks |\n| `archivist/` | Logging | Graylog configs and runbooks |\n| `scripts/` | Continuing Scripting | Language exercises |\n| `.github/workflows/` | CI/CD | Pipeline automation |\n\n## Prerequisites\n\n- Proxmox or vSphere hypervisor (for Provisioning module)\n- Ansible control machine (Linux or WSL)\n- HashiCorp Vault (for Secrets module)\n\n## How to Rebuild the Lab\n\n_This section is updated each module. See the latest instructions below._\n```\n\nCommit: [[c]]git add README.md && git commit -m \"init: add devops-lab README scaffold\"[[/c]]",
+      "hint": "The README table is intentional — it tells anyone who clones this repo exactly what each directory is for before they open a single file.",
+      "checkText": "devops-lab directory exists with git init run and README.md committed."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Create the directory scaffold.** Create placeholder [[c]]README.md[[/c]] files in each directory so Git tracks them (Git does not track empty directories):\n\n```bash\nmkdir -p opsbuddy/reports\nmkdir -p foundry\nmkdir -p steward/inventory steward/playbooks steward/roles steward/group_vars\nmkdir -p sentinel/config sentinel/policies\nmkdir -p watchtower/templates\nmkdir -p archivist/configs\nmkdir -p scripts\nmkdir -p .github/workflows\n```\n\nFor each top-level directory, write a one-line README:\n\n- [[c]]opsbuddy/README.md[[/c]]: `# OpsBuddy — System health reporting script (Bash/PowerShell module)`\n- [[c]]foundry/README.md[[/c]]: `# Foundry — Terraform infrastructure provisioning (Provisioning module)`\n- [[c]]steward/README.md[[/c]]: `# Steward — Ansible configuration management (Configuration Management module)`\n- [[c]]sentinel/README.md[[/c]]: `# Sentinel — HashiCorp Vault secrets management (Secrets module)`\n- [[c]]watchtower/README.md[[/c]]: `# Watchtower — Zabbix monitoring (Monitoring module)`\n- [[c]]archivist/README.md[[/c]]: `# Archivist — Graylog centralized logging (Logging module)`\n- [[c]]scripts/README.md[[/c]]: `# Scripts — Language exercises from Continuing Scripting module`\n\nStage and commit:\n\n```bash\ngit add .\ngit commit -m \"init: add directory scaffold with placeholder READMEs\"\n```",
+      "hint": "These directories are permanent — you will add real files to them in every future module. The placeholder READMEs make the structure visible on GitHub immediately.",
+      "checkText": "All scaffold directories exist with placeholder READMEs. git log --oneline shows two clean commits."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Create a comprehensive .gitignore.** This repo will contain Terraform, Ansible, Vault, and script files. Add rules now to prevent secrets and generated files from ever being committed:\n\n```\n# Terraform\n*.tfstate\n*.tfstate.backup\n.terraform/\n.terraform.lock.hcl\n*.tfvars\n!example.tfvars\n\n# Vault / Secrets — NEVER COMMIT THESE\nvault_keys.txt\n*.unseal\nroot_token.txt\n*.pem\n*.key\n*.p12\n\n# Ansible\n*.retry\n.vault_pass\n\n# SSH keys\n*.rsa\n*.ed25519\n!*.pub\n\n# Reports and logs generated by scripts\nopsbuddy/reports/\n*.log\n\n# Python\n__pycache__/\n*.pyc\n.venv/\nvenv/\n\n# OS\n.DS_Store\nThumbs.db\n\n# IDE\n.idea/\n.vscode/\n*.swp\n```\n\nThe [[c]]!example.tfvars[[/c]] rule allows a template variables file while blocking real secret-containing tfvars. The [[c]]!*.pub[[/c]] rule allows SSH public keys (safe to share) while blocking private keys. Commit:\n\n```bash\ngit add .gitignore\ngit commit -m \"init: add comprehensive .gitignore for all course tools\"\n```",
+      "hint": "The vault_keys.txt and *.unseal patterns are critical — unseal keys and root tokens must never be in version control. Test by creating a file named vault_keys.txt and confirming git status does not list it.",
+      "checkText": ".gitignore committed with Terraform, Vault, SSH, and OS patterns. Test files matching the patterns do not appear in git status."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Push to GitHub.** Create a new repository on GitHub named [[c]]devops-lab[[/c]] (empty — no README, no .gitignore). Add it as origin and push:\n\n```bash\ngit remote add origin git@github.com:YOUR_USERNAME/devops-lab.git\ngit push -u origin main\n```\n\nOn GitHub, verify:\n- The directory scaffold is visible (opsbuddy/, foundry/, steward/, etc.)\n- The README renders with the module table\n- Three commits are visible in history\n\nIf you use HTTPS instead of SSH, the URL format is [[c]]https://github.com/YOUR_USERNAME/devops-lab.git[[/c]]. Either works — the rest of the course uses whatever authentication you set up here.",
+      "hint": "If git push fails with 'permission denied (publickey)', your SSH key is not added to GitHub. Go to GitHub Settings → SSH Keys and add the contents of ~/.ssh/id_ed25519.pub.",
+      "checkText": "devops-lab is visible on GitHub with the scaffold directories, README, and .gitignore. Three commits in history."
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Protect the main branch.** A protected main branch prevents accidental direct pushes and ensures all changes go through a pull request. On GitHub:\n\n1. Go to your devops-lab repo → **Settings → Branches**\n2. Under **Branch protection rules**, click **Add branch protection rule**\n3. For **Branch name pattern**, type [[c]]main[[/c]]\n4. Enable: **Require a pull request before merging**\n5. Enable: **Do not allow bypassing the above settings** (optional but good practice)\n6. Click **Create**\n\nWith this in place, you cannot [[c]]git push[[/c]] directly to main — changes must go through a branch and PR. For a solo repo you can still merge your own PRs, but the habit of working in branches is the point.\n\nConfirm protection is active: try adding any change and running [[c]]git push origin main[[/c]] directly — GitHub should reject it with a branch protection message.",
+      "hint": "If you want to temporarily bypass protection to fix a typo, you can disable the rule, push, and re-enable it. But do this consciously — the point of protection is that it requires a deliberate action to bypass.",
+      "checkText": "Branch protection enabled on main. A direct push to main is rejected by GitHub."
+    }
+  ],
+  "achievementTriggers": []
+}

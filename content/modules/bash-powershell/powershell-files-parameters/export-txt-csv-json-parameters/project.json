@@ -1,0 +1,25 @@
+{
+  "id": "bash-powershell/powershell-files-parameters/export-txt-csv-json-parameters",
+  "title": "Export Report as TXT, CSV, JSON; Parameters",
+  "difficulty": "medium",
+  "xpReward": 300,
+  "scenario": "Different teams want different formats: TXT to read, CSV for spreadsheets, JSON for tools. OpsBuddy should export the report as TXT, CSV, and JSON. Support parameters: -Report, -BackupPath, -ExportJson (switch). Use param(), validation attributes, and Export-Csv, Out-File, ConvertTo-Json.",
+  "objective": "Add param() block with -Report, -BackupPath, -ExportJson; generate report and export in requested formats; support .\\OpsBuddy.ps1 -Report -BackupPath C:\\Data -ExportJson.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "At the top of OpsBuddy.ps1 add: param([switch]$Report, [string]$BackupPath, [switch]$ExportJson). If -Report is set, run Get-SystemReport, Get-DiskReport (and optionally Get-EventErrors) and collect output.",
+      "hint": "param([switch]$Report, [string]$BackupPath, [switch]$ExportJson)",
+      "checkText": "Script has param() with Report, BackupPath, ExportJson"
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "Write report to TXT: $reportText | Out-File -FilePath report.txt. If objects collected, Export-Csv report.csv and/or if -ExportJson, ConvertTo-Json | Out-File report.json. Echo paths of created files.",
+      "hint": "Export-Csv -InputObject $reportObj -Path report.csv -NoTypeInformation; $reportObj | ConvertTo-Json | Out-File report.json",
+      "checkText": "Report exported to TXT and optionally CSV/JSON"
+    }
+  ],
+  "achievementTriggers": []
+}

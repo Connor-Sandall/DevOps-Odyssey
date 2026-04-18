@@ -1,0 +1,66 @@
+{
+  "id": "continuing-scripting/yaml-mastery/yaml-k8s-ansible-patterns",
+  "title": "YAML in the Wild: Kubernetes and Ansible Patterns",
+  "difficulty": "medium",
+  "xpReward": 250,
+  "scenario": "You have completed the Kubernetes module (Fleet). Your YAML skills will now be tested on real K8s patterns — not just syntax, but the structures you will write when managing a production cluster.",
+  "objective": "Author production-style Kubernetes and Helm YAML patterns (resources, ingress, values overrides), then validate rendered output with Kubernetes and Helm tooling.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Write a realistic Deployment manifest.** Create [[c]]deployment.yaml[[/c]] for the Shipyard app with [[c]]replicas[[/c]], image tag, and container [[c]]resources.requests[[/c]]/[[c]]resources.limits[[/c]] fields. Include readiness and liveness probes.",
+      "hint": "Requests/limits are often omitted by beginners, but they are critical in Fleet (Module 10) for predictable scheduling and stability.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Deployment With Resources",
+        "description": "Deployment YAML includes requests/limits and health probes with valid structure."
+      }
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Author Service and Ingress with TLS annotations.** Create [[c]]service.yaml[[/c]] and [[c]]ingress.yaml[[/c]] for Shipyard host routing (for example [[c]]shipyard.local[[/c]]) and add common ingress annotations for TLS/cert management flow.",
+      "hint": "Keep label selectors between Deployment and Service identical; selector mismatches are a common outage cause.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Service + Ingress YAML",
+        "description": "Service and Ingress manifests are valid and route host traffic to the Shipyard service."
+      }
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Build Helm values overlays.** Create [[c]]values.yaml[[/c]] and [[c]]values-prod.yaml[[/c]] with environment overrides for image tag, replica count, ingress host, and resource values.",
+      "hint": "Separate values files mirror how Fleet and CI/CD promote the same chart through environments.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Helm Values Overlays",
+        "description": "Base and prod values files render different but valid environment-specific configurations."
+      }
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Add Ansible + K8s pattern comparison snippet.** Create [[c]]ansible-deploy-task.yaml[[/c]] showing [[c]]kubernetes.core.k8s[[/c]] module usage to apply the rendered Fleet manifests from CI/CD.",
+      "hint": "This reinforces that Ansible YAML and Kubernetes YAML are complementary layers in your module flow.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Ansible K8s Pattern Added",
+        "description": "YAML snippet demonstrates Ansible task structure for applying Kubernetes resources."
+      }
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Validate with Helm and kubectl dry-run.** Run [[c]]helm template[[/c]] on your values files and [[c]]kubectl apply --dry-run=client -f <file>[[/c]] for Deployment/Service/Ingress manifests.",
+      "hint": "Render and dry-run checks should be mandatory before cluster apply to prevent runtime YAML surprises.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Template + Dry-Run Validated",
+        "description": "Helm template and kubectl client dry-run both succeed for authored YAML files."
+      }
+    }
+  ],
+  "achievementTriggers": []
+}

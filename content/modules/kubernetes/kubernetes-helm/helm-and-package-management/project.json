@@ -1,0 +1,66 @@
+{
+  "id": "kubernetes/kubernetes-helm/helm-and-package-management",
+  "title": "Helm and Package Management",
+  "difficulty": "hard",
+  "xpReward": 400,
+  "scenario": "You have 8 YAML files in fleet/ for your Shipyard app alone. Adding a second environment (dev) means duplicating all of them with slightly different values. Helm is Kubernetes' package manager: it templates your YAML so you change values, not files. Every major Kubernetes application (Prometheus, Ingress Nginx, cert-manager) ships as a Helm chart. You will write one for your Shipyard app.",
+  "objective": "Write a Helm chart for the Shipyard app, use values.yaml for environment-specific configuration, and install/upgrade the chart.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Initialize chart scaffold.** Install Helm, run [[c]]helm create shipyard-chart[[/c]], keep [[c]]Chart.yaml[[/c]] and [[c]]values.yaml[[/c]], and remove default templates you will replace.",
+      "hint": "Starting from scaffold keeps chart metadata conventions consistent while allowing clean custom templates.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Chart Scaffold Ready",
+        "description": "shipyard-chart exists with curated templates and valid chart metadata."
+      }
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Template core resources.** Implement templated [[c]]deployment.yaml[[/c]], [[c]]service.yaml[[/c]], [[c]]ingress.yaml[[/c]], and [[c]]configmap.yaml[[/c]] using values like [[c]]{{ .Values.image.tag }}[[/c]] and [[c]]{{ .Values.replicaCount }}[[/c]].",
+      "hint": "Keep labels/selectors centralized via helper templates to avoid mismatch between Deployment and Service.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Core Templates Implemented",
+        "description": "Rendered templates include all key Shipyard resources with values-driven fields."
+      }
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Create environment values files.** Define defaults in [[c]]values.yaml[[/c]] and production overrides in [[c]]values-prod.yaml[[/c]], then preview with [[c]]helm template -f values-prod.yaml .[[/c]].",
+      "hint": "Always template-render before install to catch invalid manifests early, especially when adding new values keys.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Values Rendering Works",
+        "description": "helm template renders valid manifests for production overrides."
+      }
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Install release and verify resources.** Run [[c]]helm install shipyard ./shipyard-chart -n prod -f values-prod.yaml[[/c]], then inspect with [[c]]helm list -n prod[[/c]] and [[c]]kubectl get all -n prod[[/c]].",
+      "hint": "If install fails, use [[c]]helm status shipyard -n prod[[/c]] and events in namespace for quick diagnosis.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Helm Release Installed",
+        "description": "Helm release is deployed and resources are present in prod namespace."
+      }
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Upgrade and commit chart location.** Change replica count in prod values to 5, run [[c]]helm upgrade[[/c]], verify scale, move chart into [[c]]fleet/charts/[[/c]], and commit.",
+      "hint": "Helm upgrades should be declarative via values files; avoid manual kubectl patching that causes drift.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Chart Upgrade Proven",
+        "description": "Release upgrades to new replica count and chart is committed under fleet/charts."
+      }
+    }
+  ],
+  "achievementTriggers": []
+}

@@ -1,0 +1,66 @@
+{
+  "id": "kubernetes/kubernetes-helm/kubernetes-production-ready",
+  "title": "Fleet Capstone — Kubernetes Production Ready",
+  "difficulty": "hard",
+  "xpReward": 500,
+  "scenario": "You have VMs from Terraform (Foundry), configured by Ansible (Steward), secured by Vault (Sentinel), monitored by Prometheus (Watchtower), and logged by Graylog (Archivist). Now you will deploy the Shipyard app to Kubernetes at production quality — with Helm, RBAC, namespaces, persistent storage, resource limits, and monitoring. This is what your CI/CD pipeline (Module 11) will automate.",
+  "objective": "Deploy the full Fleet configuration — Helm chart, namespaces, RBAC, PVC, resource limits — from a single Ansible role, with Prometheus metrics flowing to Watchtower.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Automate Fleet deployment with Ansible role.** Create [[c]]steward/roles/k8s-deploy[[/c]] that copies kubeconfig, runs [[c]]helm upgrade --install[[/c]] with proper values file, and validates rollout status.",
+      "hint": "Keep helm command idempotent and parameterized so reruns are safe in CI/CD.",
+      "validation": {
+        "type": "manual_check",
+        "value": "k8s-deploy Role Working",
+        "description": "Ansible role applies Fleet Helm release and verifies deployment health."
+      }
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Run end-to-end infra-to-cluster flow.** Execute [[c]]terraform apply[[/c]] to ensure k3s VM exists, then run [[c]]ansible-playbook site.yml[[/c]] to deploy Fleet automatically.",
+      "hint": "This proves reproducibility: infrastructure and cluster app state are rebuilt from repo code only.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Full Pipeline Deployed",
+        "description": "Fleet deployment succeeds using terraform + ansible workflow without manual kubectl steps."
+      }
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Integrate Kubernetes metrics with Watchtower.** Install [[c]]kube-state-metrics[[/c]] Helm chart, confirm Prometheus scrape targets, and add a Fleet dashboard view.",
+      "hint": "Use explicit scrape jobs and labels so Kubernetes metrics remain distinguishable from VM/container metrics.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Fleet Metrics Visible",
+        "description": "Prometheus scrapes Kubernetes metrics and dashboard panels show cluster state."
+      }
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Validate resilience and release control.** Delete a pod and verify restart, scale replicas down/up, then run [[c]]helm rollback shipyard 1[[/c]] and verify healthy recovery.",
+      "hint": "Practice rollback before incidents happen; speed and confidence during failure matter more than theory.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Resilience Tests Passed",
+        "description": "Self-healing, scaling operations, and Helm rollback all complete successfully."
+      }
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Publish Fleet runbook and commit capstone artifacts.** Write [[c]]fleet/RUNBOOK.md[[/c]] covering deploy, scale, rollback, and health checks (Terraform → Ansible → Helm), then commit all fleet changes.",
+      "hint": "Runbook quality determines how quickly teammates can recover service during outages.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Fleet Runbook Complete",
+        "description": "RUNBOOK.md exists with reproducible operational steps and all capstone files are committed."
+      }
+    }
+  ],
+  "achievementTriggers": []
+}

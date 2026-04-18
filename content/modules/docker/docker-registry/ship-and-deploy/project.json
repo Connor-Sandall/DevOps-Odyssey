@@ -1,0 +1,66 @@
+{
+  "id": "docker/docker-registry/ship-and-deploy",
+  "title": "Ship and Deploy — Shipyard Capstone",
+  "difficulty": "hard",
+  "xpReward": 400,
+  "scenario": "You have learned to run, build, network, persist, compose, and publish containers. Now you will bring it together into a clean, documented project in your devops-lab that represents the full Docker workflow. This is the image your Kubernetes cluster (Module 10) will pull and deploy, and that your CI/CD pipeline (Module 11) will build automatically.",
+  "objective": "Finalize the shipyard/ directory with a production-quality Dockerfile, Compose setup, and pushed image. Document it so any team member can use it.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Finalize production Dockerfile.** In [[c]]shipyard/Dockerfile[[/c]], implement multi-stage build, [[c]].dockerignore[[/c]], non-root [[c]]USER appuser[[/c]], [[c]]HEALTHCHECK[[/c]], and build arg [[c]]APP_VERSION[[/c]] exported as env.",
+      "hint": "Running as non-root reduces blast radius if the container is compromised.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Hardened Dockerfile",
+        "description": "Dockerfile includes multi-stage, non-root user, health check, and APP_VERSION build arg usage."
+      }
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Finalize compose for deployment parity.** Update [[c]]shipyard/docker-compose.yml[[/c]] to use the published image tag, include web health check, named network, and named volume for persistent data.",
+      "hint": "Capstone compose should consume registry image, not [[c]]build:[[/c]], to match production pull behavior.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Deployment Compose Finalized",
+        "description": "Compose file references published image and contains health/network/volume definitions."
+      }
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Build and publish release tag.** Build, tag, and push [[c]]v2.0[[/c]] image. Record the full reference [[c]]yourusername/shipyard-hello:v2.0[[/c]] for Fleet manifests.",
+      "hint": "Use immutable semantic tags for promotion across environments and deterministic rollbacks.",
+      "validation": {
+        "type": "manual_check",
+        "value": "v2.0 Image Published",
+        "description": "Docker Hub contains a v2.0 tag and the exact image reference is documented."
+      }
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Write operational README.** Document what the image does, how to build, how to run with Compose, Docker Hub URL, and one-line quick start command in [[c]]shipyard/README.md[[/c]].",
+      "hint": "This README will be reused by CI/CD and Fleet projects; write it as an operator runbook, not a note to yourself.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Shipyard README Complete",
+        "description": "README includes build/run/publish guidance and image URL."
+      }
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Clean-state verification and commit.** Run [[c]]docker compose down -v[[/c]], then [[c]]docker compose up[[/c]] from a clean state and verify no errors. Commit all [[c]]shipyard/[[/c]] artifacts with a clean message.",
+      "hint": "Clean-state test catches hidden assumptions from stale volumes or orphan containers before Fleet/CI automation depends on this setup.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Shipyard Capstone Verified",
+        "description": "Shipyard stack starts cleanly from scratch and all artifacts are committed to devops-lab."
+      }
+    }
+  ],
+  "achievementTriggers": []
+}

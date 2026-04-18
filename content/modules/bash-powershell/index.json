@@ -1,0 +1,263 @@
+{
+  "id": "bash-powershell",
+  "title": "Bash & PowerShell",
+  "description": "Master the command line with OpsBuddy: build a terminal tool that inspects machines, manages files, parses logs, and generates health reports. Covers Bash (Linux/macOS) and PowerShell (Windows) from shell fundamentals through scripting, control flow, and automation.",
+  "subtopics": [
+    {
+      "id": "linux-foundations",
+      "orderIndex": 1,
+      "title": "Linux Foundations for Ops",
+      "description": "Every tool in this course runs on Linux. Before writing scripts, you need to be comfortable with the filesystem, permissions, packages, and systemd. This short project covers the essentials so nothing in the modules ahead catches you off guard.",
+      "projects": [
+        {
+          "id": "linux-for-ops",
+          "title": "Linux for Ops: The Essentials",
+          "difficulty": "easy",
+          "xpReward": 150,
+          "description": "Navigate the filesystem, manage file permissions, install packages with apt, control services with systemctl, and inspect processes and network ports — the five skills every DevOps task assumes you have."
+        }
+      ]
+    },
+    {
+      "id": "bash-shell-basics",
+      "orderIndex": 2,
+      "title": "Bash: Getting Comfortable in the Shell",
+      "description": "Shell fundamentals: terminal navigation (pwd, ls, cd), absolute vs relative paths, exit codes. Printing and input with echo, printf, read.",
+      "projects": [
+        {
+          "id": "first-opsbuddy-script",
+          "title": "Create opsbuddy.sh and Run It",
+          "difficulty": "easy",
+          "xpReward": 100,
+          "description": "Create opsbuddy.sh, make it executable, and run it. Learn the basics of script creation and execution."
+        },
+        {
+          "id": "welcome-screen-prompt",
+          "title": "Welcome Screen and Task Prompt",
+          "difficulty": "easy",
+          "xpReward": 100,
+          "description": "Add a welcome screen and prompt the user for a task using echo and read."
+        }
+      ]
+    },
+    {
+      "id": "bash-variables-strings",
+      "orderIndex": 3,
+      "title": "Bash: Variables, Strings, and Command Output",
+      "description": "Variables, quoting rules, command substitution $(command). Strings and basic parsing with cut, awk, sed intro.",
+      "projects": [
+        {
+          "id": "capture-system-info",
+          "title": "Capture Hostname, User, Date, Script Dir",
+          "difficulty": "easy",
+          "xpReward": 150,
+          "description": "Use variables and command substitution to capture hostname, current user, date, and script directory."
+        },
+        {
+          "id": "parse-disk-usage",
+          "title": "Parse Disk Usage and Top Offenders",
+          "difficulty": "medium",
+          "xpReward": 150,
+          "description": "Parse disk usage and show a 'top offenders' directory list using quoting and basic text tools."
+        }
+      ]
+    },
+    {
+      "id": "bash-control-flow",
+      "orderIndex": 4,
+      "title": "Bash: Control Flow",
+      "description": "Conditionals ([ ] vs [[ ]], file tests), loops (for, while), and functions with local variables and return codes.",
+      "projects": [
+        {
+          "id": "validate-paths-permissions",
+          "title": "Validate Paths and Permissions",
+          "difficulty": "medium",
+          "xpReward": 200,
+          "description": "Validate paths and permissions before actions using conditionals and file tests (-f, -d, -e, -r, -w)."
+        },
+        {
+          "id": "log-error-counts",
+          "title": "Loop Through Log Files, Count Errors",
+          "difficulty": "medium",
+          "xpReward": 200,
+          "description": "Loop through log files and count error patterns safely (line-by-line)."
+        },
+        {
+          "id": "opsbuddy-functions",
+          "title": "Turn Features into Functions",
+          "difficulty": "medium",
+          "xpReward": 200,
+          "description": "Refactor OpsBuddy into functions: sys_info, disk_check, log_scan."
+        }
+      ]
+    },
+    {
+      "id": "bash-files-processes",
+      "orderIndex": 5,
+      "title": "Bash: Working with Files and Processes",
+      "description": "Create, copy, move, delete safely. Globs and wildcards. Processes: ps, top, pgrep, kill; background jobs.",
+      "projects": [
+        {
+          "id": "backup-directory",
+          "title": "Backup a Directory with Timestamp",
+          "difficulty": "medium",
+          "xpReward": 250,
+          "description": "Add a 'backup a directory' feature with a timestamped archive."
+        },
+        {
+          "id": "top-processes",
+          "title": "Top 5 CPU/Memory Processes",
+          "difficulty": "medium",
+          "xpReward": 250,
+          "description": "Show top 5 CPU/memory processes; optional 'terminate by PID' flow."
+        }
+      ]
+    },
+    {
+      "id": "bash-reliability",
+      "orderIndex": 6,
+      "title": "Bash: Reliability, Arguments, and Output",
+      "description": "Script arguments ($1, $@, getopts), exit codes and set -euo pipefail, pipelines and redirection.",
+      "projects": [
+        {
+          "id": "script-arguments-report",
+          "title": "opsbuddy.sh --report --logs /path",
+          "difficulty": "medium",
+          "xpReward": 250,
+          "description": "Support arguments like --report and --logs /var/log/syslog using $1, $@, or getopts."
+        },
+        {
+          "id": "error-handling",
+          "title": "Fail Gracefully and Print Actionable Errors",
+          "difficulty": "medium",
+          "xpReward": 250,
+          "description": "Use exit codes, $?, ||, &&, and optional set -euo pipefail; print clear errors."
+        },
+        {
+          "id": "write-health-report",
+          "title": "Write Report to reports/health_YYYYMMDD.txt",
+          "difficulty": "medium",
+          "xpReward": 250,
+          "description": "Write a clean report to reports/health_YYYYMMDD.txt using redirection and pipes."
+        },
+        {
+          "id": "opsbuddy-complete",
+          "title": "OpsBuddy: Full Mission Launch",
+          "difficulty": "medium",
+          "xpReward": 300,
+          "description": "Assemble the complete OpsBuddy tool from all previous projects, run it end-to-end with real arguments, handle failures gracefully, and commit it to your devops-lab repository as your first personal DevOps tool."
+        }
+      ]
+    },
+    {
+      "id": "powershell-fundamentals",
+      "orderIndex": 7,
+      "title": "PowerShell: Fundamentals",
+      "description": "PowerShell mindset: cmdlets, objects, pipeline. Help system (Get-Help, Get-Command). Write-Host vs Write-Output, Format-Table, Format-List.",
+      "projects": [
+        {
+          "id": "create-opsbuddy-ps1",
+          "title": "Create OpsBuddy.ps1 and Print Banner",
+          "difficulty": "easy",
+          "xpReward": 100,
+          "description": "Create OpsBuddy.ps1, run it, and print a banner."
+        },
+        {
+          "id": "system-identity-objects",
+          "title": "Output System Identity as Objects",
+          "difficulty": "easy",
+          "xpReward": 150,
+          "description": "Output system identity as objects using Format-Table or Format-List."
+        }
+      ]
+    },
+    {
+      "id": "powershell-variables",
+      "orderIndex": 8,
+      "title": "PowerShell: Variables and Data Types",
+      "description": "Variables, arrays @(), hashtables @{}. Casting. Strings: interpolation, here-strings.",
+      "projects": [
+        {
+          "id": "capture-hostname-timestamp",
+          "title": "Capture Hostname, User, Timestamp, Script Path",
+          "difficulty": "easy",
+          "xpReward": 150,
+          "description": "Capture hostname, user, timestamp, and script path in variables."
+        },
+        {
+          "id": "report-body-structured",
+          "title": "Build Report Body and Structured Output",
+          "difficulty": "medium",
+          "xpReward": 200,
+          "description": "Build a report body string and structured object output."
+        }
+      ]
+    },
+    {
+      "id": "powershell-control-flow",
+      "orderIndex": 9,
+      "title": "PowerShell: Control Flow",
+      "description": "Conditionals (if, -eq, -gt, -like, -match). Loops (foreach, for, while). Functions and parameters.",
+      "projects": [
+        {
+          "id": "validate-paths-permissions-ps",
+          "title": "Validate Paths and Required Permissions",
+          "difficulty": "medium",
+          "xpReward": 200,
+          "description": "Validate paths and required permissions before actions."
+        },
+        {
+          "id": "get-system-disk-event-reports",
+          "title": "Create Get-SystemReport, Get-DiskReport, Get-EventErrors",
+          "difficulty": "medium",
+          "xpReward": 250,
+          "description": "Create functions: Get-SystemReport, Get-DiskReport, Get-EventErrors."
+        }
+      ]
+    },
+    {
+      "id": "powershell-automation",
+      "orderIndex": 10,
+      "title": "PowerShell: Windows Automation",
+      "description": "Processes and services (Get-Process, Get-Service). Event Logs (Get-WinEvent, filtering).",
+      "projects": [
+        {
+          "id": "top-processes-restart-service",
+          "title": "Top Processes and Optional Restart Service",
+          "difficulty": "medium",
+          "xpReward": 250,
+          "description": "Show top resource processes and optional safe restart service feature."
+        },
+        {
+          "id": "event-log-export",
+          "title": "Last 24h Critical/Errors Summary and Export",
+          "difficulty": "medium",
+          "xpReward": 250,
+          "description": "Query Event Log for last 24h critical/errors and export summary."
+        }
+      ]
+    },
+    {
+      "id": "powershell-files-parameters",
+      "orderIndex": 11,
+      "title": "PowerShell: Files, Exports, and Parameters",
+      "description": "File operations (Get-ChildItem, Copy-Item, Test-Path). Export-Csv, ConvertTo-Json, Out-File. param(), switches, pipeline input.",
+      "projects": [
+        {
+          "id": "backup-folder-timestamp",
+          "title": "Backup Folder with Timestamp",
+          "difficulty": "medium",
+          "xpReward": 250,
+          "description": "Implement backup folder with timestamp using Get-ChildItem, Copy-Item."
+        },
+        {
+          "id": "export-txt-csv-json-parameters",
+          "title": "Export Report as TXT, CSV, JSON; Parameters",
+          "difficulty": "medium",
+          "xpReward": 300,
+          "description": "Export report as TXT + CSV + JSON. Support .\\OpsBuddy.ps1 -Report -BackupPath C:\\Data -ExportJson."
+        }
+      ]
+    }
+  ]
+}

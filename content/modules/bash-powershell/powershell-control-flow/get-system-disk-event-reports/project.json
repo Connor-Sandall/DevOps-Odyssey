@@ -1,0 +1,25 @@
+{
+  "id": "bash-powershell/powershell-control-flow/get-system-disk-event-reports",
+  "title": "Create Get-SystemReport, Get-DiskReport, Get-EventErrors",
+  "difficulty": "medium",
+  "xpReward": 250,
+  "scenario": "Putting each capability in a function keeps the script organized and lets you run one report at a time or combine them. Refactor OpsBuddy into functions: Get-SystemReport (CPU, RAM, OS), Get-DiskReport (drives, free space), Get-EventErrors (recent errors from Event Log). Use function keyword, parameters, and return values.",
+  "objective": "Define Get-SystemReport, Get-DiskReport, and Get-EventErrors; call them from the main script; optionally return objects or write to pipeline.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "Define function Get-SystemReport { ... } that outputs hostname, user, OS (Get-CimInstance Win32_OperatingSystem), and optionally CPU/RAM. Use Write-Output so output is pipelineable.",
+      "hint": "function Get-SystemReport { Get-CimInstance Win32_OperatingSystem | Select-Object Caption, CSName; ... }",
+      "checkText": "Get-SystemReport function exists"
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "Define Get-DiskReport that uses Get-PSDrive -PSProvider FileSystem and outputs drive letters and free space. Define Get-EventErrors that uses Get-WinEvent -FilterHashtable to get recent Error/Critical events (limit count).",
+      "hint": "Get-PSDrive -PSProvider FileSystem; Get-WinEvent -FilterHashtable @{LogName='System'; Level=2} -MaxEvents 10",
+      "checkText": "Get-DiskReport and Get-EventErrors implemented"
+    }
+  ],
+  "achievementTriggers": []
+}

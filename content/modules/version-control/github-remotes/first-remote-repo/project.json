@@ -1,0 +1,39 @@
+{
+  "id": "version-control/github-remotes/first-remote-repo",
+  "title": "First Remote Repo",
+  "difficulty": "easy",
+  "xpReward": 150,
+  "scenario": "So far you have worked only **locally**: your commits live on your machine. To back up code, share it with the team, or run CI/CD, you use a **remote**—typically a repo on GitHub. You add the remote (Git gives it a name, usually **origin**), then **push** your branches to it. Elsewhere you can **clone** the repo to get a full copy, make changes, and **push** again; back on your first copy you **pull** to get those changes. This project walks you through adding origin, pushing, cloning, and pulling so the local ↔ remote relationship is clear.",
+  "objective": "Add the remote origin (HTTPS or SSH URL), push main to it. Clone the repo into a second directory, make a change and push from the clone. In the original directory, pull to receive the change.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create a repo on GitHub and add origin.** On GitHub.com create a **new repository** (empty — do not add a README, .gitignore, or license so the repo is truly empty). Copy the repo URL (HTTPS like [[c]]https://github.com/username/repo-name.git[[/c]] or SSH like [[c]]git@github.com:username/repo-name.git[[/c]]). In your **local** repo (the one you have been committing to), run:\n\n```\ngit remote add origin <paste-your-URL>\n```\n\nRun [[c]]git remote -v[[/c]] — you should see [[c]]origin[[/c]] pointing to your URL. The name 'origin' is a convention for the primary remote; you could use another name, but origin is standard.",
+      "hint": "git remote add origin <url>. git remote -v lists remotes and their URLs.",
+      "checkText": "origin is configured and git remote -v shows the URL."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Push main to origin.** Run:\n\n```\ngit push -u origin main\n```\n\nIf prompted, sign in to GitHub (HTTPS) or use your SSH key. The [[c]]-u[[/c]] flag sets **upstream tracking**: from now on, from branch main you can use [[c]]git push[[/c]] and [[c]]git pull[[/c]] without typing [[c]]origin main[[/c]]. After the push, refresh the repo page on GitHub — you should see your commits and files. Your local main and origin/main now point to the same commit.",
+      "hint": "First push: git push -u origin main. Later: git push and git pull from main will use origin/main.",
+      "checkText": "GitHub repo shows your commits and files."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Clone the repo elsewhere.** Open a different folder (e.g. your Desktop or another drive). Run:\n\n```\ngit clone <same-URL> first-remote-clone\n```\n\nThis creates a directory [[c]]first-remote-clone[[/c]] with a full copy of the repo — all commits and branches. [[c]]cd first-remote-clone[[/c]]. You now have a second 'local' repo that has origin pointing to the same GitHub repo. Make a small change (e.g. add a line to README or create a file), then [[c]]git add[[/c]], [[c]]git commit -m \"Change from clone\"[[/c]], and [[c]]git push[[/c]]. The push goes to origin; your clone and GitHub are now in sync.",
+      "hint": "git clone <url> <dir> creates a new directory with the repo. Then commit and push from that directory.",
+      "checkText": "Cloned repo exists; you made a commit and pushed from it."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Pull in the original repo.** Go back to your **first** (original) local repo. Run [[c]]git pull[[/c]]. Git will fetch from origin and merge origin/main into your local main. You should now see the change you made from the clone (e.g. the new line or file). Your workflow is: others (or you from another machine) push to origin; you pull to get their work. Run [[c]]git log --oneline[[/c]] — you should see the 'Change from clone' commit. You have completed the full cycle: local → push → remote → clone → edit → push → pull → local.",
+      "hint": "git pull = git fetch + git merge (for the current branch with its upstream).",
+      "checkText": "Original repo has the new commit after git pull."
+    }
+  ],
+  "achievementTriggers": []
+}

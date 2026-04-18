@@ -1,0 +1,66 @@
+{
+  "id": "monitoring/monitoring-automation/docker-container-monitoring",
+  "title": "Docker Container Monitoring",
+  "difficulty": "hard",
+  "xpReward": 400,
+  "scenario": "Your Terraform VMs now run Docker containers (from the Shipyard and Steward modules). Zabbix monitors VMs but does not automatically see containers. Prometheus can scrape Docker metrics via cAdvisor. You need to extend Watchtower to monitor container CPU, memory, and restart counts — not just the host.",
+  "objective": "Deploy cAdvisor on Docker hosts, configure Prometheus to scrape it, add a container metrics dashboard to Watchtower.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Deploy cAdvisor on Docker host.** Run [[c]]docker run -d --name cadvisor --volume=/:/rootfs:ro --volume=/var/run:/var/run:ro --volume=/sys:/sys:ro --volume=/var/lib/docker/:/var/lib/docker:ro -p 8080:8080 gcr.io/cadvisor/cadvisor:latest[[/c]] and verify [[c]]http://vm-ip:8080/metrics[[/c]].",
+      "hint": "cAdvisor needs readonly mounts into Docker and host filesystems; missing mounts causes incomplete metrics.",
+      "validation": {
+        "type": "manual_check",
+        "value": "cAdvisor Running",
+        "description": "cAdvisor container is up and /metrics endpoint returns Prometheus-formatted metrics."
+      }
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Add Prometheus scrape job.** Add [[c]]cadvisor[[/c]] job in Watchtower Prometheus config targeting [[c]]vm-ip:8080[[/c]], reload config, and confirm target is UP.",
+      "hint": "After config changes, verify under Prometheus Status → Targets before writing any dashboards or alerts.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Prometheus Scraping cAdvisor",
+        "description": "cadvisor target appears as UP in Prometheus targets page."
+      }
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Query container-level metrics.** Run queries for [[c]]container_cpu_usage_seconds_total[[/c]], [[c]]container_memory_usage_bytes[[/c]], and [[c]]container_last_seen[[/c]], filtering by container name label.",
+      "hint": "Use label filters to avoid noisy global metrics and focus on Shipyard workload behavior.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Container Metrics Querying",
+        "description": "PromQL queries return container-specific CPU, memory, and liveness metrics."
+      }
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Create restart-alert rule.** Add alert rule [[c]]increase(container_restart_count_total[10m]) > 3[[/c]] and test by intentionally crashing/restarting the container.",
+      "hint": "Tune alert windows and thresholds to reduce flapping in noisy test environments.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Container Restart Alert",
+        "description": "Alert transitions to firing when restart threshold is exceeded."
+      }
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Automate scrape config through Ansible role.** Add cAdvisor scrape target generation to the Prometheus Ansible role so new Docker hosts are monitored automatically, then commit to devops-lab.",
+      "hint": "Automation closes the gap between provisioning new hosts and getting container visibility with no manual config edits.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Automated Container Monitoring",
+        "description": "Prometheus role updates include cadvisor targets and changes are committed."
+      }
+    }
+  ],
+  "achievementTriggers": []
+}

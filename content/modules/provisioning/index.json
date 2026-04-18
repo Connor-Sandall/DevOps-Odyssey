@@ -1,0 +1,89 @@
+{
+  "id": "provisioning",
+  "orderIndex": 5,
+  "requiredLevel": 4,
+  "title": "Provisioning",
+  "description": "Project Foundry: build reproducible infrastructure with Terraform. Provisions the VMs your Docker containers and Kubernetes clusters will run on. Repo layout, init/plan/apply, state management, variables, VMs, networking, modules, and environments.",
+  "subtopics": [
+    {
+      "id": "terraform-structure",
+      "orderIndex": 1,
+      "title": "Terraform Structure and Workflow",
+      "description": "Learn the standard Terraform repo layout (versions, providers, main, variables, outputs) and the core workflow: init, fmt, validate, plan, apply, destroy. State basics so Terraform can track what it created.",
+      "projects": [
+        {
+          "id": "repo-skeleton-hello-terraform",
+          "title": "Repo Skeleton + Hello Terraform",
+          "difficulty": "easy",
+          "xpReward": 200,
+          "description": "Create the standard folder and files; run init/plan/apply on a harmless local file so you learn the workflow without touching any VMs or cloud."
+        },
+        {
+          "id": "single-vm",
+          "title": "Single VM",
+          "difficulty": "medium",
+          "xpReward": 250,
+          "description": "Define one VM with the bpg/proxmox provider (or vSphere): provider block, sensitive variables, clone from template, outputs for IP. Commit foundry/ to devops-lab."
+        }
+      ]
+    },
+    {
+      "id": "terraform-resources",
+      "orderIndex": 2,
+      "title": "Multiple VMs, Parameterization, and Networking",
+      "description": "Create multiple VMs with count (or for_each), drive sizing with variables (CPU, memory, disk, image), then add networking and bootstrapping so VMs are reachable and ready for configuration.",
+      "projects": [
+        {
+          "id": "multiple-vms-count",
+          "title": "Multiple VMs with count (or for_each)",
+          "difficulty": "medium",
+          "xpReward": 300,
+          "description": "Use a vm_count variable and count so one resource block creates multiple VMs. Output the list of VM names/IDs."
+        },
+        {
+          "id": "parameterize-compute-image",
+          "title": "Parameterize Compute and Image",
+          "difficulty": "medium",
+          "xpReward": 300,
+          "description": "Add variables for CPU, memory, disk size, and OS image so sizing is driven by config (like changing a template), not by editing resource blocks."
+        },
+        {
+          "id": "networking-and-bootstrapping",
+          "title": "Networking and Bootstrapping",
+          "difficulty": "hard",
+          "xpReward": 350,
+          "description": "Give VMs a network so they are reachable; bootstrap them (e.g. cloud-init) with a user, SSH key, and base packages so they are ready for the next step (e.g. Ansible)."
+        }
+      ]
+    },
+    {
+      "id": "terraform-modules-envs",
+      "orderIndex": 3,
+      "title": "Modules and Environments",
+      "description": "Extract VM resources into a reusable module; use env-specific tfvars (dev vs test) for different lab sizes; practice a full destroy and apply to confirm reproducibility.",
+      "projects": [
+        {
+          "id": "refactor-to-modules",
+          "title": "Refactor to Modules",
+          "difficulty": "hard",
+          "xpReward": 400,
+          "description": "Move VM resource(s) into a modules/vm module; root main.tf only calls the module with variables."
+        },
+        {
+          "id": "environments-tfvars",
+          "title": "Environments (dev/test tfvars)",
+          "difficulty": "medium",
+          "xpReward": 350,
+          "description": "Use env-specific tfvars (e.g. dev vs test) and -var-file so one codebase creates a small dev lab or a larger test lab."
+        },
+        {
+          "id": "full-rebuild-drill",
+          "title": "Full Rebuild Drill",
+          "difficulty": "medium",
+          "xpReward": 300,
+          "description": "Run destroy, then apply again, to confirm your code fully reproduces the lab—important for disaster recovery and decommissioning."
+        }
+      ]
+    }
+  ]
+}

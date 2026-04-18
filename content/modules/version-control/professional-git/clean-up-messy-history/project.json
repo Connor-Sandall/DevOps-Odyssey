@@ -1,0 +1,39 @@
+{
+  "id": "version-control/professional-git/clean-up-messy-history",
+  "title": "Clean Up Messy History",
+  "difficulty": "medium",
+  "xpReward": 200,
+  "scenario": "Sometimes you end up with a branch full of messy commits: 'wip', 'fix', 'oops', or many tiny commits that tell a confusing story. Before opening a PR, cleaning these into clear commits makes review easier for the team. **Interactive rebase** lets you reword, reorder, squash, or fixup commits before merging. You will create a branch with 3–4 messy commits, then use **git rebase -i** to reword one commit and combine two others (squash/fixup). Important: only do this on branches you have **not** pushed (or that no one else uses). Rewriting history after push can break others' clones.",
+  "objective": "Use git commit --amend and git rebase -i to reword or squash commits. Complete an interactive rebase. Document when NOT to rewrite history (shared/pushed branches).",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create a branch with messy commits.** Create a new branch (e.g. [[c]]cleanup-demo[[/c]]). Make 3–4 commits with unhelpful messages: e.g. 'fix', 'wip', 'oops', 'stuff'. Each commit can add or change a small thing (a line in a file). Run [[c]]git log --oneline[[/c]] — the history should look noisy. This is the state you will clean up.",
+      "hint": "git checkout -b cleanup-demo; make small edits and commit with bad messages.",
+      "checkText": "Branch has 3–4 commits with poor messages."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Run interactive rebase.** Run:\n\n```\ngit rebase -i HEAD~4\n```\n\n(Use the number of commits you want to edit, e.g. HEAD~3 for the last 3.) An editor opens with a list of commits and the word **pick** next to each. You can change **pick** to:\n\n- **reword** (or **r**) — keep the commit but change its message\n- **squash** (or **s**) — fold this commit into the previous one and edit the combined message\n- **fixup** (or **f**) — fold into the previous one and discard this commit's message\n\nChange one commit to **reword** and two consecutive commits so the second is **fixup** (to combine them). Save and close the editor. Git will stop at each reword so you can edit the message; for fixup it will apply without asking.",
+      "hint": "In the rebase list: pick, reword, fixup, pick. Save; when it stops for reword, type new message.",
+      "checkText": "Interactive rebase completed; one reword and one squash/fixup."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Verify the new history.** Run [[c]]git log --oneline[[/c]]. You should see fewer or clearer commits: the reworded one has a better message, and the two you combined are now one commit. Understand that rebase **rewrote** history — the old commit hashes are gone. If you had already pushed this branch, you would need to force-push ([[c]]git push --force-with-lease[[/c]]), which can cause problems for anyone else who had the old commits. So: use rebase only on local or personal feature branches, never on shared main after others have pulled.",
+      "hint": "git log --oneline shows the new, cleaner history. Force-push is risky on shared branches.",
+      "checkText": "Log shows reworded and combined commits."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Document the rule.** In your repo (README or a CONTRIBUTING note), add a short line: 'Do not rewrite history on main after pushing. Use interactive rebase only on local or feature branches that have not been shared.' This reminds you and collaborators to keep history rewrites safe.",
+      "hint": "One sentence in README or CONTRIBUTING is enough.",
+      "checkText": "You documented when not to rewrite history."
+    }
+  ],
+  "achievementTriggers": []
+}

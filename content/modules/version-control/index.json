@@ -1,0 +1,152 @@
+{
+  "id": "version-control",
+  "title": "Version Control",
+  "description": "Learn Git from the ground up: repository, working directory, staging area, commit history. Then branching, merging, GitHub remotes, and professional workflows. Every DevOps team relies on this daily.",
+  "subtopics": [
+    {
+      "id": "foundations",
+      "orderIndex": 1,
+      "title": "Foundations of Version Control",
+      "description": "What Git is: repo, working directory, staging area, commit history. Install and configure Git. Create repos, stage changes, commit, and view history.",
+      "projects": [
+        {
+          "id": "first-time-machine",
+          "title": "Your First Time Machine",
+          "difficulty": "easy",
+          "xpReward": 100,
+          "description": "Create a repo that tracks a simple text file over time. Init, add file, make multiple commits, view history."
+        },
+        {
+          "id": "daily-notes-tracker",
+          "title": "Daily Notes Tracker",
+          "difficulty": "easy",
+          "xpReward": 100,
+          "description": "Build a notes repo where each change is a meaningful commit. Learn intentional commits instead of chaos commits."
+        },
+        {
+          "id": "detective-exercise",
+          "title": "The Detective Exercise",
+          "difficulty": "easy",
+          "xpReward": 150,
+          "description": "Modify files multiple times; use git log, git diff, git show to investigate what changed, when, and who changed it."
+        }
+      ]
+    },
+    {
+      "id": "branching",
+      "orderIndex": 2,
+      "title": "Branching (Git's Superpower)",
+      "description": "Branches as alternate timelines. git branch, checkout, switch. Merging, merge conflicts, and undoing mistakes with restore, reset, revert.",
+      "projects": [
+        {
+          "id": "parallel-universes",
+          "title": "Parallel Universes",
+          "difficulty": "easy",
+          "xpReward": 150,
+          "description": "Create main, feature-ui, feature-fix; make different edits in each. Feel how isolated work happens safely."
+        },
+        {
+          "id": "merge-conflict-arena",
+          "title": "The Merge Conflict Arena",
+          "difficulty": "medium",
+          "xpReward": 200,
+          "description": "Intentionally create a merge conflict and resolve it. Conflicts are normal, not emergencies."
+        },
+        {
+          "id": "controlled-disaster-recovery",
+          "title": "Controlled Disaster Recovery",
+          "difficulty": "medium",
+          "xpReward": 200,
+          "description": "Break things intentionally: wrong commit message, accidental deletion, bad change. Recover safely with restore, reset, revert."
+        }
+      ]
+    },
+    {
+      "id": "github-remotes",
+      "orderIndex": 3,
+      "title": "GitHub and Remote Repositories",
+      "description": "Remote repos, origin, push, pull, clone. Pull requests and code review. Fetch vs pull, upstream tracking, staying in sync.",
+      "projects": [
+        {
+          "id": "first-remote-repo",
+          "title": "First Remote Repo",
+          "difficulty": "easy",
+          "xpReward": 150,
+          "description": "Push your local repo to GitHub and clone it elsewhere. Understand local ↔ remote relationship."
+        },
+        {
+          "id": "solo-collaboration-simulation",
+          "title": "Solo Collaboration Simulation",
+          "difficulty": "medium",
+          "xpReward": 200,
+          "description": "Clone repo twice, make conflicting updates, resolve via PR workflow. Simulate real teamwork."
+        },
+        {
+          "id": "staying-in-sync",
+          "title": "Staying in Sync",
+          "difficulty": "medium",
+          "xpReward": 200,
+          "description": "Simulate someone else pushing changes; use fetch and pull (or pull --rebase) to sync correctly."
+        }
+      ]
+    },
+    {
+      "id": "professional-git",
+      "orderIndex": 4,
+      "title": "Professional Git Usage",
+      "description": ".gitignore to keep the repo clean. Amend, interactive rebase (intro), when not to rewrite history. Tags and semantic versioning.",
+      "projects": [
+        {
+          "id": "clean-repository",
+          "title": "Clean Repository",
+          "difficulty": "easy",
+          "xpReward": 150,
+          "description": "Create .gitignore rules for Python venv, logs, temp files. Keep the repo clean."
+        },
+        {
+          "id": "clean-up-messy-history",
+          "title": "Clean Up Messy History",
+          "difficulty": "medium",
+          "xpReward": 200,
+          "description": "Turn messy commits into a clean story using commit --amend and interactive rebase (intro)."
+        },
+        {
+          "id": "versioned-release",
+          "title": "Versioned Release",
+          "difficulty": "medium",
+          "xpReward": 200,
+          "description": "Create tags v1.0 and v1.1 (bugfix). Push tags to GitHub. Understand tags vs branches."
+        }
+      ]
+    },
+    {
+      "id": "real-world-workflows",
+      "orderIndex": 5,
+      "title": "Real-World Workflows",
+      "description": "Create the devops-lab repository that you will use for the rest of this course. Learn Git's safety net (reflog) so you are never afraid to experiment. Finish with your first real milestone PR and tagged release.",
+      "projects": [
+        {
+          "id": "professional-repo-setup",
+          "title": "Professional Repo Setup",
+          "difficulty": "medium",
+          "xpReward": 250,
+          "description": "Create a polished repo with README, issue template, and release notes."
+        },
+        {
+          "id": "repo-rescue-mission",
+          "title": "Repo Rescue Mission",
+          "difficulty": "medium",
+          "xpReward": 250,
+          "description": "Recover a 'lost' commit using git reflog. Understand detached HEAD and recovery."
+        },
+        {
+          "id": "personal-automation-repo",
+          "title": "Personal Automation Repo (Capstone)",
+          "difficulty": "hard",
+          "xpReward": 300,
+          "description": "Create a GitHub repo with Bash, PowerShell, and Python scripts. Practice branches, PR workflow, and tagged release."
+        }
+      ]
+    }
+  ]
+}

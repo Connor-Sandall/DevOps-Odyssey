@@ -1,0 +1,25 @@
+{
+  "id": "monitoring/alerting-and-templates/first-alert-triggers",
+  "title": "First Alert (Triggers)",
+  "difficulty": "medium",
+  "xpReward": 300,
+  "scenario": "You have metrics but no alerts—you only notice issues when someone complains. Triggers turn metrics into problems: when a condition is met (e.g. CPU high for 5m, disk free below 10%, host unreachable), Zabbix creates a problem in Monitoring → Problems. Create at least two triggers, then cause one to fire and see the problem appear.",
+  "objective": "Create at least two triggers (e.g. CPU load too high, disk space low) on a host or template. Cause one to fire and confirm the problem appears in Monitoring → Problems with its severity.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "Go to Configuration → Hosts, select your host, Triggers tab, Create trigger. Add trigger 1: name 'CPU load too high', expression last(/YourHost/system.cpu.load)>5 for 5m (use your host name). Add trigger 2: name 'Disk space low', expression last(/YourHost/vfs.fs.size[/,pfree])<10. Save both. Check Configuration → Hosts → host → Items for exact item keys from the Linux template.",
+      "hint": "Expression: last(/host/system.cpu.load)>5",
+      "checkText": "At least two triggers"
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "Generate load on the VM (e.g. stress --cpu 2 --timeout 120) to fire the CPU trigger, or wait for disk. Go to Monitoring → Problems; confirm a problem appears with trigger name, host, and severity. Note severity for use when configuring notifications later.",
+      "hint": "Monitoring → Problems",
+      "checkText": "Trigger fired and problem shown"
+    }
+  ],
+  "achievementTriggers": []
+}

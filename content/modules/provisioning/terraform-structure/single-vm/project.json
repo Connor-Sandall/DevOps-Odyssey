@@ -1,0 +1,46 @@
+{
+  "id": "provisioning/terraform-structure/single-vm",
+  "title": "Single VM",
+  "difficulty": "medium",
+  "xpReward": 250,
+  "scenario": "The repo skeleton works and you understand [[c]]init[[/c]], [[c]]plan[[/c]], and [[c]]apply[[/c]]. Now define a real virtual machine in code. Your [[c]]devops-lab[[/c]] lab uses Proxmox as the hypervisor — a free, open-source virtualization platform that runs on a physical server. If your lab uses VMware vSphere instead, the concepts are identical; only the provider and resource names differ. This is the first VM that Ansible, Vault, Zabbix, and Graylog will depend on in later modules.",
+  "objective": "Configure the [[c]]bpg/proxmox[[/c]] provider (or [[c]]hashicorp/vsphere[[/c]] as an alternative), define variables with [[c]]sensitive[[/c]] for credentials, declare one VM cloned from a template with CPU, memory, disk, and network, expose the VM IP as an output, run [[c]]apply[[/c]], and point [[c]]steward/inventory/hosts.yml[[/c]] at that IP in [[c]]devops-lab[[/c]].",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Configure the Proxmox provider.** In [[c]]foundry/[[/c]], add a provider block that pins Terraform and the Proxmox provider. Use the [[c]]bpg/proxmox[[/c]] source (primary path for this course):\n\n```hcl\nterraform {\n  required_version = \">= 1.5\"\n  required_providers {\n    proxmox = {\n      source  = \"bpg/proxmox\"\n      version = \"~> 0.46\"\n    }\n  }\n}\n\nprovider \"proxmox\" {\n  endpoint = var.proxmox_url\n  username = var.proxmox_user\n  password = var.proxmox_password\n  insecure = true   # acceptable for a self-signed lab cert\n}\n```\n\nFor **vSphere** instead of Proxmox, the enterprise alternative looks like:\n\n```hcl\nprovider \"vsphere\" {\n  user           = var.vsphere_user\n  password       = var.vsphere_password\n  vsphere_server = var.vsphere_server\n  allow_unverified_ssl = true\n}\n```\n\n[[c]]insecure = true[[/c]] (Proxmox) and [[c]]allow_unverified_ssl = true[[/c]] (vSphere) are acceptable when your lab uses self-signed TLS certificates. In production, terminate TLS properly and set these to [[c]]false[[/c]]. Run [[c]]terraform init[[/c]] after saving.",
+      "hint": "Proxmox API URL is usually https://YOUR-PVE-IP:8006/api2/json — check the bpg/proxmox docs for the exact [[c]]endpoint[[/c]] format your version expects.",
+      "checkText": "terraform init succeeds; provider block is present and matches your hypervisor (Proxmox or vSphere)."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Define variables.** Create [[c]]variables.tf[[/c]] with connection and sizing inputs. At minimum:\n\n```hcl\nvariable \"proxmox_url\" {\n  type        = string\n  description = \"Proxmox API endpoint, e.g. https://192.168.1.10:8006/api2/json\"\n}\n\nvariable \"proxmox_user\" {\n  type        = string\n  description = \"API user, e.g. terraform@pve\"\n}\n\nvariable \"proxmox_password\" {\n  type        = string\n  sensitive   = true\n  description = \"API password or token secret\"\n}\n\nvariable \"proxmox_node\" {\n  type        = string\n  default     = \"pve\"\n  description = \"Proxmox node name\"\n}\n\nvariable \"vm_name\" {\n  type        = string\n  default     = \"foundry-01\"\n}\n\nvariable \"vm_template_id\" {\n  type        = number\n  description = \"Numeric ID of the template to clone\"\n}\n```\n\nMarking [[c]]proxmox_password[[/c]] as [[c]]sensitive = true[[/c]] prevents Terraform from printing the value in plan output. Supply real values via a [[c]].tfvars[[/c]] file that you do **not** commit (add to [[c]].gitignore[[/c]]) or via environment variables.",
+      "hint": "If you use vSphere, mirror this pattern with [[c]]vsphere_user[[/c]], [[c]]vsphere_password[[/c]] (sensitive), [[c]]vsphere_server[[/c]], datastore, cluster, and template names per the vSphere provider docs.",
+      "checkText": "variables.tf defines proxmox (or vSphere) connection variables; password is marked sensitive."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Define the VM resource.** In [[c]]main.tf[[/c]], declare one VM using the provider's resource type. For **bpg/proxmox**, the resource is typically [[c]]proxmox_virtual_environment_vm[[/c]]. Your block should set **name**, **node** (or node_name), **clone** from [[c]]var.vm_template_id[[/c]], and configure **CPU**, **memory**, **disk**, and a **network interface** on your lab bridge (e.g. [[c]]vmbr0[[/c]]). Exact attribute names differ by provider version — use the Terraform registry docs for [[c]]bpg/proxmox[[/c]] and match the schema your [[c]]terraform providers[[/c]] version reports.\n\nFor **vSphere**, use [[c]]vsphere_virtual_machine[[/c]] with a **clone** from template, network device, disk, and hardware settings per the HashiCorp vSphere provider documentation.\n\nRun [[c]]terraform validate[[/c]] until the configuration is syntactically valid.",
+      "hint": "Start from the provider's example in the registry; adjust only IDs, datastore, and bridge names to match your lab.",
+      "checkText": "main.tf contains one VM resource with clone/template, CPU, memory, disk, and network; terraform validate passes."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Add an output for the VM IP.** In [[c]]outputs.tf[[/c]], export an output such as [[c]]vm_ip[[/c]] that reads the guest IPv4 from your VM resource (the attribute name depends on the provider — often something under [[c]]ipv4_addresses[[/c]] or a dedicated [[c]]default_ipv4_address[[/c]]). Example shape:\n\n```hcl\noutput \"vm_ip\" {\n  description = \"Primary IP for Ansible inventory\"\n  value       = proxmox_virtual_environment_vm.foundry.ipv4_addresses[0] # adjust to match resource name + attribute\n}\n```\n\nYou will use this value when filling in [[c]]steward/inventory/hosts.yml[[/c]]. Run [[c]]terraform plan[[/c]] and confirm the output block references the correct resource attributes without errors.",
+      "hint": "If the IP is not known until after guest tools report it, some setups use a data source or a known static IP from cloud-init — align your output with however networking is configured.",
+      "checkText": "outputs.tf defines vm_ip (or equivalent) from the VM resource."
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Apply and wire Ansible.** Run [[c]]terraform apply[[/c]] and confirm the VM exists in Proxmox or vSphere. Run [[c]]terraform output vm_ip[[/c]] (or your output name) and copy the address into [[c]]steward/inventory/hosts.yml[[/c]] in your [[c]]devops-lab[[/c]] repo. Commit both the [[c]]foundry/[[/c]] Terraform changes and the updated inventory, then push. When this project is complete, [[c]]foundry/[[/c]] lives in [[c]]devops-lab[[/c]] and the Ansible module will use the IP from [[c]]terraform output[[/c]] to reach the same host.",
+      "hint": "Keep secrets out of Git: use [[c]]*.tfvars[[/c]] in [[c]].gitignore[[/c]] for passwords; commit only example [[c]]*.tfvars.example[[/c]] files if needed.",
+      "checkText": "terraform apply succeeds; terraform output shows the VM IP; devops-lab has foundry/ and steward/inventory updated and pushed."
+    }
+  ],
+  "achievementTriggers": []
+}

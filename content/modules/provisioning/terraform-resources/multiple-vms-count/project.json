@@ -1,0 +1,39 @@
+{
+  "id": "provisioning/terraform-resources/multiple-vms-count",
+  "title": "Multiple VMs with count (or for_each)",
+  "difficulty": "medium",
+  "xpReward": 300,
+  "scenario": "Your [[c]]foundry/[[/c]] directory in [[c]]devops-lab[[/c]] has one VM defined. A real lab needs several: a monitoring server, a test application node, a log receiver. Copy-pasting the resource block for each VM produces unmanageable code. Terraform's [[c]]count[[/c]] meta-argument lets one resource definition create as many VMs as a variable specifies — change [[c]]vm_count = 3[[/c]] to [[c]]vm_count = 5[[/c]] and Terraform creates two more without touching the resource block itself. This is the declarative principle: one definition, parameterized instances.",
+  "objective": "Add a vm_count variable and use count (or for_each) to create multiple VMs from one resource block. Output a list of all VM names and IDs. Practice scaling up and down by changing a single variable.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Add the vm_count variable.** In [[c]]variables.tf[[/c]], add:\n\n```hcl\nvariable \"vm_count\" {\n  description = \"Number of VMs to create\"\n  type        = number\n  default     = 3\n}\n\nvariable \"vm_name_prefix\" {\n  description = \"Prefix for VM names\"\n  type        = string\n  default     = \"foundry\"\n}\n```\n\nIn [[c]]terraform.tfvars[[/c]], set [[c]]vm_count = 3[[/c]]. The idea is: changing one number changes how many VMs exist. This is the 'inputs drive infrastructure' principle from the previous checkpoint.",
+      "hint": "Variables with defaults work even without tfvars. The tfvars file overrides the default.",
+      "checkText": "vm_count and vm_name_prefix variables exist with defaults."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Add count to the Proxmox VM resource.** In [[c]]main.tf[[/c]], modify your [[c]]proxmox_virtual_environment_vm[[/c]] resource to use count:\n\n```hcl\nresource \"proxmox_virtual_environment_vm\" \"foundry\" {\n  count     = var.vm_count\n  name      = \"${var.vm_name_prefix}-${count.index + 1}\"\n  node_name = var.proxmox_node\n\n  clone {\n    vm_id = var.vm_template_id\n  }\n\n  cpu {\n    cores = var.vm_cpu\n  }\n\n  memory {\n    dedicated = var.vm_memory\n  }\n\n  disk {\n    datastore_id = \"local-lvm\"\n    size         = var.vm_disk_size\n    interface    = \"scsi0\"\n  }\n\n  network_device {\n    bridge = var.vm_bridge\n  }\n}\n```\n\n**vSphere alternative:**\n\n```hcl\nresource \"vsphere_virtual_machine\" \"foundry\" {\n  count            = var.vm_count\n  name             = \"${var.vm_name_prefix}-${count.index + 1}\"\n  num_cpus         = var.vm_cpu\n  memory           = var.vm_memory\n  resource_pool_id = data.vsphere_resource_pool.default.id\n  datastore_id     = data.vsphere_datastore.datastore.id\n}\n```\n\n[[c]]count.index[[/c]] starts at 0, so we add 1 to get names like foundry-1, foundry-2, foundry-3. With [[c]]count[[/c]], the resource becomes a list — Terraform tracks [[c]]proxmox_virtual_environment_vm.foundry[0][[/c]], [[c]]proxmox_virtual_environment_vm.foundry[1][[/c]], etc. Run [[c]]terraform plan[[/c]] and verify it shows the correct number of VMs to add.",
+      "hint": "count.index is 0-based. Use count.index + 1 for human-friendly naming (foundry-1, not foundry-0).",
+      "checkText": "terraform plan shows the correct number of VMs to create."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Output the VM list.** In [[c]]outputs.tf[[/c]], create an output that lists all VM names:\n\n```hcl\noutput \"vm_names\" {\n  description = \"Names of all Foundry VMs\"\n  value       = [for vm in your_provider_vm.foundry : vm.name]\n}\n```\n\nThis uses a **for expression** — Terraform's way of transforming a list. It iterates over all VM instances and extracts the name. Run [[c]]terraform apply[[/c]] (type yes). After apply, run [[c]]terraform output vm_names[[/c]] — you should see a list of three names. Also run [[c]]terraform state list[[/c]] to see each indexed resource.",
+      "hint": "For expressions: [for item in list : item.attribute]. This is similar to list comprehensions in Python.",
+      "checkText": "terraform output shows a list of VM names and state list shows indexed resources."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Scale up and down.** Change [[c]]vm_count = 4[[/c]] in terraform.tfvars and run [[c]]terraform plan[[/c]]. You should see '1 to add' (Terraform only creates the new one, not all four). Apply it. Then change [[c]]vm_count = 2[[/c]] and plan again — you should see '2 to destroy'. **Do not apply yet.** This demonstrates the power and danger of count: reducing the number destroys VMs from the end of the list. This is why some teams prefer [[c]]for_each[[/c]] with named keys instead of [[c]]count[[/c]] with numeric indices — removing a middle item with count renumbers everything. For now, set vm_count back to 3 and apply.",
+      "hint": "count removes from the highest index. If you go from 4 to 2, VMs at index [2] and [3] are destroyed. for_each avoids this by using map keys.",
+      "checkText": "You have scaled up and down and understand the implications of count-based indexing."
+    }
+  ],
+  "achievementTriggers": []
+}

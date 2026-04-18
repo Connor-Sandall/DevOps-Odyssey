@@ -1,0 +1,25 @@
+{
+  "id": "bash-powershell/powershell-fundamentals/system-identity-objects",
+  "title": "Output System Identity as Objects",
+  "difficulty": "easy",
+  "xpReward": 150,
+  "scenario": "PowerShell works with objects, not just text. Outputting system identity (hostname, user, OS) as objects makes it easy to pipe into other commands or export to CSV/JSON for tickets. Use Format-Table or Format-List to display them clearly.",
+  "objective": "Use cmdlets that return objects (e.g. $env:COMPUTERNAME, whoami, Get-CimInstance Win32_OperatingSystem) and output them with Format-Table or Format-List.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "Build a small object or hashtable with Hostname, User, OS. Example: [PSCustomObject]@{ Hostname=$env:COMPUTERNAME; User=$env:USERNAME }. Pipe to Format-Table -AutoSize or Format-List.",
+      "hint": "[PSCustomObject]@{ Hostname=$env:COMPUTERNAME; User=$env:USERNAME } | Format-Table",
+      "checkText": "Script outputs system identity as formatted object"
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "Use Write-Output to emit the object (so it goes to pipeline) and compare with Write-Host. Add a second line that uses Format-List for the same data.",
+      "hint": "Write-Output $obj; $obj | Format-List",
+      "checkText": "Script uses Format-Table and Format-List"
+    }
+  ],
+  "achievementTriggers": []
+}

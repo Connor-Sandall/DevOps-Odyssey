@@ -1,0 +1,39 @@
+{
+  "id": "configuration-management/ansible-architecture/yaml-for-ansible",
+  "title": "YAML for Ansible Practitioners",
+  "difficulty": "easy",
+  "xpReward": 150,
+  "scenario": "Ansible uses YAML for everything: playbooks, inventory, role tasks, variables, handlers, and defaults. YAML is a human-readable data format where indentation defines structure — no brackets, no semicolons. The most common reason beginner playbooks fail is not a logic error but a formatting error that produces a misleading 'unexpected token' or 'is not a mapping' message. Before writing a single Ansible task, you need to understand the YAML rules Ansible enforces — a miscounted space breaks your playbook just as surely as a wrong module name.",
+  "objective": "Learn the YAML syntax rules that appear throughout Ansible: scalars, lists, dicts, multiline strings, the playbook structure, and how to recognize common parse errors before they cost you debugging time.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**YAML scalars and the boolean trap.** Create a file [[c]]test-scalars.yml[[/c]]:\n\n```yaml\n---\n# Strings\nproject_name: devops-lab\nserver_ip: '192.168.1.10'\npath_with_colon: '/etc/ansible/ansible.cfg'\n\n# Numbers\nvm_cpu: 2\nvm_memory_mb: 2048\n\n# Booleans — Ansible uses YAML 1.1 which treats ALL of these as true/false:\nbool_yes: yes\nbool_true: true\nbool_on: on\nbool_capital: True\n# The trap: 'enabled: yes' is a boolean, not the string 'yes'\n# To force a string: enabled: 'yes'\n\n# Null\nunset_value: ~\nalso_null:\n```\n\nValidate it:\n\n```bash\npython3 -c \"import yaml; data=yaml.safe_load(open('test-scalars.yml')); print(data)\"\n```\n\nNotice that bool_yes, bool_true, and bool_on all print as True — they are the same value. In Ansible module arguments, [[c]]enabled: yes[[/c]] sets a boolean true, which is what you usually want. If a module expects the string 'yes', you must quote it: [[c]]enabled: 'yes'[[/c]].",
+      "hint": "Any value containing a colon (like a URL: http://example.com) must be quoted. Test: add `bad_colon: http://example.com` without quotes — the parser throws an error because it sees a second colon.",
+      "checkText": "test-scalars.yml parses without error. You can explain why yes/true/on are all booleans in YAML 1.1."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Lists and dicts — the building blocks of every Ansible file.** YAML lists use a dash+space prefix. Dicts use key: value. Create [[c]]test-collections.yml[[/c]]:\n\n```yaml\n---\n# A list\npackages:\n  - curl\n  - wget\n  - vim\n  - python3\n\n# A dict (mapping)\nvm_config:\n  cpu: 2\n  memory: 2048\n  disk_gb: 20\n\n# A list of dicts — exactly how Ansible tasks are structured\ntasks:\n  - name: Install curl\n    ansible.builtin.package:\n      name: curl\n      state: present\n\n  - name: Ensure ssh is running\n    ansible.builtin.service:\n      name: ssh\n      state: started\n      enabled: yes\n```\n\nValidate: [[c]]python3 -c \"import yaml; data=yaml.safe_load(open('test-collections.yml')); print(data['tasks'])\"[[/c]]\n\nNotice that [[c]]tasks[[/c]] is a Python list of dicts. Each dict has a [[c]]name[[/c]] key and a module key. This is the literal structure of every Ansible task list — not a special Ansible format, just YAML dicts in a list. Understanding this makes error messages like 'mapping values are not allowed here' instantly interpretable.",
+      "hint": "Indentation must be consistent spaces — never tabs. Two spaces per level is the Ansible community standard. A single tab anywhere causes a YAML parse error.",
+      "checkText": "test-collections.yml parses. The tasks list contains two dicts. You understand that an Ansible playbook is YAML lists and dicts, not a special language."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**A complete Ansible playbook in YAML.** Write [[c]]test-playbook.yml[[/c]]:\n\n```yaml\n---\n- name: Configure web servers\n  hosts: webservers\n  become: yes\n  vars:\n    http_port: 80\n    server_name: \"{{ inventory_hostname }}\"\n\n  tasks:\n    - name: Install nginx\n      ansible.builtin.apt:\n        name: nginx\n        state: present\n        update_cache: yes\n\n    - name: Deploy nginx config from template\n      ansible.builtin.template:\n        src: nginx.conf.j2\n        dest: /etc/nginx/sites-available/default\n        mode: '0644'\n      notify: Restart nginx\n\n    - name: Ensure nginx is started and enabled\n      ansible.builtin.service:\n        name: nginx\n        state: started\n        enabled: yes\n\n  handlers:\n    - name: Restart nginx\n      ansible.builtin.service:\n        name: nginx\n        state: restarted\n```\n\nValidate: [[c]]python3 -c \"import yaml; yaml.safe_load(open('test-playbook.yml')); print('Valid')\"[[/c]]\n\nIdentify each construct:\n- The entire playbook is a **list** (one item: the play dict)\n- [[c]]name[[/c]], [[c]]hosts[[/c]], [[c]]become[[/c]], [[c]]vars[[/c]], [[c]]tasks[[/c]], [[c]]handlers[[/c]] are **dict keys**\n- [[c]]tasks[[/c]] and [[c]]handlers[[/c]] are **lists of dicts**\n- [[c]]\"{{ inventory_hostname }}\"[[/c]] must be quoted because values starting with [[c]]{{[[/c]] are interpreted as YAML flow mappings without quotes\n- [[c]]notify: Restart nginx[[/c]] references a handler by its [[c]]name[[/c]] value exactly",
+      "hint": "Jinja2 expressions that start a value ({{ variable }}) must always be quoted in YAML. Rule: if the value starts with {{, wrap the whole value in double quotes.",
+      "checkText": "test-playbook.yml passes yaml.safe_load without error. You can identify every YAML construct in the file."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Common mistakes and how to spot them.** Each snippet below contains a YAML error. Write each into a temp file, run the Python validator, read the error message, fix it, and validate again.\n\n**Mistake 1 — Tab instead of space (invisible but fatal):**\n```\ntasks:\n  - name: Install curl\n\t  apt:\n      name: curl\n```\n\n**Mistake 2 — Unquoted colon in a value:**\n```\ndownload_url: http://example.com/file.tar.gz\n```\n\n**Mistake 3 — Unquoted Jinja2 at start of value:**\n```\nserver_name: {{ inventory_hostname }}\n```\n\n**Mistake 4 — Wrong indentation on list item:**\n```\ntasks:\n- name: Install curl\n  apt:\n    name: curl\n```\n\nFor each: run the validator, read what it says, fix it, run again. After this exercise you will recognize these errors instantly when Ansible syntax-check reports them.\n\nFinal check — run [[c]]ansible-playbook --syntax-check test-playbook.yml[[/c]]. Even without a real inventory, Ansible reports YAML syntax errors. You should see 'playbook: test-playbook.yml' with no errors.",
+      "hint": "Enable 'show whitespace characters' in your editor, or use `cat -A file.yml` on Linux to see tabs displayed as ^I. This is the fastest way to find invisible tab characters.",
+      "checkText": "You encountered and fixed all four YAML mistakes. ansible-playbook --syntax-check test-playbook.yml reports no syntax errors."
+    }
+  ],
+  "achievementTriggers": []
+}

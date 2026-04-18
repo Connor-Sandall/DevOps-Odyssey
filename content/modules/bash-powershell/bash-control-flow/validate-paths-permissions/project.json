@@ -1,0 +1,32 @@
+{
+  "id": "bash-powershell/bash-control-flow/validate-paths-permissions",
+  "title": "Validate Paths and Permissions",
+  "difficulty": "medium",
+  "xpReward": 200,
+  "scenario": "Before OpsBuddy backs up a directory or reads log files, it must check that paths exist and are readable/writable. Otherwise the script fails with a cryptic error. A clear \"Path does not exist\" or \"Path is not readable\" helps you and anyone you hand the script to. You'll use [ ] or [[ ]] and file tests (-f, -d, -e, -r, -w) to validate and exit with a clear message if not.",
+  "objective": "Add path and permission checks before performing actions; use conditionals and file tests; exit with an error message when validation fails.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "Accept a path as first argument ($1). If someone runs the script without a path, they should see a clear usage message instead of a confusing error. If no argument is given, print 'Usage: opsbuddy.sh backup <path>' and exit with code 1.",
+      "hint": "if [[ -z \"$1\" ]]; then echo 'Usage: ...'; exit 1; fi",
+      "checkText": "Script exits with usage when $1 is empty"
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "Check that the path exists: use [[ -d \"$1\" ]] for directory or [[ -e \"$1\" ]]. If not, print 'Path does not exist: <path>' and exit 1.",
+      "hint": "if [[ ! -d \"$1\" ]]; then echo \"Path does not exist: $1\"; exit 1; fi",
+      "checkText": "Script validates path exists"
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "Check read permission: [[ -r \"$1\" ]]. If not readable, print 'Path is not readable' and exit 1. For backup target, optionally check -w on the destination.",
+      "hint": "if [[ ! -r \"$1\" ]]; then echo 'Path is not readable'; exit 1; fi",
+      "checkText": "Script checks -r (and optionally -w)"
+    }
+  ],
+  "achievementTriggers": []
+}

@@ -1,0 +1,66 @@
+{
+  "id": "docker/docker-networking-volumes/persistent-data-with-volumes",
+  "title": "Persistent Data with Volumes",
+  "difficulty": "medium",
+  "xpReward": 300,
+  "scenario": "You ran a PostgreSQL container, wrote data to it, then removed the container — all the data was gone. Containers are ephemeral by design. For anything that needs to survive a container restart (databases, logs, config files), you need volumes.",
+  "objective": "Use named volumes and bind mounts to persist data across container restarts, and understand when to use each.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create and inspect a named volume.** Run [[c]]docker volume create shipyard-db-data[[/c]] and inspect it with [[c]]docker volume inspect shipyard-db-data[[/c]].",
+      "hint": "Named volumes are Docker-managed and portable across container recreation.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Named Volume Ready",
+        "description": "shipyard-db-data exists and inspect shows a mountpoint."
+      }
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Attach volume to PostgreSQL.** Run [[c]]docker run -d --name db -v shipyard-db-data:/var/lib/postgresql/data -e POSTGRES_PASSWORD=secret postgres:16-alpine[[/c]].",
+      "hint": "The container path must match the database's data directory, otherwise persistence will not work.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Postgres With Volume",
+        "description": "Postgres starts successfully with shipyard-db-data mounted."
+      }
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Prove data survives container replacement.** Create a table and row, remove the container, start a new container with the same volume, and verify the row still exists.",
+      "hint": "Persistence validation is the key goal: container identity can change, data should not.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Data Persistence Verified",
+        "description": "Database row remains after container recreation using the same named volume."
+      }
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Practice bind mounts for host-visible files.** Run a container with [[c]]-v $(pwd)/logs:/app/logs[[/c]] and compare this host-path pattern with named volumes.",
+      "hint": "Use bind mounts for source code or host-visible logs; use named volumes for service state you want Docker to manage.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Mount Type Comparison",
+        "description": "You documented when to choose bind mounts vs named volumes."
+      }
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Clean up safely.** Remove an unused volume with [[c]]docker volume rm[[/c]], then try removing an in-use volume and interpret the error message.",
+      "hint": "In-use volume errors protect data integrity; detach/remove dependent containers first.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Volume Cleanup Understood",
+        "description": "You successfully removed an unused volume and explained why in-use volume deletion is blocked."
+      }
+    }
+  ],
+  "achievementTriggers": []
+}

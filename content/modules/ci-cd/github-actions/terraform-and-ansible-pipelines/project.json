@@ -1,0 +1,88 @@
+{
+  "id": "ci-cd/github-actions/terraform-and-ansible-pipelines",
+  "title": "Terraform and Ansible Pipelines",
+  "difficulty": "hard",
+  "xpReward": 400,
+  "scenario": "Your pipeline validates Terraform and runs Ansible — but it doesn't yet build the Docker image or deploy to your Fleet cluster. A complete deployment pipeline automates the full stack.",
+  "objective": "Build a multi-job GitHub Actions pipeline covering Terraform plan/apply, Ansible validation, Docker image build and push, and Kubernetes Helm deployment — coordinated with path filters, approval gates, and job dependencies.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create Terraform PR workflow.** Add [[c]].github/workflows/terraform.yml[[/c]] with pull_request paths filter for [[c]]terraform/**[[/c]], and run fmt/init/validate/plan stages.",
+      "hint": "Path filters prevent expensive plans when non-infra files change.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Terraform Workflow Created",
+        "description": "Workflow triggers on Terraform-related PR changes and runs full Terraform checks."
+      }
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Publish plan artifact and PR summary.** Upload [[c]]tfplan[[/c]] as artifact and post a concise plan-result comment on the PR.",
+      "hint": "Artifacting the exact plan keeps review and apply aligned for auditability.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Plan Artifact + Comment",
+        "description": "Workflow stores tfplan artifact and posts summary results to PR discussion."
+      }
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Add Ansible validation workflow.** Create [[c]].github/workflows/ansible.yml[[/c]] for playbook changes and run [[c]]ansible-lint[[/c]] plus [[c]]ansible-playbook --syntax-check[[/c]].",
+      "hint": "Use a minimal lint profile first, then tighten policy once your baseline playbooks pass reliably.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Ansible Validation Workflow",
+        "description": "Ansible workflow runs syntax/lint checks on playbook and inventory changes."
+      }
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Add approval-gated Terraform apply.** Configure [[c]]production[[/c]] environment and run apply job only on [[c]]main[[/c]] after reviewer approval.",
+      "hint": "Environment protection gates prevent unreviewed infra changes from being auto-applied.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Apply Gate Active",
+        "description": "Apply job pauses for environment approval and runs only on merge to main."
+      }
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Chain Ansible configure after apply.** Add job dependency so [[c]]ansible-playbook[[/c]] runs only after successful Terraform apply.",
+      "hint": "Provision-before-configure ordering mirrors Foundry (Module 5) and Steward (Module 6) real workflow.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Provision→Configure Chain",
+        "description": "Ansible job is blocked until Terraform apply succeeds."
+      }
+    },
+    {
+      "id": "task-6",
+      "orderIndex": 6,
+      "instruction": "**Add Docker build-and-push job.** Add a job using [[c]]docker/build-push-action[[/c]] to build Shipyard image, tag with Git SHA, and push to Docker Hub using [[c]]DOCKER_USERNAME[[/c]] and [[c]]DOCKER_TOKEN[[/c]] secrets.",
+      "hint": "Add [[c]]DOCKER_TOKEN[[/c]] and [[c]]DOCKER_USERNAME[[/c]] to repository secrets before enabling push steps.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Docker Push Stage",
+        "description": "Pipeline builds Shipyard image and pushes SHA-tagged image to Docker Hub."
+      }
+    },
+    {
+      "id": "task-7",
+      "orderIndex": 7,
+      "instruction": "**Add Fleet deploy stage.** Add a Kubernetes deploy job that runs [[c]]helm upgrade --install[[/c]] using [[c]]KUBECONFIG[[/c]] secret and depends on successful Docker push.",
+      "hint": "Keep deploy gated behind successful image publication to avoid pulling non-existent tags.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Kubernetes Deploy Stage",
+        "description": "Helm deployment runs after Docker push and updates Fleet cluster using the new image."
+      }
+    }
+  ],
+  "achievementTriggers": []
+}

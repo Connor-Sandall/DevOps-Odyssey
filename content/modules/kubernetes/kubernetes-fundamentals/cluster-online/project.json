@@ -1,0 +1,66 @@
+{
+  "id": "kubernetes/kubernetes-fundamentals/cluster-online",
+  "title": "Kubernetes Cluster Online",
+  "difficulty": "medium",
+  "xpReward": 250,
+  "scenario": "You have containers (Shipyard) and infrastructure (Foundry). Running a single container on a single VM works for development, but production needs containers to restart automatically, scale across machines, and get updated without downtime. Kubernetes is the orchestration layer that provides all of this. You will install k3s — a lightweight, production-ready Kubernetes distribution — on one of your Terraform VMs.",
+  "objective": "Install k3s on a Terraform-provisioned VM, verify the cluster is healthy, and add fleet/ to devops-lab.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Install k3s on a Foundry VM.** SSH into a VM and run [[c]]curl -sfL https://get.k3s.io | sh -[[/c]], then verify with [[c]]sudo k3s kubectl get nodes[[/c]].",
+      "hint": "If install fails, confirm VM has outbound internet and enough disk/memory for control-plane components.",
+      "validation": {
+        "type": "manual_check",
+        "value": "k3s Installed",
+        "description": "kubectl get nodes returns at least one Ready node."
+      }
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Configure local kubectl access.** Copy kubeconfig from the VM to [[c]]~/.kube/config[[/c]], replace server IP with VM IP, then run [[c]]kubectl cluster-info[[/c]].",
+      "hint": "Set strict permissions with [[c]]chmod 600 ~/.kube/config[[/c]] to avoid client warnings.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Local Kubectl Works",
+        "description": "kubectl cluster-info returns API server and core service endpoints."
+      }
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Inspect cluster system state.** Run [[c]]kubectl get nodes -o wide[[/c]] and [[c]]kubectl get pods -A[[/c]]; identify key [[c]]kube-system[[/c]] pods and their roles.",
+      "hint": "Expect DNS and networking pods; these are foundational services every app depends on.",
+      "validation": {
+        "type": "manual_check",
+        "value": "System Pods Reviewed",
+        "description": "You can name at least two kube-system components and what they provide."
+      }
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Run a temporary test pod.** Execute [[c]]kubectl run test --image=alpine --restart=Never -it --rm -- sh[[/c]] and verify in-cluster connectivity, then exit.",
+      "hint": "This confirms scheduling, image pulling, and pod networking before deploying your Shipyard workload.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Test Pod Execution",
+        "description": "Temporary alpine pod starts and exits cleanly after interactive session."
+      }
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Initialize Fleet repository area.** Create [[c]]devops-lab/fleet/README.md[[/c]] noting cluster IP and k3s version, then commit.",
+      "hint": "Fleet README becomes the source of truth for deployment and operations commands in later projects.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Fleet Directory Committed",
+        "description": "fleet/README.md exists in devops-lab and is committed."
+      }
+    }
+  ],
+  "achievementTriggers": []
+}

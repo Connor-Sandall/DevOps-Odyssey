@@ -1,0 +1,46 @@
+{
+  "id": "secrets-management/vault-integrations/terraform-uses-vault",
+  "title": "Terraform Uses Vault",
+  "difficulty": "hard",
+  "xpReward": 400,
+  "scenario": "In the Terraform module you wrote [[c]]terraform.tfvars[[/c]] files containing VM passwords, SSH keys, and API tokens. Every engineer on the team has a copy of that file, it is backed up to file shares, and anyone with read access to the repo history can find it. This is one of the most common real-world secrets leaks. The fix is to store those credentials in Vault and have Terraform fetch them at [[c]]plan[[/c]] time using the Vault provider — so the value only exists in memory during the run and never touches a file on disk.",
+  "objective": "Configure the HashiCorp Vault provider in Terraform, write a data source that reads a secret from Vault KV, use that secret value inside a Terraform resource, and verify that the secret does not appear in plain text inside [[c]]terraform.tfstate[[/c]].",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Store the credential in Vault.** Before Terraform can read a secret, it must exist. Using your root token or a token with write access, store the VM password that Terraform used to have in a [[c]].tfvars[[/c]] file:\n\n```\nvault kv put secret/terraform/vm \\\n  ssh_password=\"Sup3rS3cretVM!\" \\\n  admin_user=\"netadmin\"\n```\n\nVerify it was written correctly:\n\n```\nvault kv get secret/terraform/vm\n```\n\nYou should see both [[c]]ssh_password[[/c]] and [[c]]admin_user[[/c]] fields. This path — [[c]]secret/terraform/vm[[/c]] — is what the Vault policy from the previous project already allows Terraform to read.",
+      "hint": "If the KV engine is not enabled at path secret/, run: vault secrets enable -path=secret kv-v2",
+      "checkText": "vault kv get secret/terraform/vm shows ssh_password and admin_user fields."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Configure the Vault provider in Terraform.** Open your Terraform project from the Terraform module (or create a new working directory). Add a [[c]]providers.tf[[/c]] file that declares the HashiCorp Vault provider and points it at your local Vault server. Use environment variables for the token so it never appears in the code:\n\n```hcl\nterraform {\n  required_providers {\n    vault = {\n      source  = \"hashicorp/vault\"\n      version = \"~> 4.0\"\n    }\n  }\n}\n\nprovider \"vault\" {\n  address = \"http://127.0.0.1:8200\"\n  # token is read from VAULT_TOKEN environment variable\n}\n```\n\nExport your Vault token in the shell before running Terraform:\n\n```\nexport VAULT_TOKEN=\"<your-token>\"\n```\n\nRun [[c]]terraform init[[/c]] to download the Vault provider plugin. You will see it listed under 'Initializing provider plugins'.",
+      "hint": "Do not hardcode the token in the provider block. The Vault provider reads VAULT_TOKEN automatically, the same way the Vault CLI does.",
+      "checkText": "terraform init completes without error and .terraform/providers/ contains the vault provider binary."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Write a data source to read the secret from Vault.** Create or update [[c]]main.tf[[/c]] with a [[c]]vault_kv_secret_v2[[/c]] data source that reads the VM credentials you stored in task 1:\n\n```hcl\ndata \"vault_kv_secret_v2\" \"vm_creds\" {\n  mount = \"secret\"\n  name  = \"terraform/vm\"\n}\n```\n\nYou can then reference individual fields from the secret using [[c]]data.vault_kv_secret_v2.vm_creds.data[\"ssh_password\"][[/c]]. Add a local value to make the reference readable:\n\n```hcl\nlocals {\n  vm_password = data.vault_kv_secret_v2.vm_creds.data[\"ssh_password\"]\n  vm_user     = data.vault_kv_secret_v2.vm_creds.data[\"admin_user\"]\n}\n```\n\nRun [[c]]terraform plan[[/c]] and watch Vault contact happen in the output. Terraform fetches the secret during the planning phase — no file on disk is involved.",
+      "hint": "The mount parameter is the KV engine path (secret), and name is everything after that path (terraform/vm). Do not include secret/ in the name field.",
+      "checkText": "terraform plan completes without error and does not prompt for any variable values that used to come from .tfvars."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Use the Vault-provided credentials in a Terraform resource.** Reference the local values in a resource block. If you are using the [[c]]null_resource[[/c]] provider for testing (no real VM needed), you can demonstrate the value being passed to a provisioner:\n\n```hcl\nresource \"null_resource\" \"vm_config\" {\n  provisioner \"local-exec\" {\n    command = \"echo 'Would connect as ${local.vm_user} — password from Vault, not .tfvars'\"\n  }\n}\n```\n\nIf you have a real VM from the Terraform module, use the credentials in a [[c]]connection[[/c]] block or [[c]]cloud-init[[/c]] template instead. Run [[c]]terraform apply[[/c]] and confirm the plan succeeds. The key point is that at no point did you type the password into any Terraform file.",
+      "hint": "The null_resource provisioner is useful for demonstrating the flow without needing a real cloud provider. Install it with: terraform init -upgrade after adding required_providers { null = { source = \"hashicorp/null\" } }",
+      "checkText": "terraform apply completes and the provisioner or resource block received the credential value from Vault."
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Verify the state file and discuss sensitive values.** After [[c]]terraform apply[[/c]] completes, Terraform writes a [[c]]terraform.tfstate[[/c]] file. Open it in a text editor and search for [[c]]ssh_password[[/c]] or [[c]]Sup3rS3cretVM![[/c]]. You will find that data source results DO appear in state because Terraform needs them for plan comparisons — this is a known limitation. To mitigate this, mark any output that exposes a secret value with [[c]]sensitive = true[[/c]]:\n\n```hcl\noutput \"vm_user\" {\n  value     = local.vm_user\n  sensitive = true\n}\n```\n\nWith [[c]]sensitive = true[[/c]], Terraform CLI will print [[c]](sensitive value)[[/c]] instead of the real value in plan and apply output. For state file protection in production, Terraform Cloud or a remote backend with encryption should be used. The goal here is that secrets are never in source-controlled files — the state file is a separate operational concern managed with access controls.",
+      "hint": "Search the state file with: grep -i password terraform.tfstate. Seeing it there is expected and is the starting point for the state encryption conversation.",
+      "checkText": "You have inspected terraform.tfstate, understand why data source values appear there, and have marked sensitive outpu..."
+    }
+  ],
+  "achievementTriggers": []
+}

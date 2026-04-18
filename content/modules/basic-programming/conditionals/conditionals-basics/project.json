@@ -1,0 +1,32 @@
+{
+  "id": "basic-programming/conditionals/conditionals-basics",
+  "title": "Conditionals Basics",
+  "difficulty": "easy",
+  "xpReward": 100,
+  "scenario": "In ops and networking you constantly **branch** on conditions: Is utilization under threshold? Is the device reachable? Should we skip this check during maintenance?\n\nPython uses **if**, **elif**, and **else** for branching. You compare values with **comparison operators** (==, !=, <, >, <=, >=) and combine conditions with **logical operators** (and, or, not).\n\nIn this project you'll build a **threshold report** script: given a health score (0–100) from a simple check, it will print Pass/Fail, then a grade band, and optionally respect a maintenance override—the same pattern you'll reuse in the next module for real health-check reports.",
+  "objective": "Write a script that uses if/elif/else, comparisons, and at least one logical operator (and, or, or not) to implement a threshold report.\n\n**Definition of done:**\n- [[c]]conditions.py[[/c]] asks the user for at least one value using [[c]]input()[[/c]] and converts it to a number (e.g. health score 0–100).\n- The script contains an [[c]]if/elif/else[[/c]] chain that prints different outputs for different ranges (Pass/Fail and grade bands).\n- The script includes at least one condition using [[c]]and[[/c]], [[c]]or[[/c]], or [[c]]not[[/c]] (e.g. maintenance override).",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create** [[c]]conditions.py[[/c]]. Prompt the user for a **health score** (0–100)—e.g. a simple \"device health\" or \"link quality\" value—convert it to an int, and print **Pass** or **Fail**:\n\n- Pass if score is [[c]]>= 60[[/c]]\n- Otherwise Fail\n\nRun the script twice with different inputs to confirm both branches work.\n\nExample pattern for conversion (not a full solution):\n\n```python\nscore = int(input(\"Enter health score (0-100): \"))\n```",
+      "hint": "Indentation matters: the code under [[c]]if[[/c]] and [[c]]else[[/c]] must be indented (commonly 4 spaces).",
+      "checkText": "conditions.py prompts for a score, converts it, and uses if/else with a comparison."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Add [[c]]elif[[/c]] for multiple bands.** Extend your script to print a **grade** based on the score so you can quickly see how good the value is:\n\n- A: 90–100\n- B: 80–89\n- C: 70–79\n- F: below 70\n\nRun it and test at least three different inputs (e.g., 95, 85, 50).",
+      "hint": "Order matters: check highest ranges first so a 95 doesn't get caught by a lower threshold.",
+      "checkText": "conditions.py includes an if/elif/else chain that prints different outcomes."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Use a logical operator.** Add a second user input: **maintenance override** (y/n). When the user types [[c]]y[[/c]], treat it as \"we're in a maintenance window—don't fail on borderline values.\"\n\nUse [[c]]and[[/c]] or [[c]]or[[/c]] (or [[c]]not[[/c]]) in a condition. Example goal:\n- If the score is borderline (e.g., 58–59) **and** override is yes, treat as Pass.\n\nRun the script and test at least one case where the logical operator changes the outcome.",
+      "hint": "A simple y/n input can be converted to a boolean by checking if it equals \"y\" (case-insensitive).",
+      "checkText": "conditions.py uses at least one logical operator in a condition."
+    }
+  ],
+  "achievementTriggers": []
+}

@@ -1,0 +1,46 @@
+{
+  "id": "configuration-management/roles-templates-handlers/one-command-infrastructure",
+  "title": "One Command Infrastructure (Capstone)",
+  "difficulty": "hard",
+  "xpReward": 450,
+  "scenario": "Your [[c]]devops-lab[[/c]] repository has two complete, tested components: [[c]]foundry/[[/c]] Terraform code that provisions Proxmox VMs, and [[c]]steward/[[/c]] Ansible playbooks with roles that configure them. Right now you run these manually and separately. The goal of this capstone is to make the entire lab **reproducible from the repository alone**: clone devops-lab, provision with Terraform, update inventory with the real IPs, run Ansible, and the lab is operational. This is the standard for professional infrastructure teams — the repo is the source of truth, and every VM is disposable because you can recreate it from code.",
+  "objective": "Run the full Terraform to inventory update to Ansible pipeline end-to-end, prove idempotency on the second run, document the rebuild process in the devops-lab README, and tag the Configuration Management milestone release.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Provision the lab with Terraform.** From [[c]]devops-lab/foundry/[[/c]], run:\n\n```bash\nterraform init\nterraform apply -var-file=env/dev.tfvars\n```\n\nType yes when prompted. After apply completes, capture the VM IPs:\n\n```bash\nterraform output\n```\n\nYou should see:\n\n```\nvm_ips = [\n  \"192.168.1.50\",\n  \"192.168.1.51\",\n]\n```\n\nFor JSON-formatted output:\n\n```bash\nterraform output -json vm_ips\n```\n\nVerify the VMs exist in your hypervisor UI. Verify SSH works to each:\n\n```bash\nssh -i ~/.ssh/id_ed25519 ubuntu@192.168.1.50 'hostname && python3 --version'\n```\n\nCloud-init should have installed Python (from the networking-and-bootstrapping project). If SSH fails, check: correct IP from terraform output, correct user, correct key path, and that cloud-init finished (wait 2 minutes after apply).",
+      "hint": "If terraform apply fails with a provider authentication error, check that VAULT_ADDR and VAULT_TOKEN (or Proxmox provider credentials) are exported in your current shell. Terraform reads these at runtime — they are not saved between sessions.",
+      "checkText": "terraform apply completes without errors. terraform output shows VM IPs. SSH to each VM succeeds."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Populate the Ansible inventory from Terraform output.** Ansible needs the real VM IPs in [[c]]steward/inventory/hosts.yml[[/c]]. Update it now with the IPs from terraform output. This is also the point where you transition from the initial [[c]]foundry[[/c]] group to [[c]]dev[[/c]] and [[c]]test[[/c]] environment groups:\n\n```yaml\nall:\n  children:\n    dev:\n      hosts:\n        foundry-1:\n          ansible_host: 192.168.1.50\n          ansible_user: ubuntu\n          ansible_ssh_private_key_file: ~/.ssh/id_ed25519\n        foundry-2:\n          ansible_host: 192.168.1.51\n          ansible_user: ubuntu\n          ansible_ssh_private_key_file: ~/.ssh/id_ed25519\n    test:\n      hosts: {}\n```\n\nVerify Ansible can reach all hosts:\n\n```bash\ncd steward/\nansible all -m ping\n```\n\nAll hosts should return [[c]]\"ping\": \"pong\"[[/c]]. If any host is unreachable, fix the IP before continuing — everything after depends on Ansible connectivity.\n\nCommit the updated inventory:\n\n```bash\ngit add steward/inventory/hosts.yml\ngit commit -m \"steward: update inventory with Terraform provisioned VM IPs\"\n```",
+      "hint": "If you have four VMs (test environment), put two in dev and two in test. The group_vars/dev.yml and group_vars/test.yml files you created earlier automatically apply to the correct group — do not hardcode environment-specific values in the inventory file itself.",
+      "checkText": "steward/inventory/hosts.yml has real IP addresses in dev and test groups. ansible all -m ping returns SUCCESS for all hosts."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Run site.yml and spot-check results.** From [[c]]steward/[[/c]], run the full playbook:\n\n```bash\nansible-playbook playbooks/site.yml\n```\n\nWatch the output. You should see each role's tasks execute: common role (packages, timezone), web role (nginx or your application role), and any other roles defined in the roles-templates-handlers projects.\n\nCount the CHANGED vs OK lines in the final play recap. Every task that ran for the first time shows CHANGED.\n\nSpot-check one VM via SSH:\n\n```bash\nssh ubuntu@192.168.1.50\n\n# Confirm packages installed by common role\ndpkg -l | grep curl\ndpkg -l | grep vim\n\n# Confirm service state\nsystemctl is-active nginx\nsystemctl is-enabled nginx\n\n# Confirm a templated config file\ncat /etc/nginx/sites-available/default | grep server_name\n```\n\nThe spot-check is not about mistrusting Ansible — it is about verifying your role logic is correct before calling the project done.",
+      "hint": "If ansible-playbook fails with 'Missing sudo password', ensure the ubuntu user has passwordless sudo (cloud-init should have configured this). Check with: ssh ubuntu@IP 'sudo id'.",
+      "checkText": "ansible-playbook site.yml completes with no FAILED tasks. Spot-check on one VM confirms packages, services, and config files are as expected."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Prove idempotency by running site.yml a second time.** The defining property of good Ansible code is idempotency: running the same playbook twice produces the same result, and the second run makes zero changes.\n\n```bash\nansible-playbook playbooks/site.yml\n```\n\nIn the final play recap, the **changed** column for every host should show [[c]]changed=0[[/c]]. If any tasks show CHANGED on the second run, your roles are not idempotent.\n\nCommon non-idempotent patterns and fixes:\n\n- **A shell task always runs**: replace [[c]]shell:[[/c]] with a proper module (apt, copy, file) that checks current state. If you must use shell, add [[c]]creates:[[/c]] or [[c]]changed_when: false[[/c]].\n- **A service is always restarted**: use [[c]]state: started[[/c]] not [[c]]state: restarted[[/c]] unless a handler triggers it.\n- **A config file always changes**: check if your template contains timestamps or machine-specific data that differs each run.\n\nFor each non-idempotent task found, fix the role, re-run the playbook, and confirm [[c]]changed=0[[/c]]. Idempotency is the difference between a playbook you can safely re-run in production and one you are afraid to touch.",
+      "hint": "Quick idempotency test: `ansible-playbook site.yml | tail -20`. Any host showing changed=0 in the recap is idempotent. changed>0 on a re-run means a task is not properly checking current state before acting.",
+      "checkText": "Second run of ansible-playbook site.yml shows changed=0 for all hosts. Every task reports OK, not CHANGED."
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Document the rebuild process and tag the milestone.** Update [[c]]devops-lab/README.md[[/c]] — replace the 'How to Rebuild the Lab' section:\n\n```markdown\n## How to Rebuild the Lab\n\n### Prerequisites\n- Proxmox (or vSphere) with a Ubuntu 22.04 cloud-init template\n- SSH key at `~/.ssh/id_ed25519` installed on the Proxmox template user\n- Vault running with credentials loaded (see sentinel/README.md)\n- Ansible control machine with Python 3 and Ansible 8+\n\n### Rebuild Steps\n\n```bash\n# 1. Clone the repo\ngit clone git@github.com:YOUR_USERNAME/devops-lab.git\ncd devops-lab\n\n# 2. Provision infrastructure\ncd foundry/\nterraform init\nterraform apply -var-file=env/dev.tfvars\nterraform output vm_ips  # copy the IPs for the next step\n\n# 3. Update Ansible inventory with the VM IPs from step 2\n# Edit steward/inventory/hosts.yml\n\n# 4. Configure the VMs\ncd ../steward/\nansible all -m ping       # verify connectivity first\nansible-playbook playbooks/site.yml\n\n# 5. Verify\n# SSH to a VM and spot-check packages, services, and configs\n```\n\n### Current Lab Topology (v0.3.0)\n- 2 VMs in the dev group (foundry/ with env/dev.tfvars)\n- Common role: curl, wget, vim, python3, timezone UTC\n- Web role: nginx (dev group only)\n```\n\nCommit, tag, and push:\n\n```bash\ngit add README.md steward/\ngit commit -m \"docs: update README with full rebuild instructions for v0.3.0\"\ngit tag -a v0.3.0 -m \"DevOps Lab v0.3.0 - Configuration Management complete\"\ngit push origin main\ngit push origin v0.3.0\n```\n\nCreate a GitHub Release for v0.3.0 listing what was added in this module.",
+      "hint": "The rebuild instructions should work for someone who has never seen this repo before. Test them mentally: can someone follow these steps from a fresh machine with only the prerequisites listed? If yes, the documentation is complete.",
+      "checkText": "README has accurate rebuild instructions. v0.3.0 tag pushed. GitHub Release created."
+    }
+  ],
+  "achievementTriggers": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "provisioning/terraform-resources/parameterize-compute-image",
+  "title": "Parameterize Compute and Image",
+  "difficulty": "medium",
+  "xpReward": 300,
+  "scenario": "Your [[c]]foundry/[[/c]] directory in [[c]]devops-lab[[/c]] creates VMs, but they all use the same CPU, memory, and disk. A Zabbix monitoring server needs more memory than a lightweight test node. A CI runner needs more CPU. Instead of maintaining separate resource blocks for each type, you will make compute resources **variables** — the Proxmox VM resource stays the same, only the values change per deployment. Configuration over code: infrastructure behavior driven by a data file (.tfvars), not by rewriting resource blocks.",
+  "objective": "Add variables for CPU, memory, disk size, and OS image. Use terraform.tfvars to set different values. Run terraform plan and confirm the plan reflects variable values.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Add compute variables.** In [[c]]variables.tf[[/c]], add variables for the VM compute resources:\n\n```hcl\nvariable \"vm_cpu\" {\n  description = \"Number of CPU cores per VM\"\n  type        = number\n  default     = 1\n}\n\nvariable \"vm_memory\" {\n  description = \"Memory in MB per VM\"\n  type        = number\n  default     = 1024\n}\n\nvariable \"vm_disk_size\" {\n  description = \"Disk size in GB per VM\"\n  type        = number\n  default     = 20\n}\n\nvariable \"vm_image\" {\n  description = \"OS image identifier (provider-specific)\"\n  type        = string\n  default     = \"ubuntu-22.04\"\n}\n```\n\nGood variable design includes a [[c]]description[[/c]] (so anyone reading knows what it does), a [[c]]type[[/c]] (so Terraform catches wrong inputs), and a sensible [[c]]default[[/c]] (so the config works without tfvars).",
+      "hint": "Types can be: string, number, bool, list(string), map(string), object({...}). Use the simplest type that fits.",
+      "checkText": "CPU, memory, disk, and image variables exist with types and defaults."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Use variables in the Proxmox VM resource.** In [[c]]main.tf[[/c]], replace any hardcoded compute values with variable references inside your [[c]]proxmox_virtual_environment_vm[[/c]] resource:\n\n```hcl\nresource \"proxmox_virtual_environment_vm\" \"foundry\" {\n  count     = var.vm_count\n  name      = \"${var.vm_name_prefix}-${count.index + 1}\"\n  node_name = var.proxmox_node\n\n  clone {\n    vm_id = var.vm_template_id\n  }\n\n  cpu {\n    cores = var.vm_cpu\n  }\n\n  memory {\n    dedicated = var.vm_memory\n  }\n\n  disk {\n    datastore_id = \"local-lvm\"\n    size         = var.vm_disk_size\n    interface    = \"scsi0\"\n  }\n\n  network_device {\n    bridge = var.vm_bridge\n  }\n\n  initialization {\n    ip_config {\n      ipv4 {\n        address = \"dhcp\"\n      }\n    }\n    user_account {\n      username = \"ubuntu\"\n      keys     = [var.vm_ssh_public_key]\n    }\n  }\n}\n```\n\n**vSphere alternative:** replace [[c]]proxmox_virtual_environment_vm[[/c]] with [[c]]vsphere_virtual_machine[[/c]] and map equivalent attributes: [[c]]num_cpus = var.vm_cpu[[/c]], [[c]]memory = var.vm_memory[[/c]], etc.\n\nThe principle is the same regardless of provider: no magic numbers in resource blocks. Run [[c]]terraform plan[[/c]] and confirm the plan shows VM resources using your variable values.",
+      "hint": "If you are using local_file as a practice provider, you can simulate this with content = \"CPU: ${var.vm_cpu}, MEM: ${var.vm_memory}\" to see variable interpolation in action.",
+      "checkText": "VM resource references var.vm_cpu, var.vm_memory, etc."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Set values via tfvars.** In [[c]]terraform.tfvars[[/c]], set your desired values:\n\n```hcl\nvm_count     = 3\nvm_cpu       = 2\nvm_memory    = 2048\nvm_disk_size = 30\nvm_image     = \"ubuntu-22.04\"\n```\n\nRun [[c]]terraform plan[[/c]]. The plan output should show the VM resources with your tfvars values, not the defaults. Try changing [[c]]vm_cpu = 4[[/c]] and running plan again — you should see Terraform wanting to update the existing VMs (or recreate them, depending on the provider). This is **inputs drive infrastructure**: you edit a data file, not code, to change specifications.",
+      "hint": "Some providers update VMs in-place when CPU/memory changes; others force recreation. The plan always shows you what will happen before you commit.",
+      "checkText": "terraform plan shows VM resources using values from terraform.tfvars."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Add validation (optional but recommended).** Terraform supports input validation. Add rules to catch bad inputs early:\n\n```hcl\nvariable \"vm_cpu\" {\n  description = \"Number of CPU cores per VM\"\n  type        = number\n  default     = 1\n  validation {\n    condition     = var.vm_cpu >= 1 && var.vm_cpu <= 8\n    error_message = \"CPU must be between 1 and 8.\"\n  }\n}\n\nvariable \"vm_memory\" {\n  description = \"Memory in MB per VM\"\n  type        = number\n  default     = 1024\n  validation {\n    condition     = var.vm_memory >= 512\n    error_message = \"Memory must be at least 512 MB.\"\n  }\n}\n```\n\nTest by setting [[c]]vm_cpu = 0[[/c]] in tfvars and running [[c]]terraform plan[[/c]] — it should fail with your error message. This prevents misconfiguration before any infrastructure is touched.",
+      "hint": "Validation blocks run during plan, before any changes are made. They are like pre-flight checks.",
+      "checkText": "Setting an invalid value causes terraform plan to fail with a clear error."
+    }
+  ],
+  "achievementTriggers": []
+}

@@ -1,0 +1,25 @@
+{
+  "id": "bash-powershell/bash-files-processes/top-processes",
+  "title": "Top 5 CPU/Memory Processes",
+  "difficulty": "medium",
+  "xpReward": 250,
+  "scenario": "When something is slow or unresponsive, you need to see which processes are using CPU and memory—often before escalating to another team. OpsBuddy should show the top 5 processes by CPU and by memory so operators can spot resource hogs. Use ps and sort; optionally add a 'terminate by PID' flow with read and kill.",
+  "objective": "Display top 5 CPU and top 5 memory processes using ps (and sort/head). Optionally prompt for a PID and kill it after confirmation.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "Print 'Top 5 by CPU' and run ps aux (or ps -eo pid,pcpu,pmem,comm) sorted by CPU (sort -k3 -rn), then head -6 (header + 5). Do the same for memory (sort by PMEM).",
+      "hint": "ps aux --sort=-%cpu | head -6 ; ps aux --sort=-%mem | head -6. On macOS: ps aux -r | head -6.",
+      "checkText": "Script shows top 5 by CPU and by memory"
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "(Optional) Add a prompt: 'Enter PID to terminate (or Enter to skip): '. Read PID; if not empty, run kill -TERM $PID and echo 'Sent SIGTERM to <pid>'. Do not use kill -9 by default.",
+      "hint": "read -p 'Enter PID to terminate: ' pid; [[ -n \"$pid\" ]] && kill -TERM \"$pid\" && echo \"Sent SIGTERM to $pid\"",
+      "checkText": "Optional: user can enter PID and script sends SIGTERM"
+    }
+  ],
+  "achievementTriggers": []
+}

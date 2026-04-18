@@ -1,0 +1,32 @@
+{
+  "id": "configuration-management/ansible-architecture/first-connection",
+  "title": "First Connection to Terraform VM",
+  "difficulty": "easy",
+  "xpReward": 200,
+  "scenario": "Your Foundry VMs are up and reachable — run [[c]]terraform output[[/c]] from [[c]]foundry/[[/c]] to get their IP addresses. Your [[c]]devops-lab[[/c]] repository has a [[c]]steward/[[/c]] directory waiting for the Ansible code that will configure those VMs. Ansible is agentless: it connects over SSH, runs tasks on the remote machine, and reports back — no agent to install. You give it an **inventory** (a list of hosts, like a list of devices) and SSH access. In this project you will create the standard Ansible layout (steward/, ansible.cfg, inventory), add your VM(s) from Terraform to the inventory, and run the **ping** module to confirm Ansible can reach them. Once ping works, you are ready to run playbooks that apply configuration to all hosts.",
+  "objective": "Create the steward directory structure with ansible.cfg and inventory. Add at least one host (a VM you can SSH into, e.g. from Terraform). Run ansible -m ping and confirm all hosts return pong.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create the project layout.** Create a directory named [[c]]steward[[/c]] and [[c]]cd[[/c]] into it. Create [[c]]ansible.cfg[[/c]] with at least:\n\n```ini\n[defaults]\ninventory = inventory/hosts.yml\n```\n\nThis tells Ansible where to find the inventory. Create the file [[c]]inventory/hosts.yml[[/c]]. The inventory lists the hosts Ansible will manage. You can use a YAML list or the classic INI style; for YAML:\n\n```yaml\nall:\n  children:\n    foundry:\n      hosts:\n        vm1:\n          ansible_host: 192.168.1.10\n```\n\nReplace the IP with your VM's IP (from Terraform output or a static test host). If you use a non-default SSH user or key, add [[c]]ansible_user: ubuntu[[/c]] and [[c]]ansible_ssh_private_key_file: /path/to/key[[/c]] under the host or under a group.\n\nName this initial group [[c]]foundry[[/c]] to match your Terraform project. The full inventory at this stage:\n\n```yaml\nall:\n  children:\n    foundry:\n      hosts:\n        foundry-1:\n          ansible_host: 192.168.1.50\n          ansible_user: ubuntu\n          ansible_ssh_private_key_file: ~/.ssh/id_ed25519\n```\n\nGet the VM IP from Terraform output: [[c]]terraform -chdir=../foundry output vm_ips[[/c]] (adjust the path to your foundry directory). As your lab grows to multiple environments, you will split this [[c]]foundry[[/c]] group into [[c]]dev[[/c]] and [[c]]test[[/c]] groups in the Environment Config project — one group for dev VMs and one for test VMs. For now, a single [[c]]foundry[[/c]] group covering all VMs is the correct starting structure.",
+      "hint": "Inventory can be inventory/hosts.yml (YAML) or inventory/hosts (INI). ansible_host is the real IP; the key under hosts is the name Ansible uses.",
+      "checkText": "steward/ exists with ansible.cfg and inventory/hosts.yml."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Verify SSH access.** Before using Ansible, confirm you can SSH to the host manually: [[c]]ssh -i /path/to/key ubuntu@192.168.1.10[[/c]] (or your user and IP). If you use a key, ensure the key path and user are in the inventory so Ansible can connect. If you don't have a VM yet, you can use [[c]]localhost[[/c]] in the inventory and set [[c]]ansible_connection: local[[/c]] so Ansible runs commands locally — that still proves the setup works.",
+      "hint": "Test: ssh user@ip. For local: ansible_connection: local and ansible_host: 127.0.0.1.",
+      "checkText": "You can SSH to the host or use localhost."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Run the ping module.** From the steward/ directory run:\n\n```\nansible foundry -m ping\n```\n\n(Replace [[c]]foundry[[/c]] with your group name if different.) You should see output like:\n\n```\nvm1 | SUCCESS => { \"changed\": false, \"ping\": \"pong\" }\n```\n\nSUCCESS and 'pong' mean Ansible reached the host and the host responded. If you see 'UNREACHABLE', check: inventory IP, SSH key path, SSH user, and that the host is reachable (ping, firewall). Once ping works, Ansible can run any module (shell, copy, apt, etc.) on that host.",
+      "hint": "ansible <group> -m <module> runs a module on all hosts in the group. ping is the connectivity test.",
+      "checkText": "ansible foundry -m ping returns SUCCESS and pong."
+    }
+  ],
+  "achievementTriggers": []
+}

@@ -1,0 +1,66 @@
+{
+  "id": "docker/docker-images/write-your-first-dockerfile",
+  "title": "Write Your First Dockerfile",
+  "difficulty": "medium",
+  "xpReward": 250,
+  "scenario": "Your OpsBuddy script (from the Bash module) runs great on your machine. Your team wants to ship it as a Docker image so it runs identically everywhere without installing Python or Bash dependencies. Time to write your first Dockerfile.",
+  "objective": "Write a Dockerfile for a Python script, build it, run it, and understand how layers work.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create the app source.** Under [[c]]shipyard/hello-docker/[[/c]], create [[c]]app.py[[/c]] that prints hostname, Python version, and current date using [[c]]socket[[/c]], [[c]]platform[[/c]], and [[c]]datetime[[/c]].",
+      "hint": "Keep the script small and deterministic so container output is easy to verify in CI logs later.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Python App Created",
+        "description": "app.py exists and prints host/runtime metadata when run locally."
+      }
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Write your first Dockerfile.** Add [[c]]Dockerfile[[/c]] with [[c]]FROM python:3.11-slim[[/c]], [[c]]WORKDIR /app[[/c]], [[c]]COPY . .[[/c]], and [[c]]CMD [\"python\", \"app.py\"][[/c]].",
+      "hint": "Use JSON-array form for CMD so signals are forwarded correctly in orchestrators like Kubernetes (Module 10).",
+      "validation": {
+        "type": "manual_check",
+        "value": "Dockerfile Authored",
+        "description": "Dockerfile builds a runnable image without syntax errors."
+      }
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Build the image.** Run [[c]]docker build -t shipyard-hello:v1.0 .[[/c]] from [[c]]shipyard/hello-docker/[[/c]], then check [[c]]docker image ls[[/c]].",
+      "hint": "The trailing [[c]].[[/c]] is the build context; run the command from the directory containing Dockerfile and app.py.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Image Build Success",
+        "description": "shipyard-hello:v1.0 appears in local image list."
+      }
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Run and verify output.** Execute [[c]]docker run --rm shipyard-hello:v1.0[[/c]] and verify the printed fields match your app logic.",
+      "hint": "[[c]]--rm[[/c]] keeps your local environment clean by deleting the container after it exits.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Container Output Verified",
+        "description": "Container prints hostname, Python version, and current date successfully."
+      }
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Inspect image layers.** Run [[c]]docker image history shipyard-hello:v1.0[[/c]] and identify the largest layer and why it exists.",
+      "hint": "Base image and package layers are usually the largest; app code layers are typically small.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Layer History Reviewed",
+        "description": "You identified which layer contributes most to image size and documented why."
+      }
+    }
+  ],
+  "achievementTriggers": []
+}

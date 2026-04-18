@@ -1,0 +1,46 @@
+{
+  "id": "monitoring/prometheus-fundamentals/prometheus-alertmanager-and-rules",
+  "title": "Alertmanager & Alerting Rules",
+  "difficulty": "medium",
+  "xpReward": 300,
+  "scenario": "You can see metrics in Prometheus but you cannot get notified when something is wrong without checking the UI yourself. Prometheus has a rules engine: you write PromQL-based conditions, and when a condition is true for a sustained period, Prometheus fires an alert. Alertmanager receives those alerts and handles routing — where to send them, when to suppress duplicates, and how to group related alerts. After this project, if a Foundry VM's CPU stays above 80% for five minutes or a host goes dark, an alert fires and appears in the Alertmanager UI.",
+  "objective": "Write CPU, memory, disk, and host-down alerting rules; install and configure Alertmanager; wire Prometheus and Alertmanager together; and trigger a real alert by consuming CPU on a Foundry VM.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Write alerting rules.** Create [[c]]alert_rules.yml[[/c]] alongside your [[c]]prometheus.yml[[/c]]:\n\n```yaml\ngroups:\n  - name: foundry-infrastructure\n    rules:\n\n      - alert: HostDown\n        expr: up == 0\n        for: 1m\n        labels:\n          severity: critical\n        annotations:\n          summary: \"Host {{ $labels.instance }} is down\"\n          description: \"{{ $labels.instance }} has been unreachable for more than 1 minute.\"\n\n      - alert: HighCPU\n        expr: |\n          100 - (avg by (instance) (\n            rate(node_cpu_seconds_total{mode=\"idle\"}[5m])\n          ) * 100) > 80\n        for: 5m\n        labels:\n          severity: warning\n        annotations:\n          summary: \"High CPU on {{ $labels.instance }}\"\n          description: \"CPU usage is {{ $value | printf \\\"%.1f\\\" }}% on {{ $labels.instance }}.\"\n\n      - alert: HighMemoryUsage\n        expr: |\n          (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85\n        for: 5m\n        labels:\n          severity: warning\n        annotations:\n          summary: \"High memory on {{ $labels.instance }}\"\n          description: \"Memory usage is {{ $value | printf \\\"%.1f\\\" }}% on {{ $labels.instance }}.\"\n\n      - alert: DiskAlmostFull\n        expr: |\n          (1 - (node_filesystem_avail_bytes{fstype!~\"tmpfs|overlay\"} /\n                node_filesystem_size_bytes{fstype!~\"tmpfs|overlay\"})) * 100 > 90\n        for: 10m\n        labels:\n          severity: warning\n        annotations:\n          summary: \"Disk almost full on {{ $labels.instance }}\"\n          description: \"Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} is {{ $value | printf \\\"%.1f\\\" }}% full.\"\n```\n\nStructure of each rule:\n- [[c]]expr[[/c]]: the PromQL condition that must be true to fire the alert\n- [[c]]for[[/c]]: how long the condition must stay true before firing (prevents flapping)\n- [[c]]labels[[/c]]: metadata attached to the alert, used for routing in Alertmanager\n- [[c]]annotations[[/c]]: human-readable details rendered in notification messages\n\nThe [[c]]{{ $labels.instance }}[[/c]] template pulls the target label from the metric.",
+      "hint": "HostDown fires when up == 0, meaning Prometheus cannot scrape the target. This catches crashed VMs, crashed Node Exporter, and network partitions. The for: 1m delay prevents false alerts from a single scrape timeout.",
+      "checkText": "alert_rules.yml created with HostDown, HighCPU, HighMemoryUsage, and DiskAlmostFull rules."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Load rules into Prometheus.** Add the [[c]]rule_files[[/c]] block to [[c]]prometheus.yml[[/c]]:\n\n```yaml\nglobal:\n  scrape_interval: 15s\n  evaluation_interval: 15s\n\nrule_files:\n  - 'alert_rules.yml'\n\nscrape_configs:\n  - job_name: prometheus\n    static_configs:\n      - targets: [ 'localhost:9090' ]\n  - job_name: node\n    static_configs:\n      - targets:\n          - 'localhost:9100'\n          - '192.168.1.50:9100'\n          - '192.168.1.51:9100'\n```\n\nReload or restart Prometheus. In the Prometheus UI go to **Status → Rules** — you should see the [[c]]foundry-infrastructure[[/c]] group with all four rules. Go to **Alerts** — all four alerts should appear in state [[c]]inactive[[/c]] (no violations currently). This confirms the rules loaded and evaluated successfully.",
+      "hint": "The evaluation_interval in global controls how often Prometheus evaluates rules. With 15s evaluation and for: 5m on HighCPU, the alert needs to stay true for approximately 20 consecutive evaluations before firing.",
+      "checkText": "Status → Rules shows the foundry-infrastructure group. All four rules appear in Alerts with state inactive."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Install and configure Alertmanager.** Download Alertmanager from prometheus.io. Create [[c]]alertmanager.yml[[/c]]:\n\n```yaml\nglobal:\n  resolve_timeout: 5m\n\nroute:\n  group_by: ['alertname', 'instance']\n  group_wait: 30s\n  group_interval: 5m\n  repeat_interval: 1h\n  receiver: 'lab-default'\n\nreceivers:\n  - name: 'lab-default'\n    webhook_configs: []\n\ninhibit_rules:\n  - source_match:\n      severity: 'critical'\n    target_match:\n      severity: 'warning'\n    equal: ['instance']\n```\n\nStart Alertmanager:\n\n```bash\n./alertmanager --config.file=alertmanager.yml --storage.path=/tmp/alertmanager-data\n```\n\nVerify the UI at [[c]]http://localhost:9093[[/c]] — you should see the dashboard with no active alerts.\n\nThe [[c]]inhibit_rules[[/c]] block is important: if a host goes down (critical HostDown alert), Alertmanager suppresses warning-severity CPU and memory alerts for that same host. You do not need to know a dead server has high memory — the host-down alert covers it.",
+      "hint": "Alertmanager persists alert state to disk. If you restart it, it reads previous state and does not re-send resolved alerts as new ones.",
+      "checkText": "Alertmanager running. http://localhost:9093 shows the UI. The inhibit_rules configuration is present."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Wire Alertmanager into Prometheus.** Add the [[c]]alerting[[/c]] block to [[c]]prometheus.yml[[/c]]:\n\n```yaml\nglobal:\n  scrape_interval: 15s\n  evaluation_interval: 15s\n\nalerting:\n  alertmanagers:\n    - static_configs:\n        - targets:\n            - 'localhost:9093'\n\nrule_files:\n  - 'alert_rules.yml'\n\nscrape_configs:\n  - job_name: prometheus\n    static_configs:\n      - targets: [ 'localhost:9090' ]\n  - job_name: node\n    static_configs:\n      - targets:\n          - 'localhost:9100'\n          - '192.168.1.50:9100'\n          - '192.168.1.51:9100'\n```\n\nReload Prometheus. Go to **Status → Runtime & Build Information** — under Alertmanagers you should see your Alertmanager listed as discovered. Go to **Status → Targets** — confirm all targets remain UP.\n\nThe pipeline is now complete: Prometheus evaluates rules → fires alerts to Alertmanager → Alertmanager routes them.",
+      "hint": "If Alertmanager does not appear under Status → Runtime, check it is running on port 9093. Use ss -tlnp | grep 9093 to confirm.",
+      "checkText": "prometheus.yml has the alerting block. Status → Runtime shows Alertmanager discovered. All targets remain UP."
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Trigger a real alert.** Generate high CPU on a Foundry VM. SSH to a VM and run:\n\n```bash\nsudo apt install -y stress\nsudo stress --cpu $(nproc) --timeout 480\n```\n\nWhile stress runs, watch the Prometheus UI:\n- **Expression browser**: run [[c]]100 - (avg by (instance)(rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))*100)[[/c]] — confirm CPU is above 80% on the stressed VM\n- **Alerts page**: after ~5 minutes of sustained high CPU, HighCPU moves from [[c]]inactive[[/c]] → [[c]]pending[[/c]] → [[c]]firing[[/c]]\n- **Alertmanager UI** at [[c]]http://localhost:9093[[/c]]: the firing alert should appear in the active alerts list\n\nAfter stress finishes, watch the alert return to [[c]]inactive[[/c]]. The resolve_timeout (5m) controls how long Alertmanager waits before considering an alert resolved.\n\nOptionally test HostDown: [[c]]sudo systemctl stop node_exporter[[/c]] on a Foundry VM, wait 1 minute, confirm the target goes DOWN and the HostDown alert fires. Restart it: [[c]]sudo systemctl start node_exporter[[/c]].",
+      "hint": "The HighCPU alert has for: 5m, meaning it must stay above 80% for 5 continuous minutes before firing. During this window it shows as pending. If CPU drops briefly, the timer resets. The stress --timeout 480 gives 8 minutes of continuous load — well past the threshold.",
+      "checkText": "The HighCPU alert fired in Prometheus and appeared in Alertmanager UI during the stress test. Alert resolved after stress finished."
+    }
+  ],
+  "achievementTriggers": []
+}

@@ -1,0 +1,32 @@
+{
+  "id": "provisioning/terraform-modules-envs/environments-tfvars",
+  "title": "Environments (dev/test tfvars)",
+  "difficulty": "medium",
+  "xpReward": 350,
+  "scenario": "Your [[c]]foundry/[[/c]] directory in [[c]]devops-lab[[/c]] can create VMs, but every [[c]]terraform apply[[/c]] uses the same settings. A real infrastructure needs at least two environments: a small **dev** environment (fewer VMs, less memory) for testing changes, and a larger **test** environment that mirrors production sizing. You will create [[c]]env/dev.tfvars[[/c]] and [[c]]env/test.tfvars[[/c]] so the same Terraform code deploys either environment depending on which [[c]]-var-file[[/c]] you pass. Same Foundry code, different parameters — this is how teams manage environment parity without maintaining separate codebases.",
+  "objective": "Create env/dev.tfvars and env/test.tfvars with different vm_count (and optionally cpu/memory). Apply with -var-file=env/dev.tfvars.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "Create an env/ directory. Add env/dev.tfvars with vm_count=2 and env/test.tfvars with vm_count=4 (and any other variables you use). These override defaults when you pass -var-file.",
+      "hint": "vm_count = 2 in dev, 4 in test",
+      "checkText": "env/dev and env/test tfvars exist"
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "Run terraform plan -var-file=env/dev.tfvars and confirm the plan shows 2 VMs; run plan -var-file=env/test.tfvars and confirm 4 VMs. Then run terraform apply -var-file=env/dev.tfvars (or test) and type yes. Your state reflects the environment you applied.",
+      "hint": "terraform apply -var-file=env/dev.tfvars",
+      "checkText": "Applied with env-specific tfvars"
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**A note on team state management.** Right now [[c]]terraform.tfstate[[/c]] lives on your machine. This works for a solo lab, but in a team environment it creates a serious problem: if two engineers run [[c]]terraform apply[[/c]] simultaneously, their state files diverge and Terraform loses track of what actually exists in infrastructure.\n\nThe solution is a **remote backend** — a shared, locked state file stored in a cloud service. The most common pattern for AWS teams:\n\n```hcl\nterraform {\n  backend \"s3\" {\n    bucket         = \"my-team-tfstate\"\n    key            = \"foundry/dev/terraform.tfstate\"\n    region         = \"us-east-1\"\n    dynamodb_table = \"terraform-state-lock\"\n  }\n}\n```\n\nThe [[c]]dynamodb_table[[/c]] entry enables **state locking** — when one [[c]]apply[[/c]] is in progress, Terraform writes a lock to DynamoDB. Any other [[c]]apply[[/c]] attempt reads the lock and waits or fails, preventing concurrent modification. Equivalent options exist for other platforms: GCS for Google Cloud, Azure Blob Storage, or Terraform Cloud for platform-agnostic teams.\n\nFor your [[c]]devops-lab[[/c]] solo lab, local state is fine. Add a comment to [[c]]foundry/versions.tf[[/c]] noting where the backend block would go if you joined a team, then commit.",
+      "hint": "You do not need to implement remote state for this lab. This task is about understanding why it matters so you are not surprised when a team requires it.",
+      "checkText": "You understand why remote state exists. A comment noting the backend pattern is added to versions.tf."
+    }
+  ],
+  "achievementTriggers": []
+}

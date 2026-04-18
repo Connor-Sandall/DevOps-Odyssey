@@ -1,0 +1,126 @@
+{
+  "id": "continuing-scripting",
+  "orderIndex": 12,
+  "requiredLevel": 11,
+  "title": "Continuing Scripting Education",
+  "description": "This section is about motivation to keep learning—not mastery. Each language has a clear objective and a small project you can build so you have a concrete goal and something to show for it. The projects are looser and shorter than the core modules: enough to read and write with confidence when you meet that language in the wild (Terraform, Jenkins, Kubernetes configs, Windows tooling, and more).",
+  "icon": "terminal",
+  "estimatedHours": 20,
+  "prerequisites": [
+    "basic-programming",
+    "bash-powershell",
+    "version-control",
+    "docker",
+    "provisioning",
+    "configuration-management",
+    "secrets-management",
+    "monitoring",
+    "logging",
+    "kubernetes",
+    "ci-cd"
+  ],
+  "subtopics": [
+    {
+      "id": "golang",
+      "title": "Go",
+      "description": "Objective: Feel comfortable reading Go and writing a small CLI that compiles to one binary. Small project: Build an ops report tool that prints hostname, time, and OS—then a simple HTTP health checker you can run from a cron job or pipeline.",
+      "order": 1,
+      "projects": [
+        "continuing-scripting/golang/ops-hello-go",
+        "continuing-scripting/golang/ops-report-go",
+        "continuing-scripting/golang/ops-http-check-go"
+      ]
+    },
+    {
+      "id": "yaml-mastery",
+      "title": "YAML Mastery",
+      "description": "Objective: Read and write YAML without guesswork—keys, lists, multiline strings, and common gotchas. Small project: Create valid playbook-style and Kubernetes-style YAML so you can edit Ansible vars and K8s manifests confidently.",
+      "order": 2,
+      "projects": [
+        "continuing-scripting/yaml-mastery/yaml-fundamentals",
+        "continuing-scripting/yaml-mastery/yaml-k8s-ansible-patterns"
+      ]
+    },
+    {
+      "id": "hcl-deep-dive",
+      "title": "HCL Deep Dive",
+      "description": "Objective: Write Terraform that uses expressions, locals, and modules instead of copy-paste. Small project: Refactor a config with locals and for expressions, then compose a small module so you can read and tweak real Terraform repos.",
+      "order": 3,
+      "projects": [
+        "continuing-scripting/hcl-deep-dive/hcl-expressions-locals",
+        "continuing-scripting/hcl-deep-dive/hcl-modules-composition"
+      ]
+    },
+    {
+      "id": "typescript",
+      "title": "TypeScript",
+      "description": "Objective: Run a Node/TypeScript CLI and read (or write) a simple custom GitHub Action. Small project: Build a small config validator or CLI, then a minimal GitHub Action so you can automate checks and contribute to JS/TS-based tooling.",
+      "order": 4,
+      "projects": [
+        "continuing-scripting/typescript/node-js-cli",
+        "continuing-scripting/typescript/typescript-config-validator",
+        "continuing-scripting/typescript/custom-github-action"
+      ]
+    },
+    {
+      "id": "groovy",
+      "title": "Groovy",
+      "description": "Objective: Read and edit Jenkinsfiles and Groovy shared libraries so Jenkins is not a black box. Small project: Write a Jenkinsfile with a few stages and validation steps, then (optionally) a tiny shared library so you can maintain pipeline-as-code.",
+      "order": 5,
+      "projects": [
+        "continuing-scripting/groovy/jenkinsfile-essentials",
+        "continuing-scripting/groovy/pipeline-shared-library"
+      ]
+    },
+    {
+      "id": "rust",
+      "title": "Rust",
+      "description": "Objective: Understand Rust's basics and why it shows up in modern CLI and infra tooling. Small project: Build a minimal CLI and a small inventory or config tool so you can read Rust-based projects and contribute simple utilities.",
+      "order": 6,
+      "projects": [
+        "continuing-scripting/rust/rust-cli-basics",
+        "continuing-scripting/rust/rust-inventory-tool"
+      ]
+    },
+    {
+      "id": "ruby",
+      "title": "Ruby",
+      "description": "Objective: Read Ruby in Chef, Vagrantfiles, and Rakefiles—variables, blocks, hashes, and YAML. Small project: Write a script that reads a YAML inventory and prints a simple report, then a Rakefile with a validate task so you recognize real-world Ruby patterns.",
+      "order": 7,
+      "projects": [
+        "continuing-scripting/ruby/ruby-automation-basics",
+        "continuing-scripting/ruby/ruby-dsl-mindset"
+      ]
+    },
+    {
+      "id": "java",
+      "title": "Java",
+      "description": "Objective: Read and run Java CLI and HTTP code so Jenkins plugins, Elasticsearch, and API clients are less opaque. Small project: Build a small CLI that accepts args and (optionally) calls an HTTP API, so you can follow Java-based tooling and make small changes.",
+      "order": 8,
+      "projects": [
+        "continuing-scripting/java/java-cli-basics",
+        "continuing-scripting/java/java-http-json"
+      ]
+    },
+    {
+      "id": "lua",
+      "title": "Lua",
+      "description": "Objective: Read and write Lua tables and functions so NGINX/Kong/Redis scripts and device automation make sense. Small project: Write a small script with tables and functions, then a policy or filter-style script so you can customize Kong or NGINX when you need to.",
+      "order": 9,
+      "projects": [
+        "continuing-scripting/lua/lua-fundamentals",
+        "continuing-scripting/lua/lua-policy-checker"
+      ]
+    },
+    {
+      "id": "csharp",
+      "title": "C#",
+      "description": "Objective: Run C# from the command line and read config/API code so Windows and Azure tooling are approachable. Small project: Build a small CLI and a config reader (e.g. JSON) so you can automate or inspect Windows/Azure workflows when you meet them.",
+      "order": 10,
+      "projects": [
+        "continuing-scripting/csharp/csharp-cli-basics",
+        "continuing-scripting/csharp/csharp-config-sync"
+      ]
+    }
+  ]
+}

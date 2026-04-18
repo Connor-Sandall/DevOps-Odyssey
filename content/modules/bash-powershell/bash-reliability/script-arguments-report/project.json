@@ -1,0 +1,25 @@
+{
+  "id": "bash-powershell/bash-reliability/script-arguments-report",
+  "title": "opsbuddy.sh --report --logs /path",
+  "difficulty": "medium",
+  "xpReward": 250,
+  "scenario": "Running OpsBuddy with --report or --logs /path lets you automate it from a scheduler or another script instead of typing interactively. OpsBuddy should support flags and arguments like --report and --logs /var/log/syslog so it can be run non-interactively. You'll use $1, $2, $@, $#, and optionally getopts to parse arguments.",
+  "objective": "Parse --report, --logs <path>, and similar options; set variables (e.g. REPORT_MODE=1, LOG_PATH=/var/log/syslog); run the appropriate action (e.g. generate report, scan logs).",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "Loop through arguments: for arg in \"$@\"; do case $arg in --report) REPORT=1;; --logs) shift; LOG_PATH=$1;; esac; done. Or use getopts with short options: -r for report, -l for logs (e.g. -l /var/log/syslog).",
+      "hint": "while [[ $# -gt 0 ]]; do case $1 in --report) REPORT=1;; --logs) LOG_PATH=$2; shift 2;; *) shift;; esac; done",
+      "checkText": "Script parses --report and --logs path"
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "When --report is set, run your report logic (sys_info + disk_check + log_scan if LOG_PATH set) and prepare for writing to a file in the next project. When --logs is set, use LOG_PATH in log_scan.",
+      "hint": "[[ -n \"$REPORT\" ]] && { sys_info; disk_check; [[ -n \"$LOG_PATH\" ]] && log_scan \"$LOG_PATH\"; }",
+      "checkText": "Script runs report and/or log scan from args"
+    }
+  ],
+  "achievementTriggers": []
+}

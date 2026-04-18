@@ -1,0 +1,82 @@
+{
+  "id": "secrets-management",
+  "orderIndex": 7,
+  "requiredLevel": 6,
+  "title": "Secrets Management",
+  "description": "Project Sentinel: stop storing passwords and API keys in config files. HashiCorp Vault stores secrets and controls who can read them. Run Vault, use the KV engine, define policies and AppRole, then connect Terraform and Ansible so they pull credentials from Vault at runtime—no secrets in code or tfvars.",
+  "subtopics": [
+    {
+      "id": "vault-fundamentals",
+      "orderIndex": 1,
+      "title": "Vault Fundamentals and KV Secrets",
+      "description": "What Vault is and how to run it with a persistent file backend (not dev mode). Set VAULT_ADDR and VAULT_TOKEN, then enable the KV engine and store and retrieve your first secret via CLI.",
+      "projects": [
+        {
+          "id": "vault-server-online",
+          "title": "Vault Server Online",
+          "difficulty": "medium",
+          "xpReward": 250,
+          "description": "Install Vault, configure a file storage backend in devops-lab/sentinel/config/, initialize and unseal, set VAULT_ADDR and VAULT_TOKEN, run vault status and vault login. Commit config only — never keys."
+        },
+        {
+          "id": "first-secret-stored",
+          "title": "First Secret Stored (KV)",
+          "difficulty": "medium",
+          "xpReward": 250,
+          "description": "Enable KV v2, write a secret (e.g. db credentials) to a path, and read it back via CLI."
+        }
+      ]
+    },
+    {
+      "id": "policies-and-auth",
+      "orderIndex": 2,
+      "title": "Policies and Authentication",
+      "description": "Policies limit which paths a token can read. AppRole lets machines authenticate with role_id and secret_id for short-lived tokens instead of static passwords.",
+      "projects": [
+        {
+          "id": "least-privilege-policies",
+          "title": "Least Privilege Access (Policies)",
+          "difficulty": "hard",
+          "xpReward": 350,
+          "description": "Write policy files so Terraform only reads secret/terraform/* and Ansible only secret/ansible/*. Create tokens with those policies and verify restriction."
+        },
+        {
+          "id": "machine-authentication-approle",
+          "title": "Machine Authentication with AppRole",
+          "difficulty": "medium",
+          "xpReward": 300,
+          "description": "Enable AppRole, create a role with a policy, get role_id and secret_id, exchange for a short-lived token. Pattern used by Terraform and Ansible in later projects."
+        }
+      ]
+    },
+    {
+      "id": "vault-integrations",
+      "orderIndex": 3,
+      "title": "Vault Integration with Infrastructure Tools",
+      "description": "Terraform reads credentials from Vault at plan/apply time; Ansible retrieves secrets at playbook runtime. Full pipeline: both use AppRole and zero hardcoded secrets.",
+      "projects": [
+        {
+          "id": "terraform-uses-vault",
+          "title": "Terraform Uses Vault",
+          "difficulty": "hard",
+          "xpReward": 400,
+          "description": "Store credentials in Vault; use the Vault provider and data source in Terraform to read them at plan time. No secrets in .tfvars or code."
+        },
+        {
+          "id": "ansible-uses-vault",
+          "title": "Ansible Uses Vault",
+          "difficulty": "hard",
+          "xpReward": 400,
+          "description": "Use the community.hashi_vault lookup so Ansible fetches secrets from Vault at runtime. No passwords in group_vars or YAML files."
+        },
+        {
+          "id": "full-secure-pipeline",
+          "title": "Full Secure Pipeline",
+          "difficulty": "hard",
+          "xpReward": 450,
+          "description": "Terraform and Ansible each authenticate via AppRole and read only their secrets. Run apply plus playbook; audit that no credentials exist in any file."
+        }
+      ]
+    }
+  ]
+}

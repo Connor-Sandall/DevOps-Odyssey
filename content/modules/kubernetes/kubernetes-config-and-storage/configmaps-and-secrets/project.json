@@ -1,0 +1,66 @@
+{
+  "id": "kubernetes/kubernetes-config-and-storage/configmaps-and-secrets",
+  "title": "ConfigMaps, Secrets, and Persistent Storage",
+  "difficulty": "hard",
+  "xpReward": 350,
+  "scenario": "Your Shipyard app currently has no configuration — the database URL, API keys, and environment name are baked into the image. This breaks the 12-factor app principle: config must be separate from code. Kubernetes ConfigMaps handle non-sensitive config. Kubernetes Secrets handle sensitive data. PersistentVolumeClaims give a database somewhere to store its data. You will also compare K8s Secrets to Vault (Sentinel, Module 7) to understand why Vault is still preferred for production secrets.",
+  "objective": "Externalize app configuration into ConfigMaps and Secrets, add persistent storage with a PVC.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create ConfigMap-driven app config.** Add [[c]]fleet/app-config.yaml[[/c]] with [[c]]APP_ENV=production[[/c]] and [[c]]LOG_LEVEL=info[[/c]], then wire it into Shipyard Deployment via [[c]]envFrom[[/c]].",
+      "hint": "ConfigMaps are ideal for non-secret runtime settings that differ across environments.",
+      "validation": {
+        "type": "manual_check",
+        "value": "ConfigMap Injected",
+        "description": "Pod environment includes APP_ENV and LOG_LEVEL from ConfigMap."
+      }
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Create Kubernetes Secret and document limitation.** Add [[c]]fleet/app-secret.yaml[[/c]] with fake [[c]]DB_PASSWORD[[/c]], mount as env var, and include a comment that K8s Secrets are base64-encoded, not encrypted-at-rest by default.",
+      "hint": "This is the bridge to Sentinel: Vault remains preferred for audited, rotated, dynamic secrets.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Secret Injected And Explained",
+        "description": "Deployment consumes Secret and documentation explains K8s Secret vs Vault tradeoff."
+      }
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Add persistent database storage.** Create [[c]]fleet/db-pvc.yaml[[/c]] requesting 1Gi and deploy PostgreSQL manifest mounting it at [[c]]/var/lib/postgresql/data[[/c]].",
+      "hint": "PVC decouples pod lifecycle from data lifecycle, similar to Docker named volumes but at cluster level.",
+      "validation": {
+        "type": "manual_check",
+        "value": "PVC Bound",
+        "description": "PVC reaches Bound state and database pod mounts it successfully."
+      }
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Validate persistence through pod recreation.** Insert test data into PostgreSQL, delete pod, wait for replacement, then confirm data remains.",
+      "hint": "If data disappears, verify mount path and claim reference names exactly match.",
+      "validation": {
+        "type": "manual_check",
+        "value": "State Survives Restart",
+        "description": "Data remains after pod replacement, proving persistent storage is functioning."
+      }
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Commit and document secrets strategy.** Commit all manifests and add a [[c]]Secrets vs Vault[[/c]] section to [[c]]fleet/README.md[[/c]].",
+      "hint": "Call out when K8s Secrets are acceptable and when Sentinel/Vault should be mandatory.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Storage And Secrets Docs",
+        "description": "Committed files include ConfigMap/Secret/PVC and README comparison section."
+      }
+    }
+  ],
+  "achievementTriggers": []
+}

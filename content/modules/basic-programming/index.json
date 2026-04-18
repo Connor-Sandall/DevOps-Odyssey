@@ -1,0 +1,157 @@
+{
+  "id": "basic-programming",
+  "title": "Basic Programming",
+  "description": "Learn Python from zero: running scripts, variables, data types, control flow, functions, and then modules and file I/O.",
+  "subtopics": [
+    {
+      "id": "hello-python",
+      "orderIndex": 0,
+      "title": "Hello Python",
+      "description": "Run Python in your editor, use print(), and write comments.",
+      "projects": [
+        {
+          "id": "hello-python",
+          "title": "Hello Python",
+          "difficulty": "easy",
+          "xpReward": 50,
+          "description": "Run your first script, use print() and comments."
+        }
+      ]
+    },
+    {
+      "id": "variables",
+      "orderIndex": 1,
+      "title": "Variables",
+      "description": "Naming rules, assignment, reassignment, and scope basics.",
+      "projects": [
+        {
+          "id": "variables-basics",
+          "title": "Variables Basics",
+          "difficulty": "easy",
+          "xpReward": 50,
+          "description": "Create variables, follow naming rules, and reassign values."
+        }
+      ]
+    },
+    {
+      "id": "data-types",
+      "orderIndex": 2,
+      "title": "Data Types",
+      "description": "Numbers (int, float), strings, booleans, and None.",
+      "projects": [
+        {
+          "id": "data-types-basics",
+          "title": "Data Types Basics",
+          "difficulty": "easy",
+          "xpReward": 75,
+          "description": "Work with int, float, str, bool, and None."
+        }
+      ]
+    },
+    {
+      "id": "working-with-data",
+      "orderIndex": 3,
+      "title": "Working With Data",
+      "description": "Type conversion, operators, string operations, and input().",
+      "projects": [
+        {
+          "id": "operators-and-input",
+          "title": "Operators and Input",
+          "difficulty": "easy",
+          "xpReward": 75,
+          "description": "Build a subnet/range helper with input(), conversion, and operators."
+        }
+      ]
+    },
+    {
+      "id": "conditionals",
+      "orderIndex": 4,
+      "title": "Conditionals",
+      "description": "if, elif, else; comparison and logical operators.",
+      "projects": [
+        {
+          "id": "conditionals-basics",
+          "title": "Conditionals Basics",
+          "difficulty": "easy",
+          "xpReward": 100,
+          "description": "Threshold report: Pass/Fail and grade bands with if/elif/else and logical operators."
+        }
+      ]
+    },
+    {
+      "id": "loops",
+      "orderIndex": 5,
+      "title": "Loops",
+      "description": "for loops, while loops, break and continue.",
+      "projects": [
+        {
+          "id": "loops-basics",
+          "title": "Loops Basics",
+          "difficulty": "easy",
+          "xpReward": 100,
+          "description": "Ops command loop: while + 'check N' with for/range; break and continue."
+        }
+      ]
+    },
+    {
+      "id": "functions",
+      "orderIndex": 6,
+      "title": "Functions",
+      "description": "def, parameters, arguments, return values, scope.",
+      "projects": [
+        {
+          "id": "functions-basics",
+          "title": "Functions Basics",
+          "difficulty": "medium",
+          "xpReward": 125,
+          "description": "Define functions, pass arguments, and return values."
+        }
+      ]
+    },
+    {
+      "id": "modules-and-packages",
+      "orderIndex": 7,
+      "title": "Modules & Packages",
+      "description": "Import built-in modules, use pip, import styles.",
+      "projects": [
+        {
+          "id": "imports-and-pip",
+          "title": "Imports and pip",
+          "difficulty": "medium",
+          "xpReward": 125,
+          "description": "Use math, random, os; install packages with pip."
+        }
+      ]
+    },
+    {
+      "id": "working-with-files",
+      "orderIndex": 8,
+      "title": "Working With Files",
+      "description": "Read/write files, try/except, lists and dictionaries.",
+      "projects": [
+        {
+          "id": "files-and-error-handling",
+          "title": "Files and Error Handling",
+          "difficulty": "medium",
+          "xpReward": 150,
+          "description": "Read and write .txt/.csv, handle errors, use lists and dicts."
+        }
+      ]
+    },
+    {
+      "id": "practical-libraries",
+      "orderIndex": 9,
+      "title": "Practical Libraries",
+      "description": "datetime, json, requests, pandas basics.",
+      "projects": [
+        {
+          "id": "datetime-json-requests",
+          "title": "datetime, json, and requests",
+          "difficulty": "medium",
+          "xpReward": 150,
+          "description": "Work with dates, JSON data, and web requests."
+        }
+      ]
+    }
+  ]
+}

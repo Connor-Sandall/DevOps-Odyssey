@@ -1,0 +1,55 @@
+{
+  "id": "kubernetes/kubernetes-networking/services-and-ingress",
+  "title": "Services and Ingress",
+  "difficulty": "medium",
+  "xpReward": 300,
+  "scenario": "Your Shipyard app uses NodePort — which works, but NodePort requires users to know the specific port (32xxx). In production, traffic comes in on port 80/443 and routes to the right service based on hostname or path. The Ingress resource is a reverse proxy inside Kubernetes that replaces NodePort for external traffic.",
+  "objective": "Understand ClusterIP vs NodePort vs LoadBalancer, install an Ingress controller, and route traffic by hostname.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Switch service to internal-only.** Convert Shipyard Service from NodePort to ClusterIP and confirm external access stops.",
+      "hint": "ClusterIP is the default service type and is reachable only from inside the cluster network.",
+      "validation": {
+        "type": "manual_check",
+        "value": "ClusterIP Conversion",
+        "description": "Service is internal-only and no longer directly reachable via node port."
+      }
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Install Ingress controller.** Apply NGINX Ingress manifest for your k3s-compatible release and wait until controller pods are Ready.",
+      "hint": "Controller readiness is mandatory before testing any Ingress routes; otherwise requests fail silently.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Ingress Controller Ready",
+        "description": "Ingress controller pods are Running/Ready in cluster."
+      }
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Create Shipyard host route.** Write [[c]]fleet/shipyard-ingress.yaml[[/c]] routing [[c]]shipyard.local[[/c]] to Shipyard service, update local hosts file to VM IP, and verify browser access by hostname.",
+      "hint": "Ingress routes by Host header; hosts file is the fastest local DNS override for lab environments.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Primary Ingress Route",
+        "description": "shipyard.local resolves and serves the expected Shipyard app."
+      }
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Add second routed service.** Deploy [[c]]httpd:alpine[[/c]] as [[c]]fleet/v2-deployment.yaml[[/c]] and add an Ingress rule for [[c]]v2.local[[/c]], then verify both hosts route correctly and commit all YAML.",
+      "hint": "Testing multiple hosts confirms you understand Ingress routing behavior, not just single-service setup.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Multi-Host Ingress",
+        "description": "shipyard.local and v2.local both resolve to correct backends via Ingress."
+      }
+    }
+  ],
+  "achievementTriggers": []
+}

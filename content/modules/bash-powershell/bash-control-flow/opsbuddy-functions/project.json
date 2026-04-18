@@ -1,0 +1,32 @@
+{
+  "id": "bash-powershell/bash-control-flow/opsbuddy-functions",
+  "title": "Turn Features into Functions",
+  "difficulty": "medium",
+  "xpReward": 200,
+  "scenario": "Putting each capability in a function keeps the script maintainable and lets you run one task from the menu or from arguments. Refactor OpsBuddy so each capability lives in a function: sys_info, disk_check, log_scan. Use local variables where appropriate and return status codes so the main script can branch on success/failure.",
+  "objective": "Define functions sys_info, disk_check, and log_scan; call them from the main flow; use local and return exit codes.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "Define function sys_info that prints hostname, user, date, uptime (and optionally memory/CPU summary). Use local for any helper variables. End with return 0.",
+      "hint": "sys_info() { local h=$(hostname); echo \"Host: $h\"; ...; return 0; }",
+      "checkText": "sys_info function exists and prints system info"
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "Define disk_check that runs df and optionally du for top directories. Define log_scan that takes a path and counts errors. Both return 0 on success.",
+      "hint": "disk_check() { ...; return 0; }; log_scan() { local path=$1; ...; return 0; }",
+      "checkText": "disk_check and log_scan functions implemented"
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "In the main script, use the user's choice (from the welcome prompt) to call the right function: e.g. 1 -> sys_info, 2 -> disk_check, 3 -> log_scan. Call the chosen function and check $? if you want to act on failure.",
+      "hint": "case $choice in 1) sys_info;; 2) disk_check;; 3) log_scan \"$logpath\";; esac",
+      "checkText": "Menu triggers correct function"
+    }
+  ],
+  "achievementTriggers": []
+}

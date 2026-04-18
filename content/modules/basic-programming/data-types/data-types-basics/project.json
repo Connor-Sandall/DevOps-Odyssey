@@ -1,0 +1,32 @@
+{
+  "id": "basic-programming/data-types/data-types-basics",
+  "title": "Data Types Basics",
+  "difficulty": "easy",
+  "xpReward": 75,
+  "scenario": "Python has built-in **data types**: numbers (int, float), **strings** (text in quotes), **booleans** ([[c]]True[[/c]] / [[c]]False[[/c]]), and **None** (meaning “no value”). In network and ops scripts you'll use ints for port numbers and counts, floats for utilization, strings for hostnames and IPs, and booleans for flags like \"is up\". Knowing the type helps you avoid errors and use the right operations.",
+  "objective": "Create values of different types, use [[c]]type()[[/c]] to inspect them, and use **None** where a value is missing.\n\n**Definition of done:**\n- [[c]]types.py[[/c]] defines at least one value of each: int, float, str, bool, and None.\n- The script prints each value and its type using [[c]]type()[[/c]] (so you can see output like [[c]]25 <class 'int'>[[/c]]).",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create** [[c]]types.py[[/c]]. Define one of each: an **int**, a **float**, and a **string**.\n\nThen print each value and its type using [[c]]type()[[/c]]. Example of one line:\n\n```python\nprint(age, type(age))\n```\n\nRun the script. Your output should include three lines similar to:\n\n```text\n25 <class 'int'>\n5.9 <class 'float'>\nAlex <class 'str'>\n```",
+      "hint": "Integers have no decimal; floats do. Strings use quotes (single or double).",
+      "checkText": "types.py defines int/float/str values and prints values with type()."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Add a boolean** and **None**.\n\n- Make a boolean variable (True/False)\n- Make a variable set to [[c]]None[[/c]]\n- Print each value and its type\n\nRun the script. Your output should include lines similar to:\n\n```text\nFalse <class 'bool'>\nNone <class 'NoneType'>\n```",
+      "hint": "Use [[c]]True[[/c]] and [[c]]False[[/c]] without quotes. Use [[c]]None[[/c]] (no quotes) for “no value”.",
+      "checkText": "types.py includes a bool and None and prints their types."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Optional stretch (research):** Add one more line that combines a value with a type check, e.g. increment your int and confirm the type didn’t change.\n\nExample idea: add 1 to your int variable, then print it and its type again.",
+      "hint": "After [[c]]age = age + 1[[/c]], [[c]]type(age)[[/c]] should still be [[c]]int[[/c]].",
+      "checkText": "Increment an int and re-check type() output."
+    }
+  ],
+  "achievementTriggers": []
+}

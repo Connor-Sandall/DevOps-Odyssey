@@ -1,0 +1,46 @@
+{
+  "id": "ci-cd/github-actions/first-automated-pipeline",
+  "title": "First Automated Pipeline",
+  "difficulty": "easy",
+  "xpReward": 200,
+  "scenario": "Your [[c]]devops-lab[[/c]] repository on GitHub is the target. It already contains [[c]]foundry/[[/c]] Terraform code, [[c]]steward/[[/c]] Ansible playbooks, and [[c]]sentinel/[[/c]] Vault configuration. GitHub Actions will watch for changes to this repository and automatically validate them — so a syntax error in a Terraform file or an Ansible playbook is caught in CI before it can break your real infrastructure.",
+  "objective": "Create a GitHub Actions workflow file that triggers on push, checks out your repository, and runs a validation script. Push the workflow and confirm it executes successfully in the Actions tab.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "GitHub Actions looks for workflow files in a specific directory at the root of your repository. Create the directory [[c]].github/workflows/[[/c]] if it does not already exist. This directory name is mandatory — GitHub will not recognize workflow files placed anywhere else. Inside it, create a file named [[c]]ci.yml[[/c]]. The [[c]].github[[/c]] directory should sit alongside your existing files such as [[c]]README.md[[/c]], [[c]]terraform/[[/c]], or [[c]]playbooks/[[/c]].\n\nOn Linux or macOS you can run:\n```bash\nmkdir -p .github/workflows\ntouch .github/workflows/ci.yml\n```\n\nOn Windows (Git Bash or WSL) the same commands apply. Confirm the file exists before moving on.",
+      "hint": "The path must be exactly .github/workflows/ci.yml — not .github/workflow/ (singular) and not github/workflows/. GitHub is case-sensitive on this path.",
+      "checkText": "The directory .github/workflows/ exists in the repository root and ci.yml has been created inside it."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "Open [[c]].github/workflows/ci.yml[[/c]] and write the following workflow. Every field has a specific purpose: [[c]]name[[/c]] is the label shown in the GitHub UI, [[c]]on[[/c]] defines what events trigger the workflow, [[c]]jobs[[/c]] defines the units of work, [[c]]runs-on[[/c]] picks the runner (the machine that executes your steps), and [[c]]steps[[/c]] is the ordered list of commands.\n\n```yaml\nname: CI Validation\n\non:\n  push:\n    branches:\n      - main\n  pull_request:\n    branches:\n      - main\n\njobs:\n  validate:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Check out repository\n        uses: actions/checkout@v4\n\n      - name: Confirm repository contents\n        run: |\n          echo \"=== Repository structure ===\"\n          ls -la\n          echo \"=== Current branch ===\"\n          git branch --show-current\n\n      - name: Run basic validation\n        run: |\n          echo \"Validation started at $(date)\"\n          echo \"Running on host: $(hostname)\"\n          echo \"All checks passed.\"\n```\n\nSave the file. The [[c]]uses: actions/checkout@v4[[/c]] step is the standard way to pull your repository code onto the runner — without it, subsequent steps have no access to your files.",
+      "hint": "YAML is whitespace-sensitive. Use two spaces for indentation consistently. If the file fails to parse, GitHub will show a red warning icon on the Actions tab immediately after push.",
+      "checkText": "ci.yml contains the name, on, and jobs sections with at least the checkout step and one run step."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "Before pushing, take a moment to understand the four core concepts of GitHub Actions so you can read any workflow file you encounter in the field:\n\n- **Triggers** (the [[c]]on[[/c]] key): Define what event causes the workflow to run. Common triggers are [[c]]push[[/c]], [[c]]pull_request[[/c]], [[c]]schedule[[/c]], and [[c]]workflow_dispatch[[/c]] (manual button in the UI).\n- **Runners** ([[c]]runs-on[[/c]]): The virtual machine GitHub spins up to execute your job. [[c]]ubuntu-latest[[/c]] is the most common choice for infrastructure work. Runners are ephemeral — they are created fresh for each run and destroyed afterward.\n- **Jobs**: A workflow can contain multiple jobs. By default they run in parallel. You can force ordering with the [[c]]needs[[/c]] keyword.\n- **Steps**: Each step inside a job either runs a shell command ([[c]]run[[/c]]) or calls a reusable action ([[c]]uses[[/c]]). Steps inside a job share the same runner filesystem.\n\nIn your [[c]]ci.yml[[/c]], annotate each section with a YAML comment (lines starting with [[c]]#[[/c]]) explaining its purpose. For example:\n```yaml\n# Trigger: run this workflow on every push to main\non:\n  push:\n    branches:\n      - main\n```\nAdding comments is a professional habit that makes workflows maintainable for your teammates.",
+      "hint": "Comments in YAML start with #. They are ignored by GitHub Actions but invaluable for colleagues (and your future self) reading the file six months later.",
+      "checkText": "The ci.yml file contains at least one YAML comment explaining a section, demonstrating understanding of workflow stru..."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "Commit and push the workflow file to GitHub. GitHub will detect the new file in [[c]].github/workflows/[[/c]] and queue a run immediately.\n\n```bash\ngit add .github/workflows/ci.yml\ngit commit -m \"ci: add initial GitHub Actions validation workflow\"\ngit push origin main\n```\n\nOpen your repository in a browser and click the **Actions** tab. You should see a workflow run appear within a few seconds, labelled with your commit message. Click into it to see the job named [[c]]validate[[/c]], then click the job to expand the individual steps. Each step will show a green checkmark if it succeeded.\n\nIf the run shows a red X, click the failed step to read the error message. The most common first-time errors are YAML indentation mistakes or a branch name mismatch (the [[c]]branches[[/c]] filter must match the branch you pushed to).",
+      "hint": "If you pushed to a branch other than main (for example, master), update the branches filter in the on: section to match. Alternatively, push to the branch name you specified.",
+      "checkText": "The Actions tab shows a completed workflow run. The validate job is visible and all steps have a green checkmark."
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "Click into your completed workflow run and read the console output of each step carefully. You will notice several things that matter for future debugging:\n\n1. The **Set up job** step (added automatically by GitHub) shows the runner OS version, available tool versions, and the checkout path ([[c]]/home/runner/work/your-repo/your-repo[[/c]]).\n2. The **Check out repository** step shows the Git SHA that was checked out — this is your source of truth for reproducibility.\n3. Your custom steps show the exact output your [[c]]run[[/c]] commands produced.\n\nNow make a deliberate mistake to understand failure behavior. Edit [[c]]ci.yml[[/c]] and add a step that exits with a non-zero code:\n```yaml\n      - name: Intentional failure test\n        run: |\n          echo \"This step will fail\"\n          exit 1\n```\nPush the change, watch the run fail in the Actions tab, then read the log to see exactly which step caused the failure. Finally, remove the failing step and push again to restore a green pipeline. Understanding how to read failure logs is the most important skill for maintaining CI/CD pipelines.",
+      "hint": "When a step fails, all subsequent steps in that job are skipped by default. You can override this with `if: always()` on a step if you need it to run even after a failure (useful for cleanup steps).",
+      "checkText": "You have triggered an intentional failure, read the log output, identified the failing step, and restored the pipelin..."
+    }
+  ],
+  "achievementTriggers": []
+}

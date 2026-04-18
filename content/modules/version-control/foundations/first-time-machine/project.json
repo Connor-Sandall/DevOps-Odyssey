@@ -1,0 +1,46 @@
+{
+  "id": "version-control/foundations/first-time-machine",
+  "title": "Your First Time Machine",
+  "difficulty": "easy",
+  "xpReward": 100,
+  "scenario": "Config files, runbooks, and automation scripts all benefit from version control: every change can be saved as a snapshot (a commit) so you can see what changed, when, and why—and roll back if needed. Git is the tool; the repository (repo) is the folder where Git stores that history. In this project you will create your first repo, add a simple file, and make several commits. You will see how the working directory (your files), the staging area (what you're about to commit), and the commit history work together.",
+  "objective": "Install and configure Git, then initialize a repository, create a file, stage it, commit it, change the file again, and make more commits. Use git log to view history. By the end you will understand: working directory, staging area, and commit history.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Install and verify Git.** On Windows use https://git-scm.com/ or winget; on Mac use Xcode Command Line Tools or Homebrew. Open a terminal and run:\n\n```\ngit --version\n```\n\nYou should see a version number (e.g. git version 2.43.0). Git needs to know who is making commits. Set your name and email (use your real name and email for real work; for practice any value is fine):\n\n```\ngit config --global user.name \"Your Name\"\ngit config --global user.email \"you@example.com\"\n```\n\nVerify with: [[c]]git config --global --list[[/c]] — you should see user.name and user.email.",
+      "hint": "Git uses user.name and user.email for every commit. These are stored in your global config.",
+      "checkText": "git --version works and user.name/user.email are set."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Create a new folder and turn it into a Git repository.** In your terminal:\n\n```\nmkdir time-machine\ncd time-machine\ngit init\n```\n\nYou should see: 'Initialized empty Git repository in ...'. A hidden folder [[c]].git[[/c]] was created — that is where Git stores all history. Do not edit files inside [[c]].git[[/c]] by hand. Run [[c]]git status[[/c]]. You should see 'On branch main' (or master) and 'nothing to commit, working tree clean'. This means: you are on the default branch, and there are no new or changed files to record yet.",
+      "hint": "git init creates the .git folder. git status always tells you the current state of the working directory and staging area.",
+      "checkText": "git init was run; git status shows a clean working tree."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Create a file and make your first commit.** Create a file named [[c]]notes.txt[[/c]] with one line (e.g. 'Day 1' or 'My first note'). You can use an editor or: [[c]]echo Day 1 > notes.txt[[/c]] (Windows: [[c]]echo Day 1 > notes.txt[[/c]]; Unix/Mac: [[c]]echo 'Day 1' > notes.txt[[/c]]). Run [[c]]git status[[/c]] again. You should see 'Untracked files: notes.txt'. Untracked means Git sees the file but is not yet recording changes to it. **Stage** the file (add it to the staging area):\n\n```\ngit add notes.txt\n```\n\nRun [[c]]git status[[/c]] — now notes.txt should appear under 'Changes to be committed'. **Commit** (save the snapshot):\n\n```\ngit commit -m \"First version\"\n```\n\nYou should see '1 file changed, 1 insertion'. You have made your first commit. The working directory, staging area, and history are now in sync.",
+      "hint": "git add puts files into the staging area. git commit -m \"message\" saves that snapshot with a message. Always write a short, clear message.",
+      "checkText": "notes.txt was added and committed with a message."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Change the file and make a second commit.** Edit [[c]]notes.txt[[/c]] and add a second line (e.g. 'Day 2'). Save the file. Run [[c]]git status[[/c]] — you should see 'Changes not staged for commit: notes.txt'. Stage and commit:\n\n```\ngit add notes.txt\ngit commit -m \"Day 2\"\n```\n\nRepeat one more time: add a third line (e.g. 'Day 3'), then [[c]]git add notes.txt[[/c]] and [[c]]git commit -m \"Day 3\"[[/c]]. You now have three commits. Each commit is a snapshot of the project at that moment.",
+      "hint": "After editing, you must git add again before git commit. Only staged changes are included in the commit.",
+      "checkText": "At least three commits exist (First version, Day 2, Day 3)."
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**View the commit history.** Run:\n\n```\ngit log --oneline\n```\n\nYou should see three lines (or more), each with a short commit hash and the message (e.g. 'abc1234 Day 3'). The most recent commit is at the top. Try:\n\n- [[c]]git log[[/c]] — full details (author, date, message)\n- [[c]]git log --oneline --graph[[/c]] — compact view\n\nYou have just seen Git's time machine: every commit is a point you can return to. In later projects you will learn how to compare commits and undo changes safely.",
+      "hint": "The long hash (e.g. abc1234...) uniquely identifies each commit. You can use the first 7 characters with many Git commands.",
+      "checkText": "git log or git log --oneline was run and shows your commits."
+    }
+  ],
+  "achievementTriggers": []
+}

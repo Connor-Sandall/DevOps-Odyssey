@@ -1,0 +1,66 @@
+{
+  "id": "configuration-management/ansible-architecture/bootstrap-servers",
+  "title": "Bootstrap Servers Playbook",
+  "difficulty": "medium",
+  "xpReward": 250,
+  "scenario": "Your Terraform VMs have a bare OS with an SSH user and Python — just enough for Ansible to connect. But they are not standardized: no common packages, no consistent timezone, and no container runtime baseline. These VMs will run Docker containers from Shipyard (Module 4), so Docker must be installed as part of baseline configuration.",
+  "objective": "Write a playbook (playbooks/bootstrap.yml) that updates packages, installs common utilities plus Docker, sets timezone, and validates idempotent baseline state.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create the playbook file.** In your [[c]]steward[[/c]] directory, create [[c]]playbooks/bootstrap.yml[[/c]]:\n\n```yaml\n---\n- name: Bootstrap all servers to baseline\n  hosts: all\n  become: true\n\n  tasks:\n    - name: Update apt cache\n      apt:\n        update_cache: yes\n        cache_valid_time: 3600\n\n    - name: Upgrade all packages\n      apt:\n        upgrade: dist\n```\n\n[[c]]hosts: all[[/c]] targets every host in your inventory. [[c]]become: true[[/c]] runs tasks with sudo (privilege escalation). The [[c]]apt[[/c]] module manages packages on Debian/Ubuntu. [[c]]cache_valid_time: 3600[[/c]] avoids re-downloading the package list if it was updated less than an hour ago.",
+      "hint": "YAML indentation matters. Use 2 spaces (not tabs). The --- at the top is a YAML document start marker.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Bootstrap File Created",
+        "description": "playbooks/bootstrap.yml exists with valid YAML and package update tasks."
+      }
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Install baseline packages and Docker runtime.** Add tasks for utilities plus Docker:\n\n```yaml\n    - name: Install common packages and Docker\n      apt:\n        name:\n          - vim\n          - htop\n          - curl\n          - wget\n          - net-tools\n          - dnsutils\n          - tree\n          - unzip\n          - docker.io\n          - docker-compose\n        state: present\n```\n\nThen add timezone configuration:\n\n```yaml\n    - name: Set timezone\n      timezone:\n        name: America/New_York\n```\n\nThese packages provide baseline ops tooling, while [[c]]docker.io[[/c]] and [[c]]docker-compose[[/c]] prepare hosts to run Shipyard containers and later Fleet support services.",
+      "hint": "After the Ansible module runs, test Docker by running [[c]]docker run hello-world[[/c]] on the target VM.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Docker Baseline Added",
+        "description": "Playbook package list includes docker.io and docker-compose plus timezone task."
+      }
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Run the playbook.** From the [[c]]steward[[/c]] directory:\n\n```\nansible-playbook playbooks/bootstrap.yml\n```\n\nWatch the output. Each task shows the host name and a status: **ok** (already in desired state), **changed** (Ansible made a change), or **failed**. At the end you see a **PLAY RECAP** summarizing ok, changed, unreachable, and failed counts per host. All tasks should show **changed** on the first run since the VMs are fresh.",
+      "hint": "If a task fails, read the error message carefully. Common issues: package name typo, no internet on the VM, wrong become password.",
+      "validation": {
+        "type": "manual_check",
+        "value": "First Run Completed",
+        "description": "ansible-playbook completes with no failures and PLAY RECAP shows expected changes."
+      }
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Run it again and observe idempotency.** Run the exact same command:\n\n```\nansible-playbook playbooks/bootstrap.yml\n```\n\nThis time, most tasks should show **ok** instead of **changed**. The package install task reports ok because the packages are already present. The timezone task reports ok because it is already set. This is **idempotency**: running the same playbook multiple times produces the same result without unintended side effects. This is fundamentally different from a bash script that might re-install packages or fail on the second run. Idempotency is why Ansible scales safely — you can run your playbooks hourly and nothing breaks.",
+      "hint": "The apt update_cache task may still show 'changed' if the cache expired. That is expected and harmless.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Idempotency Confirmed",
+        "description": "Second run reports mostly ok and no unexpected repeated changes."
+      }
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Verify baseline including Docker.** SSH into one VM and confirm:\n\n```bash\nwhich htop\ntimedatectl\ncurl --version\ndocker --version\ndocker run hello-world\n```\n\nIf all checks pass, your Foundry hosts are now baseline-configured by Steward and ready to run Shipyard workloads.",
+      "hint": "If [[c]]docker run hello-world[[/c]] fails with permissions, test with sudo first and then plan Docker group management in a follow-up role task.",
+      "validation": {
+        "type": "manual_check",
+        "value": "Host Baseline Verified",
+        "description": "Utilities, timezone, and Docker runtime are confirmed on at least one target VM."
+      }
+    }
+  ],
+  "achievementTriggers": []
+}

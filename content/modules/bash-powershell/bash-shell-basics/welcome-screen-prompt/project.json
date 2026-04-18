@@ -1,0 +1,32 @@
+{
+  "id": "bash-powershell/bash-shell-basics/welcome-screen-prompt",
+  "title": "Welcome Screen and Task Prompt",
+  "difficulty": "easy",
+  "xpReward": 100,
+  "scenario": "OpsBuddy should greet the user and ask what they want to do. You will use **echo** (and optionally **printf** for formatting) to display a welcome banner, and **read** to capture the user's choice. This is the foundation for an interactive CLI tool: show a menu, get input, then later you will act on that input with conditionals and functions. The same pattern lets you offer sysinfo, disk check, log scan, and backup from one script.",
+  "objective": "Add a welcome screen to opsbuddy.sh using echo or printf, then prompt the user for a task with read, store the answer in a variable, and display what they chose.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Add a welcome block to opsbuddy.sh.** After the shebang ([[c]]#!/usr/bin/env bash[[/c]]) and any comments, add several lines that print:\n\n- A title line (e.g. [[c]]=== OpsBuddy ===[[/c]])\n- A short description (e.g. 'System health and maintenance helper')\n- A blank line for readability\n\nUse [[c]]echo 'text'[[/c]] for each line. If you prefer to control spacing or tabs, use [[c]]printf[[/c]] (e.g. [[c]]printf '\\n'[[/c]] for a newline). Run the script and confirm the banner appears when you execute it.",
+      "hint": "echo '=== OpsBuddy ===' ; echo 'System health and maintenance helper' ; echo",
+      "checkText": "Script prints a welcome banner when run."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Prompt the user and store their choice.** Add a prompt such as: 'Enter task (1=sysinfo, 2=disk, 3=logs, 4=backup): ' and use **read** to capture the answer. Example:\n\n```bash\nread -p 'Enter task (1=sysinfo, 2=disk, 3=logs, 4=backup): ' choice\n```\n\nThe [[c]]-p[[/c]] option prints the prompt before reading. The value is stored in the variable [[c]]choice[[/c]]. On the next line, echo it back: [[c]]echo \"You chose: $choice\"[[/c]]. Run the script, type a number or word, and confirm the script prints what you entered.",
+      "hint": "read -p 'Prompt text: ' choice ; echo \"You chose: $choice\"",
+      "checkText": "Script prompts for input and echoes the value."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Use the variable in a simple way.** After echoing the choice, add a line that uses the variable — for example, print different messages based on the value. You can use a simple if or case later; for now, just ensure the script uses [[c]]$choice[[/c]] somewhere (e.g. include it in a second echo like 'Running task: ' and the value). This reinforces that variables hold user input and can be reused. Save and run the script again with different inputs to verify.",
+      "hint": "echo \"Running task: $choice\" or similar. Later you will use case or if to run different code paths.",
+      "checkText": "Script uses the read variable (e.g. in another echo or message)."
+    }
+  ],
+  "achievementTriggers": []
+}

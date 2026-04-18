@@ -1,0 +1,25 @@
+{
+  "id": "monitoring/alerting-and-templates/infrastructure-template-and-dashboard",
+  "title": "Infrastructure Template and Dashboard",
+  "difficulty": "hard",
+  "xpReward": 400,
+  "scenario": "Repeating the same items and triggers on every host does not scale. Templates bundle items and triggers so you link once to a host or host group. Create a reusable template (e.g. Template Foundry Linux), apply it to a host group, then build a dashboard with host status, problems, and graphs for an at-a-glance NOC view.",
+  "objective": "Create a template (e.g. Template Foundry Linux) with items and triggers, or clone the built-in Linux template. Create host group Foundry VMs and link the template. Create a dashboard with host status, problem list, and at least one graph widget.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "Configuration → Templates → Create template (e.g. Template Foundry Linux). Add items and triggers or link the existing Linux by Zabbix agent template. Configuration → Host groups: create Foundry VMs. Link the template to the group or to each host in the group so all get the same monitoring.",
+      "hint": "Template linked to host group",
+      "checkText": "Template created and linked"
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "Monitoring → Dashboards → Create dashboard (e.g. NOC Overview). Add widgets: Host status (which hosts are up/down), Problems (current problems with severity), and a Graph (e.g. CPU load or memory for one host). Arrange and save. Use this as the first screen to see infrastructure health at a glance.",
+      "hint": "Widgets: Host status, Problems, Graph",
+      "checkText": "Dashboard with widgets"
+    }
+  ],
+  "achievementTriggers": []
+}

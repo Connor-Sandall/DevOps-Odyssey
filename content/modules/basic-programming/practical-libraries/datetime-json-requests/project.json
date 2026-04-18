@@ -1,0 +1,46 @@
+{
+  "id": "basic-programming/practical-libraries/datetime-json-requests",
+  "title": "datetime, json, and requests",
+  "difficulty": "medium",
+  "xpReward": 150,
+  "scenario": "You’re supporting a maintenance window and need to capture an **inventory snapshot** you can attach to a ticket. The snapshot should be timestamped and stored in a structured format (JSON) so it’s easy to search, share, and reuse later.\n\nIn this module, you’ll build a script that generates a timestamped JSON snapshot from an inventory list. Optionally, if your environment allows internet access and installs, you’ll fetch a small JSON payload from a URL and include it in the snapshot.",
+  "objective": "Generate a timestamp with datetime, build and save a JSON structure, and optionally fetch JSON data from a URL using requests.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create** [[c]]inventory_snapshot.py[[/c]]. Add a timestamp.\n\nRequirements:\n- Use the [[c]]datetime[[/c]] module to get the current date/time.\n- Format the timestamp as a string like [[c]]YYYY-MM-DD HH:MM:SS[[/c]].\n- Print the timestamp.\n\nExample idea (not a full solution):\n\n```python\nfrom datetime import datetime\nstamp = datetime.now().strftime(\"%Y-%m-%d %H:%M:%S\")\n```",
+      "hint": "Use [[c]]strftime()[[/c]] to control the output format.",
+      "checkText": "inventory_snapshot.py uses datetime and prints a formatted timestamp."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Build a JSON snapshot structure and write it to a file.**\n\nRequirements:\n- Use the built-in [[c]]json[[/c]] module.\n- Create a Python dictionary named [[c]]snapshot[[/c]] with:\n  - [[c]]\"generated_at\"[[/c]]: your timestamp string\n  - [[c]]\"devices\"[[/c]]: a list of device dictionaries (each device has hostname/ip/site/role)\n\nBeginner-friendly approach:\n- Start with 2–3 hardcoded device dictionaries in the list (you can connect it to the CSV later).\n\nWrite the snapshot to [[c]]inventory_snapshot.json[[/c]] using [[c]]json.dump()[[/c]] with indentation so it’s readable.",
+      "hint": "Use [[c]]json.dump(snapshot, f, indent=2)[[/c]] so the JSON file is easy to read.",
+      "checkText": "inventory_snapshot.py builds a dict+list structure and writes inventory_snapshot.json with json.dump()."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Load the JSON back and read one value (round-trip).**\n\nRequirements:\n- Open [[c]]inventory_snapshot.json[[/c]]\n- Load it with [[c]]json.load()[[/c]]\n- Print:\n  - the [[c]]generated_at[[/c]] value\n  - the hostname of the first device in [[c]]devices[[/c]]\n\nThis proves you can both write and read structured data.",
+      "hint": "After loading, access fields like [[c]]data[\"devices\"][0][\"hostname\"][[/c]].",
+      "checkText": "inventory_snapshot.py loads JSON and reads values back out."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Optional (environment-dependent): Fetch JSON from a URL and include it.**\n\nIf your environment allows installs and outbound internet:\n- Install requests: [[c]]pip install requests[[/c]]\n- Fetch JSON from [[c]]https://httpbin.org/get[[/c]]\n- Add it to your snapshot under a key like [[c]]\"external_info\"[[/c]]\n- Write the JSON file again\n\nIf you’re offline or installs are blocked, skip this task.",
+      "hint": "Use [[c]]requests.get(url)[[/c]] then [[c]]r.json()[[/c]] if the response is JSON.",
+      "checkText": "Optional: use requests.get() and store JSON in the snapshot."
+    },
+    {
+      "id": "task-5",
+      "orderIndex": 5,
+      "instruction": "**Optional stretch (ties to the previous module):** If you completed the CSV cleaner module and have [[c]]clean_inventory.csv[[/c]], read that CSV and populate [[c]]devices[[/c]] from the file instead of hardcoding devices.\n\nIf the file isn’t present, keep your hardcoded list—this is optional.",
+      "hint": "Use [[c]]csv.DictReader[[/c]] and append each row dict into the devices list.",
+      "checkText": "Optional: populate devices from clean_inventory.csv using csv.DictReader."
+    }
+  ],
+  "achievementTriggers": []
+}

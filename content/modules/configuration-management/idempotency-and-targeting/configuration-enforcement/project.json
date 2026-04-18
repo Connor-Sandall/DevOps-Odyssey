@@ -1,0 +1,39 @@
+{
+  "id": "configuration-management/idempotency-and-targeting/configuration-enforcement",
+  "title": "Configuration Enforcement",
+  "difficulty": "medium",
+  "xpReward": 300,
+  "scenario": "Your bootstrap playbook installed packages, but a production server needs more: dedicated service accounts, specific services running, and security settings enforced. If someone manually changes a configuration, the next Ansible run should fix it — this is **desired state enforcement**. Think of it like a network device where the running config is compared to the intended config, and differences are corrected. Ansible does this for servers.",
+  "objective": "Add tasks to ensure users exist, packages are installed, and services are running. Run the playbook twice to prove idempotency. Manually break a configuration and watch Ansible fix it.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Ensure a user exists.** Add a task to your playbook (or create a new one, e.g. [[c]]playbooks/enforce.yml[[/c]]) that creates a service account:\n\n```yaml\n    - name: Ensure deploy user exists\n      user:\n        name: appuser\n        shell: /bin/bash\n        groups: sudo\n        state: present\n        create_home: yes\n```\n\nThe [[c]]user[[/c]] module manages OS users. [[c]]state: present[[/c]] means 'create if missing, leave alone if exists'. If you ran [[c]]state: absent[[/c]], it would remove the user. This declarative approach means you describe the desired state, not the steps to get there.",
+      "hint": "The user module is idempotent: creating an existing user does nothing. It only reports 'changed' when it actually creates or modifies the user.",
+      "checkText": "Playbook has a user task with state: present."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Ensure a service is running.** Add tasks to install and start a service. We will use [[c]]cron[[/c]] (or [[c]]ssh[[/c]]) as an example since it is always available:\n\n```yaml\n    - name: Ensure cron is installed\n      apt:\n        name: cron\n        state: present\n\n    - name: Ensure cron service is running and enabled\n      service:\n        name: cron\n        state: started\n        enabled: yes\n```\n\n[[c]]state: started[[/c]] means 'start it if stopped'. [[c]]enabled: yes[[/c]] means 'start on boot'. If cron is already running, the [[c]]service[[/c]] module does nothing. This is the same logic as ensuring an interface is 'no shutdown' on a switch — you declare the desired state.",
+      "hint": "You can use 'systemd' module instead of 'service' for more control. Both work for start/stop/enable.",
+      "checkText": "Playbook ensures a service is installed, running, and enabled."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Run the playbook twice.** Run:\n\n```\nansible-playbook playbooks/enforce.yml\n```\n\nFirst run: you should see **changed** for the user creation (if the user did not exist) and **ok** or **changed** for the service tasks. Now run it again immediately:\n\n```\nansible-playbook playbooks/enforce.yml\n```\n\nSecond run: every task should show **ok** and the PLAY RECAP should show [[c]]changed=0[[/c]]. This is the definition of idempotency: the system is already in the desired state, so Ansible has nothing to do. Compare this to a bash script that runs [[c]]useradd appuser[[/c]] twice — the second run would fail with 'user already exists'.",
+      "hint": "If you see 'changed' on the second run, investigate which task is not idempotent. The shell/command modules are not automatically idempotent — prefer purpose-built modules.",
+      "checkText": "Second run shows changed=0 for all hosts."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Break it, then fix it with Ansible.** SSH into a VM and manually break the configuration:\n\n```\nsudo systemctl stop cron\nsudo userdel appuser\n```\n\nNow run the playbook again:\n\n```\nansible-playbook playbooks/enforce.yml\n```\n\nAnsible detects that the user is missing and the service is stopped. It recreates the user and restarts the service. The PLAY RECAP should show [[c]]changed=2[[/c]] (or however many things you broke). This is **configuration drift correction** — the same concept as compliance checks in network management. Ansible is not just a one-time setup tool; it continuously enforces your desired state.",
+      "hint": "In production, Ansible playbooks often run on a schedule (via cron or CI/CD) to catch and fix drift automatically.",
+      "checkText": "After manually breaking config, Ansible restored the correct state."
+    }
+  ],
+  "achievementTriggers": []
+}

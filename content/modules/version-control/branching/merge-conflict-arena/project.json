@@ -1,0 +1,39 @@
+{
+  "id": "version-control/branching/merge-conflict-arena",
+  "title": "The Merge Conflict Arena",
+  "difficulty": "medium",
+  "xpReward": 200,
+  "scenario": "When two branches change the same part of the same file, Git cannot decide which version to keep. It stops the merge and asks you to resolve the **conflict**. When two people edit the same config or script, you get a conflict—resolving it is a normal part of teamwork, not an emergency. In this project you will intentionally create a situation where main and a feature branch both modify the same line, run **git merge**, see the conflict markers, resolve them, and complete the merge. You will also see the difference between a **fast-forward** merge (when there is no divergence) and a **merge commit** (when both branches have new commits).",
+  "objective": "Create divergent changes to the same file on main and a feature branch. Run git merge and encounter a conflict. Resolve the conflict markers, stage the resolved file, and commit to complete the merge. Verify with git log.",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Set up the conflict scenario.** Start on **main** with a clean repo. Create a file [[c]]config.txt[[/c]] with a single line: [[c]]version=1[[/c]]. Commit: [[c]]git add config.txt[[/c]] and [[c]]git commit -m \"Set version=1\"[[/c]]. Create a branch: [[c]]git checkout -b feature[[/c]]. Edit [[c]]config.txt[[/c]] to say [[c]]version=2[[/c]] and commit with message 'Set version=2 on feature'. Switch back to main: [[c]]git checkout main[[/c]]. Edit [[c]]config.txt[[/c]] to say [[c]]version=main[[/c]] and commit with message 'Set version=main'. You now have two branches that both changed the same line differently — the classic conflict setup.",
+      "hint": "Same file, same line (or overlapping region), different content on each branch. That triggers a conflict on merge.",
+      "checkText": "config.txt has different content on main and feature; both committed."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Merge and see the conflict.** While on **main**, run:\n\n```\ngit merge feature\n```\n\nGit will report that there is a merge conflict in [[c]]config.txt[[/c]]. Run [[c]]git status[[/c]] — you will see 'both modified: config.txt'. Open [[c]]config.txt[[/c]]. You will see **conflict markers**:\n\n- [[c]]<<<<<<< HEAD[[/c]] — start of your (main) version\n- [[c]]=======[[/c]] — separator\n- [[c]]>>>>>>> feature[[/c]] — end of the other branch's version\n\nBetween these markers are the two conflicting versions. Do not leave the markers in the file; they are not valid content.",
+      "hint": "Conflict markers: <<<<<<<, =======, >>>>>>>. The file is in a conflicted state until you resolve and add it.",
+      "checkText": "git merge feature reported conflict; config.txt contains conflict markers."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Resolve the conflict.** Edit [[c]]config.txt[[/c]] to remove all conflict markers and choose the final content. You might keep one version (e.g. [[c]]version=2[[/c]]), combine both (e.g. two lines), or write something new. Save the file so it contains only the content you want — no [[c]]<<<<<<<[[/c]], [[c]]=======[[/c]], or [[c]]>>>>>>>[[/c]]. Then run:\n\n```\ngit add config.txt\ngit commit -m \"Merge feature into main; resolve config version\"\n```\n\nGit will open an editor with a default merge commit message; you can keep or edit it. After the commit, the merge is complete. Run [[c]]git log --oneline --graph[[/c]] — you should see a merge commit with two parents.",
+      "hint": "Resolution = delete markers + keep desired text. git add marks as resolved; git commit completes the merge.",
+      "checkText": "Conflict resolved, file added, merge commit created."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Understand fast-forward vs merge commit.** In a new repo or branch, create a branch [[c]]ff-test[[/c]], make one commit on it, then switch to main and run [[c]]git merge ff-test[[/c]]. If main had no new commits since the branch point, Git will do a **fast-forward**: main's pointer just moves to the tip of ff-test — no merge commit. When both sides have new commits (like main and feature above), Git creates a **merge commit** that has two parents. Use [[c]]git log --oneline --graph[[/c]] to see the difference. In real workflows, teams often use 'no fast-forward' (e.g. [[c]]git merge --no-ff[[/c]]) to always create a merge commit for clarity.",
+      "hint": "Fast-forward = no divergence; merge commit = two branches merged with a dedicated commit.",
+      "checkText": "You observed fast-forward and merge commit in log."
+    }
+  ],
+  "achievementTriggers": []
+}

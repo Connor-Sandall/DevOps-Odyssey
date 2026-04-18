@@ -1,0 +1,39 @@
+{
+  "id": "basic-programming/hello-python/hello-python",
+  "title": "Hello Python",
+  "difficulty": "easy",
+  "xpReward": 50,
+  "scenario": "Before writing automation scripts, you need to run Python code. This project gets you set up: run a script from your editor (e.g. VS Code), use the **print()** function, and add **comments** so your code is readable.\n\n**Prereqs:** Python 3 installed and runnable from a terminal as [[c]]python[[/c]] (or [[c]]python3[[/c]]).",
+  "objective": "Create a Python script that prints output in a few ways and includes comments, then run it to confirm it works.\n\n**Definition of done:**\n- [[c]]hello.py[[/c]] contains a top comment, a [[c]]print(\"Hello, World!\")[[/c]], and a variable printed with [[c]]print(name)[[/c]].\n- Running the script produces two output lines: [[c]]Hello, World![[/c]] and [[c]]Python[[/c]].",
+  "tasks": [
+    {
+      "id": "task-1",
+      "orderIndex": 1,
+      "instruction": "**Create a new file** named [[c]]hello.py[[/c]] in your project folder.\n\nAdd a single line that prints the text Hello, World!:\n\n```python\nprint(\"Hello, World!\")\n```\n\nRun the script (in VS Code: right-click → Run Python File, or in a terminal: [[c]]python hello.py[[/c]]). You should see [[c]]Hello, World![[/c]] in the output.",
+      "hint": "If you hit a syntax error, check that your quotes and parentheses match (e.g., [[c]]print(\"Hello, World!\")[[/c]]).",
+      "checkText": "You're done when running the script prints 'Hello, World!' to the terminal."
+    },
+    {
+      "id": "task-2",
+      "orderIndex": 2,
+      "instruction": "**Add a second print** that uses a variable. Create a variable, then print it:\n\n```python\nname = \"Python\"\nprint(name)\n```\n\nSo your script has two prints: first the literal string, then the variable. Run the script again and confirm both lines appear.",
+      "hint": "Put [[c]]name = \"Python\"[[/c]] before the second [[c]]print(name)[[/c]].",
+      "checkText": "You're done when the script prints two lines: 'Hello, World!' then 'Python'."
+    },
+    {
+      "id": "task-3",
+      "orderIndex": 3,
+      "instruction": "**Add a comment** at the top of the file. In Python, comments start with [[c]]#[[/c]] and are ignored when the script runs:\n\n```python\n# My first Python script\nprint(\"Hello, World!\")\n```\n\nAdd a short comment (e.g. what the script does) and run the script one more time. Output should be unchanged.\n\n**Optional stretch (research):** Print a full sentence using your variable (look up Python f-strings).",
+      "hint": "Start a line with [[c]]#[[/c]] and type your comment. Everything after [[c]]#[[/c]] on that line is ignored.",
+      "checkText": "You're done when the file has a line starting with # and the output is unchanged."
+    },
+    {
+      "id": "task-4",
+      "orderIndex": 4,
+      "instruction": "**Completion checklist:**\n\n1. Open [[c]]hello.py[[/c]] and verify it has:\n   - A comment at the top (starts with [[c]]#[[/c]])\n   - [[c]]print(\"Hello, World!\")[[/c]]\n   - [[c]]name = \"Python\"[[/c]] and [[c]]print(name)[[/c]]\n2. Run [[c]]python hello.py[[/c]] (or from your editor) and confirm the output shows two lines:\n   - [[c]]Hello, World![[/c]]\n   - [[c]]Python[[/c]]",
+      "hint": "If the terminal command fails, try [[c]]python3 hello.py[[/c]] or confirm Python is installed and on your PATH.",
+      "checkText": "You're done when hello.py has a comment, both prints, and running it shows Hello, World! and Python."
+    }
+  ],
+  "achievementTriggers": []
+}
